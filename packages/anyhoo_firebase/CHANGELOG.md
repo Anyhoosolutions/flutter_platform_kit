@@ -1,3 +1,7 @@
+## 0.0.21
+
+* `AnyhooUploadTask.getDownloadUrl()` now waits for the upload to finish. It used to ask for the URL straight away, which failed with `object-not-found` whenever the upload had not finished yet
+
 ## 0.0.20
 
 * Add optional `EmulatorConfig.emulatorProjectId` so emulator runs can use a different Firebase project id than production `FirebaseOptions`

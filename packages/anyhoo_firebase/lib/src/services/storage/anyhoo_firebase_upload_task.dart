@@ -6,9 +6,13 @@ class AnyhooFirebaseUploadTask implements AnyhooUploadTask {
 
   AnyhooFirebaseUploadTask({required this.uploadTask});
 
+  /// Waits for the upload to finish, then returns the file's download URL.
+  ///
+  /// Asking before the upload has finished fails with `object-not-found`,
+  /// since there is no file yet.
   @override
   Future<String> getDownloadUrl() async {
-    final snapshot = uploadTask.snapshot;
+    final snapshot = await uploadTask;
     return snapshot.ref.getDownloadURL();
   }
 
