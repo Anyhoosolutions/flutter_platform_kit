@@ -1,0 +1,193 @@
+# ==============================================================================
+# REUSABLE WORKFLOW - Android APK -> Firebase App Distribution
+# ==============================================================================
+#
+# Builds one flavor's release APK and uploads it to Firebase App Distribution.
+# Reads `.github/deploy-config.json` (same file as reusable-full-deploy.yml):
+#   - top-level  flutter_version, flutter_channel, firebase.*, app_directory (optional)
+#   - flavors.<name>.target_file
+#   - flavors.<name>.android.{firebase_app_id, flavor, build_args, distribution_groups}
+# target_file and any path in build_args (e.g. --dart-define-from-file=config/prod.json)
+# are relative to `app_directory` (default: repo root).
+#
+# Consumer repo (.github/workflows/distribute-apk.yml):
+#
+#   on:
+#     push: { tags: ["v*"] }
+#     workflow_dispatch:
+#       inputs:
+#         flavor:        { description: "Flavor (empty = flavor1)", required: false }
+#         groups:        { description: "Tester groups (empty = from config)", required: false }
+#         release_notes: { description: "Release notes", required: false }
+#   permissions: { contents: read }
+#   jobs:
+#     distribute:
+#       uses: Anyhoosolutions/flutter_platform_kit/.github/workflows/reusable-android-distribute.yml@main
+#       with:
+#         flavor: ${{ inputs.flavor }}
+#         groups: ${{ inputs.groups }}
+#         release_notes: ${{ inputs.release_notes }}
+#       secrets: inherit
+#
+# Versioning: version name = tag without leading "v" when run from a tag, else the
+# pubspec version name. Build number = pubspec build number + run number, so every
+# run produces a higher versionCode and testers can update in place.
+# ==============================================================================
+
+name: Reusable Android Distribute
+
+on:
+  workflow_call:
+    inputs:
+      flavor:
+        description: "Flavor name from deploy-config.json (empty = flavor_mapping.flavor1)"
+        required: false
+        type: string
+        default: ""
+      groups:
+        description: "Tester groups, comma separated (empty = distribution_groups from config)"
+        required: false
+        type: string
+        default: ""
+      release_notes:
+        description: "Release notes (empty = last commit subject)"
+        required: false
+        type: string
+        default: ""
+    secrets:
+      SOPS_AGE_KEY:
+        required: true
+
+concurrency:
+  group: android-distribute-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  distribute:
+    name: Build and distribute APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve flavor and version
+        id: resolve
+        env:
+          REQUESTED: ${{ inputs.flavor }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          cfg=.github/deploy-config.json
+          flavor=$(printf '%s' "$REQUESTED" | tr -cd 'A-Za-z0-9_-')
+          [ -n "$flavor" ] || flavor=$(jq -r '.flavor_mapping.flavor1 // empty' "$cfg")
+          if [ -z "$flavor" ] || [ "$(jq -r --arg f "$flavor" '.flavors[$f] // empty' "$cfg")" = "" ]; then
+            echo "::error::Unknown flavor '$flavor'. Available: $(jq -r '.flavors | keys | join(", ")' "$cfg")"
+            exit 1
+          fi
+          app_dir=$(jq -r '.app_directory // "."' "$cfg")
+
+          pubspec_version=$(awk '/^version:/ {print $2; exit}' "$app_dir/pubspec.yaml")
+          name="${pubspec_version%%+*}"
+          build="0"
+          [[ "$pubspec_version" == *+* ]] && build="${pubspec_version##*+}"
+          if [ "$REF_TYPE" = "tag" ]; then
+            tag_name="${REF_NAME#v}"
+            [[ "$tag_name" =~ ^[0-9]+(\.[0-9]+)*([-+.][0-9A-Za-z.-]+)?$ ]] && name="$tag_name"
+          fi
+          number=$((build + RUN_NUMBER))
+
+          {
+            echo "flavor=$flavor"
+            echo "app_dir=$app_dir"
+            echo "version_name=$name"
+            echo "build_number=$number"
+          } >> "$GITHUB_OUTPUT"
+          echo "Flavor: $flavor | version: $name ($number) | app dir: $app_dir"
+
+      - name: Load deploy configuration
+        id: config
+        uses: Anyhoosolutions/flutter_platform_kit/tools/github_actions/manual_full_deploy/actions/load-deploy-config@main
+        with:
+          flavor_name: ${{ steps.resolve.outputs.flavor }}
+          platform: android
+
+      - name: Setup SOPS and decrypt secrets
+        uses: Anyhoosolutions/flutter_platform_kit/tools/github_actions/manual_full_deploy/actions/setup-sops@main
+        with:
+          sops_age_key: ${{ secrets.SOPS_AGE_KEY }}
+          verify_files: ${{ steps.config.outputs.service_account }}
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Flutter environment
+        uses: Anyhoosolutions/flutter_platform_kit/tools/github_actions/manual_full_deploy/actions/setup-flutter-env@main
+        with:
+          flutter_version: ${{ steps.config.outputs.flutter_version }}
+          flutter_channel: ${{ steps.config.outputs.flutter_channel }}
+
+      - name: Update release_info.dart
+        uses: Anyhoosolutions/flutter_platform_kit/tools/github_actions/manual_full_deploy/actions/update-release-info@main
+        with:
+          release_info_path: ${{ steps.config.outputs.release_info_path }}
+          version: ${{ steps.resolve.outputs.version_name }}+${{ steps.resolve.outputs.build_number }}
+          commit_hash: ${{ github.sha }}
+          branch: ${{ github.ref_name }}
+
+      - name: Build APK
+        id: build
+        working-directory: ${{ steps.resolve.outputs.app_dir }}
+        env:
+          TARGET_FILE: ${{ steps.config.outputs.target_file }}
+          FLAVOR_ARG: ${{ steps.config.outputs.flavor_arg }}
+          BUILD_ARGS: ${{ steps.config.outputs.build_args }}
+          VERSION_NAME: ${{ steps.resolve.outputs.version_name }}
+          BUILD_NUMBER: ${{ steps.resolve.outputs.build_number }}
+        run: |
+          set -euo pipefail
+          [ -f "$TARGET_FILE" ] || { echo "::error::Target file $TARGET_FILE not found"; exit 1; }
+          flavor_flag=()
+          [ -z "$FLAVOR_ARG" ] || flavor_flag=(--flavor "$FLAVOR_ARG")
+          flutter build apk --release -t "$TARGET_FILE" "${flavor_flag[@]}" \
+            --build-name="$VERSION_NAME" --build-number="$BUILD_NUMBER" $BUILD_ARGS
+
+          if [ -n "$FLAVOR_ARG" ]; then
+            apk="build/app/outputs/flutter-apk/app-$FLAVOR_ARG-release.apk"
+          else
+            apk="build/app/outputs/flutter-apk/app-release.apk"
+          fi
+          [ -f "$apk" ] || { echo "::error::APK not found at $apk"; ls -R build/app/outputs | head -40; exit 1; }
+          echo "apk=$PWD/$apk" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ steps.resolve.outputs.flavor }}
+          path: ${{ steps.build.outputs.apk }}
+          retention-days: 14
+
+      - name: Setup Firebase CLI
+        uses: Anyhoosolutions/flutter_platform_kit/tools/github_actions/manual_full_deploy/actions/setup-firebase-cli@main
+
+      - name: Distribute to Firebase App Distribution
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ github.workspace }}/${{ steps.config.outputs.service_account }}
+          APK: ${{ steps.build.outputs.apk }}
+          APP_ID: ${{ steps.config.outputs.firebase_app_id }}
+          GROUPS_INPUT: ${{ inputs.groups }}
+          GROUPS_CONFIG: ${{ steps.config.outputs.firebase_groups }}
+          NOTES_INPUT: ${{ inputs.release_notes }}
+        run: |
+          set -euo pipefail
+          [ -n "$APP_ID" ] || { echo "::error::firebase_app_id missing for this flavor in deploy-config.json"; exit 1; }
+          groups="${GROUPS_INPUT:-$GROUPS_CONFIG}"
+          notes="$NOTES_INPUT"
+          [ -n "$notes" ] || notes="$(git log -1 --pretty='%s (%h)')"
+          firebase appdistribution:distribute "$APK" \
+            --app "$APP_ID" --groups "$groups" --release-notes "$notes"
