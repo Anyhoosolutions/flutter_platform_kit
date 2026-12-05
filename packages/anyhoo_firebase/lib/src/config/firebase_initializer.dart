@@ -93,16 +93,25 @@ class FirebaseInitializer {
       );
     }
 
-    if (Firebase.apps.isNotEmpty) {
-      _log.info('!! Firebase already initialized, using existing app');
-      if (options.projectId != firebaseOptions.projectId) {
-        _log.warning(
-          '!! emulatorProjectId is set but Firebase was already initialized; project id was not changed',
-        );
-      }
-      return Firebase.app();
+    final app = await _defaultApp(options);
+    if (!_isEmulatorEnabled() || app.options.projectId == options.projectId) {
+      return app;
     }
+    // The native side (Android's Google services plugin) can start the default
+    // app with the real project id before Dart runs, and the default app can't
+    // be replaced. Use a second app so the emulator data of the emulator
+    // project id is the data that is read.
+    final name = 'emulator-${options.projectId}';
+    _log.info(
+      '!! Default Firebase app uses ${app.options.projectId}; using app "$name" for ${options.projectId}',
+    );
+    for (final existing in Firebase.apps) {
+      if (existing.name == name) return existing;
+    }
+    return Firebase.initializeApp(name: name, options: options);
+  }
 
+  Future<FirebaseApp> _defaultApp(FirebaseOptions options) async {
     try {
       final firebase = await Firebase.initializeApp(options: options);
       _log.info('!! Firebase initialized');
@@ -139,7 +148,7 @@ class FirebaseInitializer {
       return;
     }
     try {
-      _auth = FirebaseAuth.instance;
+      _auth = FirebaseAuth.instanceFor(app: _firebaseApp!);
       if (_isEmulatorEnabled()) {
         final host = _getHost();
         if (host != null) {
@@ -196,7 +205,7 @@ class FirebaseInitializer {
     }
 
     try {
-      _firestore = FirebaseFirestore.instance;
+      _firestore = FirebaseFirestore.instanceFor(app: _firebaseApp!);
       final emulatorOn = _isEmulatorEnabled();
       if (emulatorOn) {
         final host = _getHost();
@@ -207,7 +216,7 @@ class FirebaseInitializer {
           );
           debugPrint(
             'FIRESTORE_TRANSPORT: emulator host=$host port=${emulatorConfig.firestorePort} '
-            'projectId=${Firebase.app().options.projectId}',
+            'projectId=${_firebaseApp!.options.projectId}',
           );
         } else {
           _log.warning(
@@ -215,13 +224,13 @@ class FirebaseInitializer {
           );
           debugPrint(
             'FIRESTORE_TRANSPORT: production (emulator flag on but host was null) '
-            'projectId=${Firebase.app().options.projectId}',
+            'projectId=${_firebaseApp!.options.projectId}',
           );
         }
       } else {
         debugPrint(
           'FIRESTORE_TRANSPORT: production (useFirestoreEmulator not called) '
-          'projectId=${Firebase.app().options.projectId}',
+          'projectId=${_firebaseApp!.options.projectId}',
         );
       }
       _log.info('!! Firestore configured: ${_firestore!.settings}');
@@ -298,7 +307,7 @@ class FirebaseInitializer {
     }
 
     try {
-      _storage = FirebaseStorage.instance;
+      _storage = FirebaseStorage.instanceFor(app: _firebaseApp!);
       if (_isEmulatorEnabled()) {
         final host = _getHost();
         if (host != null) {
