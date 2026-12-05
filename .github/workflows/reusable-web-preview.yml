@@ -1,0 +1,222 @@
+# ==============================================================================
+# REUSABLE WORKFLOW - Web PR Preview (Firebase Hosting preview channel)
+# ==============================================================================
+#
+# Deploys ONE flavor of the web app to a Firebase Hosting preview channel
+# `pr-<number>` and comments the preview URL on the pull request.
+# Reads the same `.github/deploy-config.json` as reusable-full-deploy.yml, plus an
+# optional top-level `"app_directory"` (e.g. "apps/app") for monorepos; target_file
+# and any `--dart-define-from-file` path in build_args are relative to it.
+#
+# Consumer repo (.github/workflows/preview.yml):
+#
+#   on:
+#     issue_comment: { types: [created] }
+#     workflow_dispatch:
+#       inputs:
+#         pr_number: { description: "PR number", required: true }
+#         flavor:    { description: "Flavor (empty = flavor1)", required: false }
+#   permissions: { contents: read, pull-requests: write, issues: write }
+#   jobs:
+#     preview:
+#       if: >
+#         github.event_name == 'workflow_dispatch' ||
+#         (github.event.issue.pull_request &&
+#          startsWith(github.event.comment.body, '/preview'))
+#       uses: Anyhoosolutions/flutter_platform_kit/.github/workflows/reusable-web-preview.yml@main
+#       with:
+#         pr_number: ${{ inputs.pr_number }}
+#         flavor: ${{ inputs.flavor }}
+#       secrets: inherit
+#
+# Comment `/preview` or `/preview <flavor>` on a PR. Nothing deploys on ordinary
+# pushes; comment again to refresh the preview.
+#
+# SECURITY: this workflow builds PR code with deploy secrets available, so it
+#  - only accepts comments from OWNER / MEMBER / COLLABORATOR, and
+#  - refuses PRs from forks.
+# ==============================================================================
+
+name: Reusable Web Preview
+
+on:
+  workflow_call:
+    inputs:
+      pr_number:
+        description: "Pull request number (empty = take it from the issue_comment event)"
+        required: false
+        type: string
+        default: ""
+      flavor:
+        description: "Flavor name from deploy-config.json (empty = parse from comment, else flavor1)"
+        required: false
+        type: string
+        default: ""
+      expires:
+        description: "Preview channel lifetime (e.g. 7d)"
+        required: false
+        type: string
+        default: "7d"
+    secrets:
+      SOPS_AGE_KEY:
+        required: true
+
+concurrency:
+  group: web-preview-${{ inputs.pr_number || github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: Check request
+    runs-on: ubuntu-latest
+    outputs:
+      pr: ${{ steps.check.outputs.pr }}
+      sha: ${{ steps.check.outputs.sha }}
+      branch: ${{ steps.check.outputs.branch }}
+      flavor: ${{ steps.check.outputs.flavor }}
+    steps:
+      - name: Validate commenter and PR origin
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          ASSOC: ${{ github.event.comment.author_association }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          PR_INPUT: ${{ inputs.pr_number }}
+          PR_EVENT: ${{ github.event.issue.number }}
+          FLAVOR_INPUT: ${{ inputs.flavor }}
+        run: |
+          set -euo pipefail
+          pr="${PR_INPUT:-$PR_EVENT}"
+          [[ "$pr" =~ ^[0-9]+$ ]] || { echo "::error::No valid PR number"; exit 1; }
+
+          if [ "$EVENT" = "issue_comment" ]; then
+            case "$ASSOC" in
+              OWNER|MEMBER|COLLABORATOR) ;;
+              *) echo "::error::Commenter ($ASSOC) may not trigger previews"; exit 1 ;;
+            esac
+          fi
+
+          info=$(gh api "repos/$REPO/pulls/$pr")
+          [ "$(jq -r '.head.repo.full_name' <<<"$info")" = "$REPO" ] || {
+            echo "::error::Refusing to build a fork PR with deploy secrets"; exit 1; }
+
+          # Flavor: explicit input, else second word of "/preview <flavor>"
+          flavor="$FLAVOR_INPUT"
+          if [ -z "$flavor" ] && [ "$EVENT" = "issue_comment" ]; then
+            flavor=$(printf '%s' "$COMMENT_BODY" | head -n1 | awk '{print $2}')
+          fi
+          flavor=$(printf '%s' "$flavor" | tr -cd 'A-Za-z0-9_-')
+
+          {
+            echo "pr=$pr"
+            echo "sha=$(jq -r '.head.sha' <<<"$info")"
+            echo "branch=$(jq -r '.head.ref' <<<"$info")"
+            echo "flavor=$flavor"
+          } >> "$GITHUB_OUTPUT"
+
+          if [ "$EVENT" = "issue_comment" ]; then
+            gh api -X POST "repos/$REPO/issues/comments/$COMMENT_ID/reactions" \
+              -f content=rocket >/dev/null || true
+          fi
+
+  preview:
+    name: Build and deploy preview
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.gate.outputs.sha }}
+
+      - name: Resolve flavor
+        id: flavor
+        env:
+          REQUESTED: ${{ needs.gate.outputs.flavor }}
+        run: |
+          set -euo pipefail
+          cfg=.github/deploy-config.json
+          flavor="$REQUESTED"
+          [ -n "$flavor" ] || flavor=$(jq -r '.flavor_mapping.flavor1 // empty' "$cfg")
+          if [ -z "$flavor" ] || [ "$(jq -r --arg f "$flavor" '.flavors[$f] // empty' "$cfg")" = "" ]; then
+            echo "::error::Unknown flavor '$flavor'. Available: $(jq -r '.flavors | keys | join(", ")' "$cfg")"
+            exit 1
+          fi
+          echo "name=$flavor" >> "$GITHUB_OUTPUT"
+          # Monorepo support: directory of the Flutter app (default: repo root)
+          echo "app_dir=$(jq -r '.app_directory // "."' "$cfg")" >> "$GITHUB_OUTPUT"
+
+      - name: Load deploy configuration
+        id: config
+        uses: Anyhoosolutions/flutter_platform_kit/tools/github_actions/manual_full_deploy/actions/load-deploy-config@main
+        with:
+          flavor_name: ${{ steps.flavor.outputs.name }}
+          platform: web
+
+      - name: Setup SOPS and decrypt secrets
+        uses: Anyhoosolutions/flutter_platform_kit/tools/github_actions/manual_full_deploy/actions/setup-sops@main
+        with:
+          sops_age_key: ${{ secrets.SOPS_AGE_KEY }}
+          verify_files: ${{ steps.config.outputs.service_account }}
+
+      - name: Setup Flutter environment
+        uses: Anyhoosolutions/flutter_platform_kit/tools/github_actions/manual_full_deploy/actions/setup-flutter-env@main
+        with:
+          flutter_version: ${{ steps.config.outputs.flutter_version }}
+          flutter_channel: ${{ steps.config.outputs.flutter_channel }}
+
+      - name: Update release_info.dart
+        uses: Anyhoosolutions/flutter_platform_kit/tools/github_actions/manual_full_deploy/actions/update-release-info@main
+        with:
+          release_info_path: ${{ steps.config.outputs.release_info_path }}
+          version: preview-pr-${{ needs.gate.outputs.pr }}
+          commit_hash: ${{ needs.gate.outputs.sha }}
+          branch: ${{ needs.gate.outputs.branch }}
+
+      - name: Build Flutter web
+        working-directory: ${{ steps.flavor.outputs.app_dir }}
+        env:
+          TARGET_FILE: ${{ steps.config.outputs.target_file }}
+          BUILD_ARGS: ${{ steps.config.outputs.build_args }}
+        run: |
+          set -euo pipefail
+          [ -f "$TARGET_FILE" ] || { echo "::error::Target file $TARGET_FILE not found"; exit 1; }
+          flutter build web --release -t "$TARGET_FILE" $BUILD_ARGS
+
+      - name: Setup Firebase CLI
+        uses: Anyhoosolutions/flutter_platform_kit/tools/github_actions/manual_full_deploy/actions/setup-firebase-cli@main
+
+      - name: Deploy preview channel
+        id: deploy
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ github.workspace }}/${{ steps.config.outputs.service_account }}
+          PROJECT: ${{ steps.config.outputs.firebase_project }}
+          HOSTING_TARGET: ${{ steps.config.outputs.hosting_target }}
+          CHANNEL: pr-${{ needs.gate.outputs.pr }}
+          EXPIRES: ${{ inputs.expires }}
+        run: |
+          set -euo pipefail
+          only=()
+          [ -z "$HOSTING_TARGET" ] || only=(--only "$HOSTING_TARGET")
+          firebase hosting:channel:deploy "$CHANNEL" "${only[@]}" \
+            --project "$PROJECT" --expires "$EXPIRES" --non-interactive --json > out.json
+          jq . out.json
+          url=$(jq -r '.result | to_entries[0].value.url' out.json)
+          [ -n "$url" ] && [ "$url" != "null" ] || { echo "::error::No preview URL in firebase output"; exit 1; }
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Comment preview URL on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.gate.outputs.pr }}
+          SHA: ${{ needs.gate.outputs.sha }}
+          URL: ${{ steps.deploy.outputs.url }}
+          FLAVOR: ${{ steps.flavor.outputs.name }}
+          EXPIRES: ${{ inputs.expires }}
+        run: |
+          gh pr comment "$PR" --repo "${{ github.repository }}" \
+            --body "Web preview (\`$FLAVOR\`, commit \`${SHA:0:7}\`, expires in $EXPIRES): $URL"
