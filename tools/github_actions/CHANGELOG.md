@@ -1,3 +1,7 @@
+## 1.0.25
+
+- reusable-android-distribute: fix `npm: command not found` (disk cleanup removed /usr/local/lib/node_modules); add `/deploy-apk [flavor]` PR comment trigger that builds the PR head and comments the version back
+
 ## 1.0.24
 
 - Add reusable-android-distribute.yml: build a flavor's APK and upload to Firebase App Distribution (tag or manual)
