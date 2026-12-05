@@ -1,3 +1,7 @@
+## 1.0.24
+
+- Add reusable-android-distribute.yml: build a flavor's APK and upload to Firebase App Distribution (tag or manual)
+
 ## 1.0.23
 
 - Add reusable-web-preview.yml: Firebase Hosting preview channel per PR, triggered by a `/preview` comment
