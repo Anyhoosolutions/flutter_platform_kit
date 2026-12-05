@@ -87,6 +87,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Standard runners have ~14 GB free; an Android build plus caches can fill it
+      # (a past run ended with 3 MB left and the Gradle cache could not be saved).
+      # Remove large preinstalled toolchains this workflow never uses.
+      - name: Free disk space
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/local/share/powershell \
+            /usr/local/share/boost /usr/share/swift /opt/hostedtoolcache/CodeQL \
+            /usr/local/lib/node_modules /opt/microsoft 2>/dev/null || true
+          sudo apt-get clean >/dev/null 2>&1 || true
+          df -h / | tail -1
+
       - name: Resolve flavor and version
         id: resolve
         env:
