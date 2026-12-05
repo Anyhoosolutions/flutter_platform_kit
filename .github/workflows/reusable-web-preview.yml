@@ -4,7 +4,9 @@
 #
 # Deploys ONE flavor of the web app to a Firebase Hosting preview channel
 # `pr-<number>` and comments the preview URL on the pull request.
-# Reads the same `.github/deploy-config.json` as reusable-full-deploy.yml.
+# Reads the same `.github/deploy-config.json` as reusable-full-deploy.yml, plus an
+# optional top-level `"app_directory"` (e.g. "apps/app") for monorepos; target_file
+# and any `--dart-define-from-file` path in build_args are relative to it.
 #
 # Consumer repo (.github/workflows/preview.yml):
 #
@@ -145,6 +147,8 @@ jobs:
             exit 1
           fi
           echo "name=$flavor" >> "$GITHUB_OUTPUT"
+          # Monorepo support: directory of the Flutter app (default: repo root)
+          echo "app_dir=$(jq -r '.app_directory // "."' "$cfg")" >> "$GITHUB_OUTPUT"
 
       - name: Load deploy configuration
         id: config
@@ -174,6 +178,7 @@ jobs:
           branch: ${{ needs.gate.outputs.branch }}
 
       - name: Build Flutter web
+        working-directory: ${{ steps.flavor.outputs.app_dir }}
         env:
           TARGET_FILE: ${{ steps.config.outputs.target_file }}
           BUILD_ARGS: ${{ steps.config.outputs.build_args }}
