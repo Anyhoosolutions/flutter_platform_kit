@@ -193,6 +193,18 @@ jobs:
           flutter_version: ${{ steps.config.outputs.flutter_version }}
           flutter_channel: ${{ steps.config.outputs.flutter_channel }}
 
+      # Gradle dependencies and wrapper distribution. The first run fills the cache;
+      # later runs skip most downloads. Keyed on the Gradle files and the root pubspec.lock.
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles(format('{0}/android/**/*.gradle*', steps.resolve.outputs.app_dir), format('{0}/android/gradle/wrapper/gradle-wrapper.properties', steps.resolve.outputs.app_dir), 'pubspec.lock') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
       - name: Update release_info.dart
         uses: Anyhoosolutions/flutter_platform_kit/tools/github_actions/manual_full_deploy/actions/update-release-info@main
         with:
