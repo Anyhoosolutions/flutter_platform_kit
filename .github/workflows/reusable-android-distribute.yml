@@ -62,6 +62,14 @@ on:
         required: false
         type: string
         default: ""
+      gradle_jvmargs:
+        description: >
+          JVM args for the Gradle daemon on the runner. Overrides org.gradle.jvmargs from the
+          project's gradle.properties (which is often sized for a dev machine, e.g. -Xmx8G, and
+          gets the standard 7 GB runner killed with exit code 143).
+        required: false
+        type: string
+        default: "-Xmx3g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError"
     secrets:
       SOPS_AGE_KEY:
         required: true
@@ -204,6 +212,22 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles(format('{0}/android/**/*.gradle*', steps.resolve.outputs.app_dir), format('{0}/android/gradle/wrapper/gradle-wrapper.properties', steps.resolve.outputs.app_dir), 'pubspec.lock') }}
           restore-keys: |
             gradle-${{ runner.os }}-
+
+      # ~/.gradle/gradle.properties takes precedence over the project's gradle.properties,
+      # so this only affects CI and leaves the repo's local settings alone.
+      - name: Limit Gradle memory for the runner
+        env:
+          JVMARGS: ${{ inputs.gradle_jvmargs }}
+        run: |
+          mkdir -p ~/.gradle
+          {
+            echo "org.gradle.jvmargs=$JVMARGS"
+            echo "kotlin.daemon.jvmargs=-Xmx1536m"
+            echo "org.gradle.workers.max=2"
+            echo "org.gradle.daemon=false"
+          } >> ~/.gradle/gradle.properties
+          cat ~/.gradle/gradle.properties
+          free -m || true
 
       - name: Update release_info.dart
         uses: Anyhoosolutions/flutter_platform_kit/tools/github_actions/manual_full_deploy/actions/update-release-info@main
