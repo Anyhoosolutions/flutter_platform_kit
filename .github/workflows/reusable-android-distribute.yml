@@ -29,9 +29,17 @@
 #         release_notes: ${{ inputs.release_notes }}
 #       secrets: inherit
 #
-# Versioning: version name = tag without leading "v" when run from a tag, else the
-# pubspec version name. Build number = pubspec build number + run number, so every
-# run produces a higher versionCode and testers can update in place.
+# Versioning:
+#   version name  = tag without leading "v" (v1.2.0 -> 1.2.0) when run from a tag,
+#                   else the pubspec version name.
+#   build number  = (versionCode)
+#     - tag with "+N" (v1.2.0+99): exactly N. Fails if N is not higher than the latest
+#       release in App Distribution (devices could not update in place).
+#     - otherwise: max(latest App Distribution release build number, pubspec build
+#       number) + 1. If the App Distribution lookup fails, falls back to
+#       pubspec build number + run number (with a warning).
+#   Nothing is committed back to the repo. The service account needs the Firebase
+#   App Distribution Admin (or Viewer) role to list releases.
 # ==============================================================================
 
 name: Reusable Android Distribute
@@ -77,7 +85,6 @@ jobs:
           REQUESTED: ${{ inputs.flavor }}
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
-          RUN_NUMBER: ${{ github.run_number }}
         run: |
           set -euo pipefail
           cfg=.github/deploy-config.json
@@ -91,21 +98,27 @@ jobs:
 
           pubspec_version=$(awk '/^version:/ {print $2; exit}' "$app_dir/pubspec.yaml")
           name="${pubspec_version%%+*}"
-          build="0"
-          [[ "$pubspec_version" == *+* ]] && build="${pubspec_version##*+}"
+          pubspec_build="0"
+          [[ "$pubspec_version" == *+* ]] && pubspec_build="${pubspec_version##*+}"
+          tag_build=""
           if [ "$REF_TYPE" = "tag" ]; then
             tag_name="${REF_NAME#v}"
-            [[ "$tag_name" =~ ^[0-9]+(\.[0-9]+)*([-+.][0-9A-Za-z.-]+)?$ ]] && name="$tag_name"
+            if [[ "$tag_name" =~ ^([0-9]+(\.[0-9]+)*(-[0-9A-Za-z.-]+)?)(\+([0-9]+))?$ ]]; then
+              name="${BASH_REMATCH[1]}"
+              tag_build="${BASH_REMATCH[5]:-}"
+            else
+              echo "::warning::Tag '$REF_NAME' is not a version tag; using pubspec version name"
+            fi
           fi
-          number=$((build + RUN_NUMBER))
 
           {
             echo "flavor=$flavor"
             echo "app_dir=$app_dir"
             echo "version_name=$name"
-            echo "build_number=$number"
+            echo "pubspec_build=$pubspec_build"
+            echo "tag_build=$tag_build"
           } >> "$GITHUB_OUTPUT"
-          echo "Flavor: $flavor | version: $name ($number) | app dir: $app_dir"
+          echo "Flavor: $flavor | version name: $name | pubspec build: $pubspec_build | tag build: ${tag_build:-none} | app dir: $app_dir"
 
       - name: Load deploy configuration
         id: config
@@ -119,6 +132,54 @@ jobs:
         with:
           sops_age_key: ${{ secrets.SOPS_AGE_KEY }}
           verify_files: ${{ steps.config.outputs.service_account }}
+
+      - name: Compute build number
+        id: buildnum
+        env:
+          SA_FILE: ${{ github.workspace }}/${{ steps.config.outputs.service_account }}
+          APP_ID: ${{ steps.config.outputs.firebase_app_id }}
+          PUBSPEC_BUILD: ${{ steps.resolve.outputs.pubspec_build }}
+          TAG_BUILD: ${{ steps.resolve.outputs.tag_build }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -uo pipefail
+          # Latest build number already in App Distribution for this app (empty on failure)
+          latest=""
+          lookup_ok=false
+          project_number=$(cut -d: -f2 <<<"$APP_ID")
+          if command -v gcloud >/dev/null && [ -f "$SA_FILE" ] && [[ "$project_number" =~ ^[0-9]+$ ]]; then
+            if gcloud auth activate-service-account --key-file="$SA_FILE" --quiet 2>/dev/null; then
+              token=$(gcloud auth print-access-token 2>/dev/null || true)
+              if [ -n "$token" ]; then
+                url="https://firebaseappdistribution.googleapis.com/v1/projects/${project_number}/apps/${APP_ID}/releases?pageSize=50&orderBy=createTime%20desc"
+                if resp=$(curl -fsS -H "Authorization: Bearer $token" "$url"); then
+                  latest=$(jq -r '[.releases[]?.buildVersion | tonumber? ] | max // 0' <<<"$resp")
+                  lookup_ok=true
+                else
+                  echo "::warning::App Distribution releases lookup failed (needs App Distribution Admin/Viewer role)"
+                fi
+              fi
+            fi
+          fi
+
+          if [ "$lookup_ok" = true ]; then
+            echo "Latest App Distribution build number: $latest"
+            if [ -n "$TAG_BUILD" ]; then
+              if [ "$TAG_BUILD" -le "$latest" ]; then
+                echo "::error::Tag build number $TAG_BUILD is not higher than the latest release ($latest); testers could not update in place. Use a higher +N or no +N."
+                exit 1
+              fi
+              number="$TAG_BUILD"
+            else
+              base=$(( latest > PUBSPEC_BUILD ? latest : PUBSPEC_BUILD ))
+              number=$(( base + 1 ))
+            fi
+          else
+            echo "::warning::Could not read latest build number; falling back to pubspec build + run number"
+            if [ -n "$TAG_BUILD" ]; then number="$TAG_BUILD"; else number=$(( PUBSPEC_BUILD + RUN_NUMBER )); fi
+          fi
+          echo "build_number=$number" >> "$GITHUB_OUTPUT"
+          echo "Build number: $number"
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -136,7 +197,7 @@ jobs:
         uses: Anyhoosolutions/flutter_platform_kit/tools/github_actions/manual_full_deploy/actions/update-release-info@main
         with:
           release_info_path: ${{ steps.config.outputs.release_info_path }}
-          version: ${{ steps.resolve.outputs.version_name }}+${{ steps.resolve.outputs.build_number }}
+          version: ${{ steps.resolve.outputs.version_name }}+${{ steps.buildnum.outputs.build_number }}
           commit_hash: ${{ github.sha }}
           branch: ${{ github.ref_name }}
 
@@ -148,7 +209,7 @@ jobs:
           FLAVOR_ARG: ${{ steps.config.outputs.flavor_arg }}
           BUILD_ARGS: ${{ steps.config.outputs.build_args }}
           VERSION_NAME: ${{ steps.resolve.outputs.version_name }}
-          BUILD_NUMBER: ${{ steps.resolve.outputs.build_number }}
+          BUILD_NUMBER: ${{ steps.buildnum.outputs.build_number }}
         run: |
           set -euo pipefail
           [ -f "$TARGET_FILE" ] || { echo "::error::Target file $TARGET_FILE not found"; exit 1; }
