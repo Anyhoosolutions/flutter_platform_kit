@@ -1,3 +1,7 @@
+## 1.0.23
+
+- Add reusable-web-preview.yml: Firebase Hosting preview channel per PR, triggered by a `/preview` comment
+
 ## 1.0.22
 
 - Fix Ts generation verification
