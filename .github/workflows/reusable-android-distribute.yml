@@ -14,20 +14,30 @@
 #
 #   on:
 #     push: { tags: ["v*"] }
+#     issue_comment: { types: [created] }     # comment `/deploy-apk [flavor]` on a PR
 #     workflow_dispatch:
 #       inputs:
 #         flavor:        { description: "Flavor (empty = flavor1)", required: false }
 #         groups:        { description: "Tester groups (empty = from config)", required: false }
 #         release_notes: { description: "Release notes", required: false }
-#   permissions: { contents: read }
+#   permissions: { contents: read, pull-requests: write, issues: write }
 #   jobs:
 #     distribute:
+#       if: >
+#         github.event_name != 'issue_comment' ||
+#         (github.event.issue.pull_request &&
+#          startsWith(github.event.comment.body, '/deploy-apk'))
 #       uses: Anyhoosolutions/flutter_platform_kit/.github/workflows/reusable-android-distribute.yml@main
 #       with:
 #         flavor: ${{ inputs.flavor }}
 #         groups: ${{ inputs.groups }}
 #         release_notes: ${{ inputs.release_notes }}
 #       secrets: inherit
+#
+# PR comments: `/deploy-apk` or `/deploy-apk <flavor>` builds that PR's head commit and
+# distributes it (posting the version back on the PR). SECURITY: PR code is built with
+# deploy secrets, so only OWNER / MEMBER / COLLABORATOR commenters are accepted and
+# PRs from forks are refused.
 #
 # Versioning:
 #   version name  = tag without leading "v" (v1.2.0 -> 1.2.0) when run from a tag,
@@ -79,30 +89,73 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Only for PR comments: validates the commenter/PR and finds the commit to build.
+  gate:
+    name: Check request
+    if: github.event_name == 'issue_comment'
+    runs-on: ubuntu-latest
+    outputs:
+      pr: ${{ steps.check.outputs.pr }}
+      sha: ${{ steps.check.outputs.sha }}
+      flavor: ${{ steps.check.outputs.flavor }}
+    steps:
+      - name: Validate commenter and PR origin
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ASSOC: ${{ github.event.comment.author_association }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          PR: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          case "$ASSOC" in
+            OWNER|MEMBER|COLLABORATOR) ;;
+            *) echo "::error::Commenter ($ASSOC) may not trigger distributions"; exit 1 ;;
+          esac
+          info=$(gh api "repos/$REPO/pulls/$PR")
+          [ "$(jq -r '.head.repo.full_name' <<<"$info")" = "$REPO" ] || {
+            echo "::error::Refusing to build a fork PR with deploy secrets"; exit 1; }
+          flavor=$(printf '%s' "$COMMENT_BODY" | head -n1 | awk '{print $2}' | tr -cd 'A-Za-z0-9_-')
+          {
+            echo "pr=$PR"
+            echo "sha=$(jq -r '.head.sha' <<<"$info")"
+            echo "flavor=$flavor"
+          } >> "$GITHUB_OUTPUT"
+          gh api -X POST "repos/$REPO/issues/comments/$COMMENT_ID/reactions" \
+            -f content=rocket >/dev/null || true
+
   distribute:
     name: Build and distribute APK
+    needs: gate
+    if: ${{ !cancelled() && needs.gate.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # PR comments build the PR head; other triggers build the triggering ref.
+          ref: ${{ needs.gate.outputs.sha || github.sha }}
 
       # Standard runners have ~14 GB free; an Android build plus caches can fill it
       # (a past run ended with 3 MB left and the Gradle cache could not be saved).
       # Remove large preinstalled toolchains this workflow never uses.
+      # NOTE: do NOT remove /usr/local/lib/node_modules (npm lives there; firebase-tools needs it).
       - name: Free disk space
         run: |
           df -h / | tail -1
           sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/local/share/powershell \
             /usr/local/share/boost /usr/share/swift /opt/hostedtoolcache/CodeQL \
-            /usr/local/lib/node_modules /opt/microsoft 2>/dev/null || true
+            /opt/microsoft 2>/dev/null || true
           sudo apt-get clean >/dev/null 2>&1 || true
           df -h / | tail -1
 
       - name: Resolve flavor and version
         id: resolve
         env:
-          REQUESTED: ${{ inputs.flavor }}
+          REQUESTED: ${{ inputs.flavor || needs.gate.outputs.flavor }}
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
         run: |
@@ -292,11 +345,30 @@ jobs:
           GROUPS_INPUT: ${{ inputs.groups }}
           GROUPS_CONFIG: ${{ steps.config.outputs.firebase_groups }}
           NOTES_INPUT: ${{ inputs.release_notes }}
+          PR: ${{ needs.gate.outputs.pr }}
         run: |
           set -euo pipefail
           [ -n "$APP_ID" ] || { echo "::error::firebase_app_id missing for this flavor in deploy-config.json"; exit 1; }
           groups="${GROUPS_INPUT:-$GROUPS_CONFIG}"
           notes="$NOTES_INPUT"
-          [ -n "$notes" ] || notes="$(git log -1 --pretty='%s (%h)')"
+          if [ -z "$notes" ]; then
+            notes="$(git log -1 --pretty='%s (%h)')"
+            [ -z "$PR" ] || notes="PR #$PR: $notes"
+          fi
           firebase appdistribution:distribute "$APK" \
             --app "$APP_ID" --groups "$groups" --release-notes "$notes"
+
+      - name: Comment on the PR
+        if: ${{ needs.gate.outputs.pr != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.gate.outputs.pr }}
+          FLAVOR: ${{ steps.resolve.outputs.flavor }}
+          VERSION: ${{ steps.resolve.outputs.version_name }}
+          BUILD: ${{ steps.buildnum.outputs.build_number }}
+          GROUPS_INPUT: ${{ inputs.groups }}
+          GROUPS_CONFIG: ${{ steps.config.outputs.firebase_groups }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh pr comment "$PR" --repo "${{ github.repository }}" \
+            --body "APK distributed to Firebase App Distribution: \`$FLAVOR\` $VERSION ($BUILD), groups: ${GROUPS_INPUT:-$GROUPS_CONFIG}. [Run]($RUN_URL)"
