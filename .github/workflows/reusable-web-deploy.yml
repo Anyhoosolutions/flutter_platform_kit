@@ -70,6 +70,11 @@ on:
         required: false
         type: boolean
         default: false
+      firebase_experiments:
+        description: "Extra Firebase CLI experiments to enable, comma separated (dartfunctions is enabled automatically when a functions codebase is a Dart project)"
+        required: false
+        type: string
+        default: ""
       node_version:
         description: "Node version for functions codebases that have a package.json"
         required: false
@@ -232,6 +237,27 @@ jobs:
 
       - name: Setup Firebase CLI
         uses: Anyhoosolutions/flutter_platform_kit/tools/github_actions/manual_full_deploy/actions/setup-firebase-cli@main
+
+      # Firebase CLI experiments are a per-machine setting (stored in the CLI's local config),
+      # so a fresh runner does not have what was enabled on a developer machine.
+      - name: Enable Firebase CLI experiments
+        if: steps.resolve.outputs.has_functions == 'true'
+        env:
+          EXTRA: ${{ inputs.firebase_experiments }}
+        run: |
+          set -euo pipefail
+          experiments=()
+          # Dart functions codebase => dartfunctions
+          has_dart=false
+          while read -r src; do
+            if [ -f "$src/pubspec.yaml" ]; then has_dart=true; fi
+          done < <(jq -r '.functions // [] | (if type=="array" then . else [.] end)[] | .source' firebase.json)
+          if [ "$has_dart" = true ]; then experiments+=(dartfunctions); fi
+          IFS=',' read -ra extra <<<"${EXTRA// /}"
+          for e in "${extra[@]:-}"; do [ -z "$e" ] || experiments+=("$e"); done
+          for e in "${experiments[@]:-}"; do
+            [ -z "$e" ] || { echo "Enabling experiment: $e"; firebase experiments:enable "$e"; }
+          done
 
       - name: Deploy to Firebase
         id: deploy

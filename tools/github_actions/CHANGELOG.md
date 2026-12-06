@@ -1,3 +1,7 @@
+## 1.0.27
+
+- reusable-web-deploy: enable the `dartfunctions` Firebase CLI experiment automatically when a functions codebase is a Dart project (experiments are per-machine, so fresh runners lacked it); new `firebase_experiments` input for others
+
 ## 1.0.26
 
 - Add reusable-web-deploy.yml: web build + `firebase deploy` of hosting/functions/firestore/storage for a flavor (per-flavor Firebase project override for staging); manual or `/deploy-web [flavor]` PR comment, never automatic
