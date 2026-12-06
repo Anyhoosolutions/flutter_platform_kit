@@ -1,0 +1,270 @@
+# ==============================================================================
+# REUSABLE WORKFLOW - Full web deploy to Firebase (hosting + functions + rules)
+# ==============================================================================
+#
+# Builds the Flutter web app and deploys it with the backend in ONE firebase deploy:
+#   hosting (the flavor's hosting target), functions (every codebase in firebase.json),
+#   firestore (rules + indexes), storage (rules).
+# Remote Config and Auth settings are deliberately NOT deployed.
+#
+# Never runs automatically. Triggered by a manual run or a `/deploy-web [flavor]`
+# comment on a pull request (which deploys that PR's head commit).
+#
+# Reads `.github/deploy-config.json`:
+#   app_directory                      optional, monorepo app folder (default ".")
+#   firebase.{project_id, service_account_path}          defaults for all flavors
+#   flavors.<name>.firebase.{project_id, service_account_path}   OPTIONAL per-flavor override
+#       (this is how a staging flavor targets another Firebase project; add the staging
+#        service account to scripts/secrets-config.txt and secrets/ like the prod one)
+#   flavors.<name>.target_file
+#   flavors.<name>.web.{hosting_target, build_args, deploy_only}
+#       deploy_only = comma list from: hosting, functions, firestore, storage
+#       (default: hosting,functions,firestore,storage)
+# Flavors that are not defined in the config simply cannot be deployed, so repos
+# without staging just have `prod`.
+#
+# Consumer repo (.github/workflows/deploy-web.yml):
+#
+#   on:
+#     issue_comment: { types: [created] }
+#     workflow_dispatch:
+#       inputs:
+#         flavor:     { description: "Flavor (empty = flavor1)", required: false }
+#         components: { description: "hosting,functions,firestore,storage (empty = from config)", required: false }
+#   permissions: { contents: read, pull-requests: write, issues: write }
+#   jobs:
+#     deploy:
+#       if: >
+#         github.event_name != 'issue_comment' ||
+#         (github.event.issue.pull_request &&
+#          startsWith(github.event.comment.body, '/deploy-web'))
+#       uses: Anyhoosolutions/flutter_platform_kit/.github/workflows/reusable-web-deploy.yml@main
+#       with:
+#         flavor: ${{ inputs.flavor }}
+#         components: ${{ inputs.components }}
+#       secrets: inherit
+#
+# The service account needs rights for everything it deploys (Firebase Admin is the
+# simplest: hosting, functions, rules, indexes). SECURITY: PR comments build PR code
+# with deploy secrets, so only OWNER / MEMBER / COLLABORATOR are accepted and PRs
+# from forks are refused.
+# ==============================================================================
+
+name: Reusable Web Deploy
+
+on:
+  workflow_call:
+    inputs:
+      flavor:
+        description: "Flavor name from deploy-config.json (empty = parse from comment, else flavor1)"
+        required: false
+        type: string
+        default: ""
+      components:
+        description: "Comma list of hosting,functions,firestore,storage (empty = from config)"
+        required: false
+        type: string
+        default: ""
+      force:
+        description: "Pass --force (lets the deploy DELETE functions that no longer exist in code)"
+        required: false
+        type: boolean
+        default: false
+      node_version:
+        description: "Node version for functions codebases that have a package.json"
+        required: false
+        type: string
+        default: "22"
+    secrets:
+      SOPS_AGE_KEY:
+        required: true
+
+concurrency:
+  group: web-deploy-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: Check request
+    if: github.event_name == 'issue_comment'
+    runs-on: ubuntu-latest
+    outputs:
+      pr: ${{ steps.check.outputs.pr }}
+      sha: ${{ steps.check.outputs.sha }}
+      flavor: ${{ steps.check.outputs.flavor }}
+    steps:
+      - name: Validate commenter and PR origin
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ASSOC: ${{ github.event.comment.author_association }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          PR: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          case "$ASSOC" in
+            OWNER|MEMBER|COLLABORATOR) ;;
+            *) echo "::error::Commenter ($ASSOC) may not trigger deploys"; exit 1 ;;
+          esac
+          info=$(gh api "repos/$REPO/pulls/$PR")
+          [ "$(jq -r '.head.repo.full_name' <<<"$info")" = "$REPO" ] || {
+            echo "::error::Refusing to build a fork PR with deploy secrets"; exit 1; }
+          flavor=$(printf '%s' "$COMMENT_BODY" | head -n1 | awk '{print $2}' | tr -cd 'A-Za-z0-9_-')
+          {
+            echo "pr=$PR"
+            echo "sha=$(jq -r '.head.sha' <<<"$info")"
+            echo "flavor=$flavor"
+          } >> "$GITHUB_OUTPUT"
+          gh api -X POST "repos/$REPO/issues/comments/$COMMENT_ID/reactions" \
+            -f content=rocket >/dev/null || true
+
+  deploy:
+    name: Build and deploy
+    needs: gate
+    if: ${{ !cancelled() && needs.gate.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.gate.outputs.sha || github.sha }}
+
+      - name: Resolve flavor and deploy settings
+        id: resolve
+        env:
+          REQUESTED: ${{ inputs.flavor || needs.gate.outputs.flavor }}
+          COMPONENTS_INPUT: ${{ inputs.components }}
+        run: |
+          set -euo pipefail
+          cfg=.github/deploy-config.json
+          flavor=$(printf '%s' "$REQUESTED" | tr -cd 'A-Za-z0-9_-')
+          [ -n "$flavor" ] || flavor=$(jq -r '.flavor_mapping.flavor1 // empty' "$cfg")
+          if [ -z "$flavor" ] || [ "$(jq -r --arg f "$flavor" '.flavors[$f] // empty' "$cfg")" = "" ]; then
+            echo "::error::Unknown flavor '$flavor'. Available: $(jq -r '.flavors | keys | join(", ")' "$cfg")"
+            exit 1
+          fi
+          q() { jq -r --arg f "$flavor" "$1" "$cfg"; }
+
+          project=$(q '.flavors[$f].firebase.project_id // .firebase.project_id // empty')
+          sa=$(q '.flavors[$f].firebase.service_account_path // .firebase.service_account_path // "firebase_service_account.json"')
+          [ -n "$project" ] || { echo "::error::No firebase project_id for flavor '$flavor' in deploy-config.json"; exit 1; }
+
+          components="${COMPONENTS_INPUT:-$(q '.flavors[$f].web.deploy_only // "hosting,functions,firestore,storage"')}"
+          components=$(printf '%s' "$components" | tr -d ' ')
+          IFS=',' read -ra parts <<<"$components"
+          for c in "${parts[@]}"; do
+            case "$c" in hosting|functions|firestore|storage) ;;
+              *) echo "::error::Unsupported component '$c' (allowed: hosting, functions, firestore, storage)"; exit 1 ;;
+            esac
+          done
+
+          {
+            echo "flavor=$flavor"
+            echo "app_dir=$(jq -r '.app_directory // "."' "$cfg")"
+            echo "project=$project"
+            echo "service_account=$sa"
+            echo "components=$components"
+            echo "has_hosting=$([[ ",$components," == *,hosting,* ]] && echo true || echo false)"
+            echo "has_functions=$([[ ",$components," == *,functions,* ]] && echo true || echo false)"
+          } >> "$GITHUB_OUTPUT"
+          echo "Deploying flavor '$flavor' to project '$project': $components"
+
+      - name: Load deploy configuration
+        id: config
+        uses: Anyhoosolutions/flutter_platform_kit/tools/github_actions/manual_full_deploy/actions/load-deploy-config@main
+        with:
+          flavor_name: ${{ steps.resolve.outputs.flavor }}
+          platform: web
+
+      - name: Setup SOPS and decrypt secrets
+        uses: Anyhoosolutions/flutter_platform_kit/tools/github_actions/manual_full_deploy/actions/setup-sops@main
+        with:
+          sops_age_key: ${{ secrets.SOPS_AGE_KEY }}
+          verify_files: ${{ steps.resolve.outputs.service_account }}
+
+      - name: Setup Flutter environment
+        uses: Anyhoosolutions/flutter_platform_kit/tools/github_actions/manual_full_deploy/actions/setup-flutter-env@main
+        with:
+          flutter_version: ${{ steps.config.outputs.flutter_version }}
+          flutter_channel: ${{ steps.config.outputs.flutter_channel }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node_version }}
+
+      - name: Install functions dependencies
+        if: steps.resolve.outputs.has_functions == 'true'
+        run: |
+          set -euo pipefail
+          # Every codebase source in firebase.json that is a Node project.
+          # (Dart codebases use the workspace `flutter pub get` done above.)
+          jq -r '.functions // [] | (if type=="array" then . else [.] end)[] | .source' firebase.json | while read -r src; do
+            if [ -f "$src/package.json" ]; then
+              echo "Installing $src"
+              (cd "$src" && { npm ci || npm install; })
+              [ ! -f "$src/node_modules/@biomejs/cli-linux-x64/biome" ] || chmod +x "$src/node_modules/@biomejs/cli-linux-x64/biome"
+            fi
+          done
+
+      - name: Update release_info.dart
+        if: steps.resolve.outputs.has_hosting == 'true'
+        uses: Anyhoosolutions/flutter_platform_kit/tools/github_actions/manual_full_deploy/actions/update-release-info@main
+        with:
+          release_info_path: ${{ steps.config.outputs.release_info_path }}
+          version: deploy-${{ github.run_number }}
+          commit_hash: ${{ needs.gate.outputs.sha || github.sha }}
+          branch: ${{ github.ref_name }}
+
+      - name: Build Flutter web
+        if: steps.resolve.outputs.has_hosting == 'true'
+        working-directory: ${{ steps.resolve.outputs.app_dir }}
+        env:
+          TARGET_FILE: ${{ steps.config.outputs.target_file }}
+          BUILD_ARGS: ${{ steps.config.outputs.build_args }}
+        run: |
+          set -euo pipefail
+          [ -f "$TARGET_FILE" ] || { echo "::error::Target file $TARGET_FILE not found"; exit 1; }
+          flutter build web --release -t "$TARGET_FILE" $BUILD_ARGS
+
+      - name: Setup Firebase CLI
+        uses: Anyhoosolutions/flutter_platform_kit/tools/github_actions/manual_full_deploy/actions/setup-firebase-cli@main
+
+      - name: Deploy to Firebase
+        id: deploy
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ github.workspace }}/${{ steps.resolve.outputs.service_account }}
+          PROJECT: ${{ steps.resolve.outputs.project }}
+          COMPONENTS: ${{ steps.resolve.outputs.components }}
+          HOSTING_TARGET: ${{ steps.config.outputs.hosting_target }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          only="$COMPONENTS"
+          # Deploy only this flavor's hosting site (not widgetbook etc.)
+          if [ -n "$HOSTING_TARGET" ]; then
+            only=$(sed -E "s/(^|,)hosting(,|$)/\1hosting:$HOSTING_TARGET\2/g" <<<"$only")
+          fi
+          args=(--only "$only" --project "$PROJECT" --non-interactive)
+          [ "$FORCE" != "true" ] || args+=(--force)
+          echo "firebase deploy ${args[*]}"
+          firebase deploy "${args[@]}" 2>&1 | tee deploy.log
+          url=$(grep -E "Hosting URL:" deploy.log | tail -1 | sed -E 's/.*Hosting URL:\s*//' || true)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Comment on the PR
+        if: ${{ needs.gate.outputs.pr != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.gate.outputs.pr }}
+          FLAVOR: ${{ steps.resolve.outputs.flavor }}
+          PROJECT: ${{ steps.resolve.outputs.project }}
+          COMPONENTS: ${{ steps.resolve.outputs.components }}
+          URL: ${{ steps.deploy.outputs.url }}
+          SHA: ${{ needs.gate.outputs.sha }}
+        run: |
+          gh pr comment "$PR" --repo "${{ github.repository }}" \
+            --body "Deployed \`$FLAVOR\` (commit \`${SHA:0:7}\`) to \`$PROJECT\`: $COMPONENTS. ${URL:+$URL}"
