@@ -77,6 +77,9 @@ backend:
   # CLI experiments to enable first (per-machine settings a CI runner lacks),
   # e.g. dartfunctions for a Dart functions codebase.
   experiments: []
+  # Dart file overwritten with the version stamp just before the deploy and
+  # restored after (for Dart functions, which cannot take --dart-define).
+  # stamp_file: functions/lib/deployed_version.g.dart
   # Codebases to prepare before deploying (the `source` dirs in firebase.json).
   functions:
     - path: functions

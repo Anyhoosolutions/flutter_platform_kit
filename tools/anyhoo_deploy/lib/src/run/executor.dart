@@ -9,6 +9,7 @@ import '../plan/plan.dart';
 import '../release/release_notes.dart';
 import '../release/tag_trigger.dart';
 import '../version/tool_version.dart';
+import '../version/version_defines.dart';
 import 'deploy_record.dart';
 import 'events.dart';
 import 'process_runner.dart';
@@ -231,6 +232,8 @@ class Executor {
         await _checkRemoteConfigDrift(step, plan, state);
       case InternalAction.record:
         await _writeRecord(plan, state);
+      case InternalAction.stampFile:
+        _writeStampFile(step);
       case InternalAction.githubDeployment:
         await _recordGithubDeployment(plan, state);
       default:
@@ -401,6 +404,15 @@ class Executor {
 }
 
 extension on Executor {
+  void _writeStampFile(PlanStep step) {
+    final path = step.data['path'] as String;
+    final values = (step.data['values'] as Map).cast<String, String>();
+    final file = File(p.join(root, path));
+    file.parent.createSync(recursive: true);
+    file.writeAsStringSync(renderStampFile(values));
+    _log('Stamped $path');
+  }
+
   /// `owner/name` of the GitHub repository, from the CI environment or the
   /// `origin` remote.
   Future<String?> _githubRepo() async {
