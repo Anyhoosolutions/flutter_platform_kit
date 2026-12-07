@@ -217,6 +217,9 @@ jobs:
   deploy:
     name: ${{ matrix.target }} / ${{ matrix.flavor }}
     needs: [gate, plan]
+    # `gate` only runs for PR comments; without this a skipped gate would skip
+    # the deploy as well.
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.gate.result != 'failure' }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     strategy:
