@@ -57,7 +57,8 @@ abstract class BaseCommand extends Command<int> {
 
   DeployTarget parseTarget(String value) =>
       DeployTarget.tryParse(value) ??
-      (throw UsageException('Unknown target "$value".',
+      (throw UsageException(
+          'Unknown target "$value".${DeployTarget.didYouMean(value)}',
           'Targets: ${DeployTarget.values.map((t) => t.name).join(', ')}'));
 
   void addTargetOptions() {

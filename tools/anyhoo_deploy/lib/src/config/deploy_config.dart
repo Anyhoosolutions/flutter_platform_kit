@@ -339,8 +339,10 @@ class DeployConfig {
       final parts = raw.split(':');
       final target = parts.length == 2 ? DeployTarget.tryParse(parts[0]) : null;
       if (target == null || parts[1].isEmpty) {
-        issues.add(ConfigIssue('tag_deploys',
-            "'$raw' must look like 'android:prod' (target:flavor)"));
+        issues.add(ConfigIssue(
+            'tag_deploys',
+            "'$raw' must look like 'android:prod' (target:flavor)."
+                '${parts.length == 2 ? DeployTarget.didYouMean(parts[0]) : ''}'));
         continue;
       }
       final flavor = flavors[parts[1]];
