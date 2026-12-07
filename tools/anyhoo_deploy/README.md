@@ -6,8 +6,8 @@ Actions all run the same code.
 
 > **Status: steps 1-2 of the rollout.** Config, versions, tags, release notes,
 > `plan`, and the executing commands `build`, `deploy` and `release` work.
-> Rollback, GitHub Deployments records, the health score and the workflow
-> migration come next; see [Roadmap](#roadmap).
+> GitHub Deployments records work (0.4.0). Rollback, the health score and the
+> template come next; see [Roadmap](#roadmap).
 
 ## Install
 
@@ -64,6 +64,21 @@ have nothing to build and deploy straight from the tree.
 Failures are recorded too: the record step always runs, writes
 `.anyhoo/build/record.json` with `status: failed` and the failed step, and no
 deploy tag is pushed.
+
+### GitHub Deployments
+
+After the record step, each deploy is also created as a GitHub **Deployment**
+(environment `<flavor>-<target>`, e.g. `prod-android`, `prod-web`) with a
+`success` or `failure` status. It carries the built commit, version label,
+record tag, CI run link and (hosting) the site URL, so the repo's *Deployments*
+page and `gh api repos/OWNER/REPO/deployments` show what is live where, and
+since when. `record.json` stays a local/CI file; this is the durable record.
+
+It is best effort: no `gh` login, no token with `deployments: write`, or an
+unpushed commit only adds a warning to the record. Locally it uses your `gh`
+login; in CI the reusable workflow passes `GITHUB_TOKEN` (the calling workflow
+needs `permissions: deployments: write`). Disable with
+`github_deployments: false`.
 
 ## Config
 
@@ -194,7 +209,7 @@ resolves without a Flutter SDK.
    *Still to do from this step:* slim the kit's reusable workflows onto the CLI
    (they need a real GitHub run to verify).
 3. Move shucked and anyhoocentral onto it; retire the old scripts.
-4. Records in GitHub Deployments, `rollback`, health score.
+4. `rollback`, health score. (GitHub Deployments records: done in 0.4.0.)
 5. iOS in CI.
 6. Starter-template config and workflows.
 7. Play Store, App Store, TestFlight.

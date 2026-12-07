@@ -29,6 +29,7 @@
 #         dry_run:       { description: "Only print the plan", type: boolean, default: false }
 #   permissions:
 #     contents: write          # pushes the deployed/* record tag
+#     deployments: write       # records the GitHub Deployment
 #     pull-requests: write
 #     issues: write
 #   jobs:
@@ -318,6 +319,7 @@ jobs:
       - name: Deploy
         env:
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+          GH_TOKEN: ${{ github.token }}   # GitHub Deployment record (gh api)
           TARGET: ${{ matrix.target }}
           FLAVOR: ${{ matrix.flavor }}
           TAG: ${{ needs.plan.outputs.tag }}

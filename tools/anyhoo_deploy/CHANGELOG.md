@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+- Every deploy (success or failure) is also recorded as a **GitHub
+  Deployment** in the environment `<flavor>-<target>` (e.g. `prod-android`),
+  with the commit, version label, record tag, CI run link and, for hosting, the
+  site URL. GitHub's Deployments page / API then answers "what is live where,
+  since when". Best effort: a missing `gh` login, token or permission only adds
+  a warning. Turn off with `github_deployments: false`.
+  Locally it uses your `gh` login; in CI it needs `deployments: write`.
+
 ## 0.3.0
 
 - Backend: `backend.functions:` is a list of codebases (`path`, `install`,

@@ -88,8 +88,11 @@ void main() {
   test('every plan ends by recording, and recording also runs on failure', () {
     for (final t in DeployTarget.values) {
       final p = plan(t);
-      expect(p.steps.last.id, 'record-deployment');
+      final ids = [for (final s in p.steps) s.id];
+      expect(ids.sublist(ids.length - 2),
+          ['record-deployment', 'github-deployment']);
       expect(p.steps.last.runsOnFailure, isTrue);
+      expect(step(p, 'record-deployment').runsOnFailure, isTrue);
     }
   });
 

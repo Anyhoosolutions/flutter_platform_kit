@@ -337,8 +337,96 @@ void main() {
           await executor(fakeGit: gitWithPreviousDeploy(), force: true)
               .run(plan, plan.steps);
       expect(result.success, isTrue, reason: result.error);
+      expect(result.record!.warnings,
+          contains(contains('Overwrote console changes')));
+    });
+  });
+
+  group('GitHub Deployments', () {
+    const env = {'GITHUB_REPOSITORY': 'acme/shop'};
+
+    Map<String, Object?> readJson(String rel) =>
+        jsonDecode(File(p.join(root.path, rel)).readAsStringSync())
+            as Map<String, Object?>;
+
+    test('a successful deploy creates a deployment and sets success', () async {
+      fakeBuildOutputs();
+      runner.output['deployments --input'] = ['42'];
+      final plan = planFor(DeployTarget.web);
+      final result = await executor(processEnv: env).run(plan, plan.steps);
+      expect(result.success, isTrue, reason: result.error);
+
+      final calls = runner.joined.where((c) => c.startsWith('gh api'));
+      expect(calls.first, contains('repos/acme/shop/deployments --input'));
+      expect(calls.last, contains('repos/acme/shop/deployments/42/statuses'));
+      final created = readJson('.anyhoo/build/github-deployment.json');
+      expect(created['ref'], git.commit);
+      expect(created['environment'], 'prod-web');
+      expect(created['production_environment'], isTrue);
+      expect(created['required_contexts'], isEmpty);
+      final status = readJson('.anyhoo/build/github-deployment-status.json');
+      expect(status['state'], 'success');
+      expect(result.record!.warnings, isEmpty);
+    });
+
+    test('a failed deploy is recorded as a failure deployment', () async {
+      runner.exitCodes['flutter build'] = 1;
+      runner.output['deployments --input'] = ['7'];
+      final plan = planFor(DeployTarget.web);
+      final result = await executor(processEnv: env).run(plan, plan.steps);
+      expect(result.success, isFalse);
+      final status = readJson('.anyhoo/build/github-deployment-status.json');
+      expect(status['state'], 'failure');
+      expect(status['description'], contains('build-web'));
+      expect(status.containsKey('environment_url'), isFalse);
+    });
+
+    test('a problem with GitHub only warns; the deploy still succeeds',
+        () async {
+      fakeBuildOutputs();
+      runner.exitCodes['gh api'] = 1;
+      final plan = planFor(DeployTarget.web);
+      final result = await executor(processEnv: env).run(plan, plan.steps);
+      expect(result.success, isTrue);
       expect(result.record!.warnings.single,
-          contains('Overwrote console changes'));
+          contains('GitHub Deployment not recorded'));
+    });
+
+    test('the repository comes from the origin remote outside CI', () async {
+      fakeBuildOutputs();
+      runner.output['deployments --input'] = ['9'];
+      final plan = planFor(DeployTarget.web);
+      final result = await executor(
+              fakeGit: FakeGit(
+                  {'remote get-url origin': 'git@github.com:acme/shop.git\n'}))
+          .run(plan, plan.steps);
+      expect(result.success, isTrue);
+      expect(runner.joined.any((c) => c.contains('repos/acme/shop/')), isTrue);
+    });
+
+    test('no GitHub remote: warns and calls nothing', () async {
+      fakeBuildOutputs();
+      final plan = planFor(DeployTarget.web);
+      final result = await executor().run(plan, plan.steps);
+      expect(result.success, isTrue);
+      expect(runner.joined.where((c) => c.startsWith('gh ')), isEmpty);
+      expect(result.record!.warnings.single, contains('repository'));
+    });
+
+    test('can be turned off in the config', () {
+      final off = DeployConfig.parse(File('example/deploy.yaml')
+          .readAsStringSync()
+          .replaceFirst('schema_version: 1',
+              'schema_version: 1\ngithub_deployments: false'));
+      final plan = buildPlan(
+          off,
+          DeployRequest(
+              target: DeployTarget.web,
+              flavor: off.flavor('prod'),
+              version: AppVersion.parse('1.2.3'),
+              git: git,
+              now: now));
+      expect(plan.steps.any((s) => s.id == 'github-deployment'), isFalse);
     });
   });
 }

@@ -189,6 +189,7 @@ class DeployConfig {
     this.flutterChannel = 'stable',
     this.pubGet = true,
     this.beforeBuild = const [],
+    this.githubDeployments = true,
     this.backend,
     this.widgetbook,
     this.secrets = const SecretsConfig(),
@@ -207,6 +208,10 @@ class DeployConfig {
   /// Shell commands run at the repo root before a Flutter build (after pub
   /// get). For code generation or legacy version stamping.
   final List<String> beforeBuild;
+
+  /// Also record each deploy as a GitHub Deployment (needs the `gh` CLI
+  /// logged in, or `GH_TOKEN` in CI). A failure to do so only warns.
+  final bool githubDeployments;
   final Map<String, FlavorConfig> flavors;
   final String defaultFlavor;
   final BackendConfig? backend;
@@ -266,6 +271,8 @@ class DeployConfig {
       flutter.finish();
     }
     final beforeBuild = root.stringList('before_build');
+    final githubDeployments =
+        root.boolean('github_deployments', fallback: true);
 
     final secretsReader = root.map('secrets');
     var secrets = const SecretsConfig();
@@ -379,6 +386,7 @@ class DeployConfig {
       flutterChannel: flutterChannel,
       pubGet: pubGet,
       beforeBuild: beforeBuild,
+      githubDeployments: githubDeployments,
       flavors: flavors,
       defaultFlavor: defaultFlavor,
       backend: backend,

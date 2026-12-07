@@ -32,6 +32,15 @@ const String manifestPath = '.anyhoo/build/manifest.json';
 /// Where the record step writes the deploy record, relative to the repo root.
 const String recordPath = '.anyhoo/build/record.json';
 
+/// Scratch files for the GitHub Deployments API calls.
+const String githubDeploymentPath = '.anyhoo/build/github-deployment.json';
+const String githubDeploymentStatusPath =
+    '.anyhoo/build/github-deployment-status.json';
+
+/// The GitHub environment a deploy is recorded under, e.g. `prod-android`.
+String githubEnvironmentName(DeployTarget target, String flavor) =>
+    '$flavor-${target.name}';
+
 /// Internal (non-process) step actions the executor knows.
 class InternalAction {
   static const resolveVersion = 'resolve-version';
@@ -39,6 +48,7 @@ class InternalAction {
   static const firebaseConfig = 'firebase-config';
   static const remoteConfigDrift = 'rc-drift';
   static const record = 'record-deployment';
+  static const githubDeployment = 'github-deployment';
 }
 
 class PlanStep {
@@ -564,6 +574,15 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
       internal: InternalAction.record,
       runsOnFailure: true,
     ),
+    if (config.githubDeployments)
+      PlanStep(
+        id: 'github-deployment',
+        title: 'Record the deployment on GitHub as a Deployment '
+            '(${githubEnvironmentName(r.target, flavor.name)}; best effort)',
+        phase: PlanPhase.record,
+        internal: InternalAction.githubDeployment,
+        runsOnFailure: true,
+      ),
   ]);
   return DeployPlan(request: r, steps: steps);
 }
