@@ -49,6 +49,7 @@ class InternalAction {
   static const remoteConfigDrift = 'rc-drift';
   static const record = 'record-deployment';
   static const githubDeployment = 'github-deployment';
+  static const stampFile = 'stamp-file';
 }
 
 class PlanStep {
@@ -299,7 +300,7 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
       phase: PlanPhase.prepare,
       internal: InternalAction.resolveVersion));
 
-  final stamp = versionDefineArgs(
+  final stampValues = versionDefineMap(
     versionName: r.version.name,
     buildNumber: r.buildNumber?.value,
     git: r.git,
@@ -309,6 +310,9 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
     environment: r.environment,
     releaseId: r.recordTag,
   );
+  final stamp = [
+    for (final e in stampValues.entries) '--dart-define=${e.key}=${e.value}',
+  ];
   final buildNumberArg = r.buildNumber?.value.toString() ?? '<build number>';
 
   List<String> flutterCommon(String target, {List<String> extra = const []}) =>
@@ -486,6 +490,15 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
           command: ['firebase', 'experiments:enable', e],
         ));
       }
+      if (be.stampFile != null) {
+        steps.add(PlanStep(
+          id: 'stamp-backend',
+          title: 'Stamp the version into ${be.stampFile} (restored after)',
+          phase: PlanPhase.deploy,
+          internal: InternalAction.stampFile,
+          data: {'path': be.stampFile, 'values': stampValues},
+        ));
+      }
       steps.add(PlanStep(
         id: 'deploy-backend',
         title:
@@ -503,6 +516,15 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
           if (r.firebaseForce) '--force',
         ],
       ));
+      if (be.stampFile != null) {
+        steps.add(PlanStep(
+          id: 'unstamp-backend',
+          title: 'Restore ${be.stampFile}',
+          phase: PlanPhase.deploy,
+          runsOnFailure: true,
+          command: ['git', 'checkout', '--', be.stampFile!],
+        ));
+      }
     case DeployTarget.remoteconfig:
       final template = flavor.remoteConfig!.template;
       final path = isolatedRemoteConfigPath(flavor.name);

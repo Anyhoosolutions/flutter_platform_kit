@@ -116,6 +116,7 @@ class BackendConfig {
     this.products = const ['functions', 'firestore', 'storage'],
     this.experiments = const [],
     this.functions = const [],
+    this.stampFile,
   });
 
   /// `firebase deploy --only` products.
@@ -126,6 +127,11 @@ class BackendConfig {
   /// runner does not have them.
   final List<String> experiments;
   final List<FunctionsCodebase> functions;
+
+  /// A Dart file (relative to the repo root) the deploy overwrites with the
+  /// version stamp just before `firebase deploy` and restores with git after.
+  /// For backends that cannot take `--dart-define`, e.g. Dart functions.
+  final String? stampFile;
 }
 
 class WidgetbookConfig {
@@ -326,6 +332,7 @@ class DeployConfig {
             : products,
         experiments: backendReader.stringList('experiments'),
         functions: codebases,
+        stampFile: backendReader.string('stamp_file'),
       );
       backendReader.finish();
     }

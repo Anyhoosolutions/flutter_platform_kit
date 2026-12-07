@@ -429,6 +429,65 @@ void main() {
       expect(plan.steps.any((s) => s.id == 'github-deployment'), isFalse);
     });
   });
+
+  group('backend stamp file', () {
+    const stampPath = 'functions/lib/deployed_version.g.dart';
+
+    DeployPlan backendPlan() {
+      final withStamp = DeployConfig.parse(File('example/deploy.yaml')
+          .readAsStringSync()
+          .replaceFirst('  experiments: []',
+              '  experiments: []\n  stamp_file: $stampPath'));
+      return buildPlan(
+        withStamp,
+        DeployRequest(
+          target: DeployTarget.backend,
+          flavor: withStamp.flavor('prod'),
+          version: AppVersion.parse('1.2.3'),
+          git: git,
+          now: now,
+        ),
+      );
+    }
+
+    test('is written right before the deploy and restored right after', () {
+      final ids = [for (final s in backendPlan().steps) s.id];
+      expect(ids.indexOf('stamp-backend'), ids.indexOf('deploy-backend') - 1);
+      expect(ids.indexOf('unstamp-backend'), ids.indexOf('deploy-backend') + 1);
+    });
+
+    test('the file holds the stamp, and git restores it afterwards', () async {
+      File(p.join(root.path, stampPath))
+        ..createSync(recursive: true)
+        ..writeAsStringSync('const Map<String, String> deployedVersion = {};');
+      final plan = backendPlan();
+      String? during;
+      runner.onRun = (cmd, cwd) {
+        if (cmd.first == 'firebase' && cmd[1] == 'deploy') {
+          during = File(p.join(root.path, stampPath)).readAsStringSync();
+        }
+      };
+      final result = await executor().run(plan, plan.steps);
+      expect(result.success, isTrue, reason: result.error);
+      expect(during, contains("'APP_VERSION': '1.2.3'"));
+      expect(during, contains("'APP_COMMIT_SHORT': 'abcdef0'"));
+      expect(runner.joined, contains('git checkout -- $stampPath'));
+    });
+
+    test('is restored even when the deploy fails', () async {
+      runner.exitCodes['firebase deploy'] = 1;
+      final plan = backendPlan();
+      final result = await executor().run(plan, plan.steps);
+      expect(result.success, isFalse);
+      expect(runner.joined, contains('git checkout -- $stampPath'));
+    });
+
+    test('values are escaped into valid Dart strings', () {
+      // ignore: prefer_single_quotes
+      final text = renderStampFile({'A': r"it's a $x\y"});
+      expect(text, contains(r"'A': 'it\'s a \$x\\y',"));
+    });
+  });
 }
 
 /// Wraps [FakeRunner] and prints what `firebase deploy` prints for hosting.

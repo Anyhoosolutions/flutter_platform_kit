@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0
+
+- New stamp `APP_COMMIT_SHORT`.
+- `backend.stamp_file`: a Dart file the backend deploy overwrites with the
+  version stamp (`const deployedVersion = {...}`) right before `firebase
+  deploy` and restores with `git checkout` right after, even when the deploy
+  fails. For Dart functions, which the Firebase CLI compiles itself and which
+  therefore cannot take `--dart-define`.
+
 ## 0.4.0
 
 - Every deploy (success or failure) is also recorded as a **GitHub
