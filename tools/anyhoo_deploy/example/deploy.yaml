@@ -1,0 +1,72 @@
+# .anyhoo/deploy.yaml: the repo's own description of how it is built and
+# deployed. Read by `anyhoo_deploy`, the Anyhoo Central app and GitHub Actions.
+# Check it with:  anyhoo_deploy validate
+#
+# Values of <FILL_IN> mark things a human still has to supply.
+
+schema_version: 1
+
+# Flutter app directory, relative to the repo root.
+app_directory: apps/app
+
+flutter:
+  version: "3.47.9"
+  channel: stable
+
+secrets:
+  # Decrypted (SOPS) service account used for `firebase` commands.
+  service_account_path: firebase_service_account.json
+  decrypt_script: scripts/decrypt-secrets.sh
+
+# Flavor used when --flavor is omitted. Defaults to the first one below.
+default_flavor: prod
+
+flavors:
+  prod:
+    description: Production
+    target_file: lib/app/main/main.dart        # relative to app_directory
+    dart_define_file: config/prod.json         # relative to app_directory
+    firebase_project_id: my-app-prod
+    android:
+      firebase_app_id: "1:1234567890:android:abcdef0123456789"
+      flavor: prod                             # Gradle product flavor
+      build_args: ["--no-tree-shake-icons"]
+      distribution_groups: [testers]
+    ios:
+      firebase_app_id: "1:1234567890:ios:abcdef0123456789"
+      flavor: prod
+      export_method: ad-hoc
+      distribution_groups: [testers]
+    web:
+      hosting_target: main                     # from .firebaserc / firebase.json
+
+  staging:
+    description: Staging
+    target_file: lib/app/main/main.dart
+    dart_define_file: config/staging.json
+    firebase_project_id: my-app-staging
+    android:
+      firebase_app_id: "1:1234567890:android:fedcba9876543210"
+      flavor: staging
+      distribution_groups: [testers]
+    web:
+      hosting_target: main
+
+# Firebase functions, Firestore rules/indexes and Storage rules.
+backend:
+  products: [functions, firestore, storage]
+  functions_path: functions
+  functions_install: npm ci
+  functions_build: npm run build
+
+# Optional.
+widgetbook:
+  directory: widgetbook
+  hosting_target: widgetbook
+
+# What a plain `v1.2.3` tag deploys. `android_v1.2.3`, `ios_v1.2.3`,
+# `web_v1.2.3`, `backend_v1.2.3` deploy only that platform's entries.
+tag_deploys:
+  - android:prod
+  - ios:prod
+  - web:prod

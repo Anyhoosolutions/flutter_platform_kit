@@ -1,0 +1,26 @@
+name: anyhoo_deploy
+description: >
+  Build, deploy, roll back and record Anyhoo Flutter apps from one config file
+  (.anyhoo/deploy.yaml). Same commands from the terminal, the Anyhoo Central
+  GUI and GitHub Actions.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+# Deliberately NOT a member of the repo's melos workspace: it must resolve with
+# a plain `dart pub get` (no Flutter SDK) so CI can run
+# `dart pub global activate --source git --git-path tools/anyhoo_deploy`.
+
+executables:
+  anyhoo_deploy:
+
+dependencies:
+  args: ^2.4.0
+  path: ^1.9.0
+  yaml: ^3.1.2
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

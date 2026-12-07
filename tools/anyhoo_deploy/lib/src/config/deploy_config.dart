@@ -1,0 +1,389 @@
+import 'dart:io';
+
+import 'package:yaml/yaml.dart';
+
+import '../version/tool_version.dart';
+import 'config_issue.dart';
+import 'config_reader.dart';
+import 'target.dart';
+
+/// Default location, relative to the repository root.
+const String defaultConfigPath = '.anyhoo/deploy.yaml';
+
+class AndroidConfig {
+  const AndroidConfig({
+    required this.firebaseAppId,
+    this.flavor,
+    this.buildArgs = const [],
+    this.distributionGroups = const [],
+  });
+
+  final String firebaseAppId;
+
+  /// Gradle product flavor; null builds without `--flavor`.
+  final String? flavor;
+  final List<String> buildArgs;
+  final List<String> distributionGroups;
+}
+
+class IosConfig {
+  const IosConfig({
+    required this.firebaseAppId,
+    this.flavor,
+    this.exportMethod = 'ad-hoc',
+    this.buildArgs = const [],
+    this.distributionGroups = const [],
+  });
+
+  final String firebaseAppId;
+  final String? flavor;
+  final String exportMethod;
+  final List<String> buildArgs;
+  final List<String> distributionGroups;
+}
+
+class WebConfig {
+  const WebConfig({required this.hostingTarget, this.buildArgs = const []});
+
+  /// Firebase Hosting target name (see `.firebaserc` / `firebase.json`).
+  final String hostingTarget;
+  final List<String> buildArgs;
+}
+
+class FlavorConfig {
+  const FlavorConfig({
+    required this.name,
+    required this.targetFile,
+    required this.firebaseProjectId,
+    this.description,
+    this.dartDefineFile,
+    this.android,
+    this.ios,
+    this.web,
+  });
+
+  final String name;
+  final String? description;
+
+  /// Flutter entrypoint (`-t`), relative to the app directory.
+  final String targetFile;
+
+  /// `--dart-define-from-file`, relative to the app directory.
+  final String? dartDefineFile;
+
+  /// Firebase project this flavor deploys to.
+  final String firebaseProjectId;
+  final AndroidConfig? android;
+  final IosConfig? ios;
+  final WebConfig? web;
+
+  bool supports(DeployTarget target) => switch (target) {
+        DeployTarget.android => android != null,
+        DeployTarget.ios => ios != null,
+        DeployTarget.web => web != null,
+        // Project-level targets exist for every flavor's Firebase project.
+        DeployTarget.backend || DeployTarget.widgetbook => true,
+      };
+}
+
+class BackendConfig {
+  const BackendConfig({
+    this.products = const ['functions', 'firestore', 'storage'],
+    this.functionsPath = 'functions',
+    this.functionsInstall,
+    this.functionsBuild,
+  });
+
+  /// `firebase deploy --only` products.
+  final List<String> products;
+  final String functionsPath;
+  final String? functionsInstall;
+  final String? functionsBuild;
+}
+
+class WidgetbookConfig {
+  const WidgetbookConfig({
+    this.directory = 'widgetbook',
+    required this.hostingTarget,
+  });
+
+  final String directory;
+  final String hostingTarget;
+}
+
+/// One `target:flavor` pair that a version tag deploys.
+class TagDeploy {
+  const TagDeploy(this.target, this.flavor);
+
+  final DeployTarget target;
+  final String flavor;
+
+  @override
+  String toString() => '${target.name}:$flavor';
+
+  @override
+  bool operator ==(Object other) =>
+      other is TagDeploy && other.target == target && other.flavor == flavor;
+
+  @override
+  int get hashCode => Object.hash(target, flavor);
+}
+
+class SecretsConfig {
+  const SecretsConfig({this.serviceAccountPath, this.decryptScript});
+
+  /// Where the decrypted Firebase deploy service account lands, relative to
+  /// the repo root. Exported as GOOGLE_APPLICATION_CREDENTIALS when deploying.
+  final String? serviceAccountPath;
+
+  /// Script that decrypts SOPS secrets; skipped when null.
+  final String? decryptScript;
+}
+
+/// Parsed `.anyhoo/deploy.yaml`.
+class DeployConfig {
+  const DeployConfig({
+    required this.schemaVersion,
+    required this.appDirectory,
+    required this.flavors,
+    required this.defaultFlavor,
+    required this.tagDeploys,
+    this.flutterVersion,
+    this.flutterChannel = 'stable',
+    this.backend,
+    this.widgetbook,
+    this.secrets = const SecretsConfig(),
+  });
+
+  final int schemaVersion;
+
+  /// Flutter app directory relative to the repo root.
+  final String appDirectory;
+  final String? flutterVersion;
+  final String flutterChannel;
+  final Map<String, FlavorConfig> flavors;
+  final String defaultFlavor;
+  final BackendConfig? backend;
+  final WidgetbookConfig? widgetbook;
+  final SecretsConfig secrets;
+
+  /// What a plain `v1.2.3` tag deploys.
+  final List<TagDeploy> tagDeploys;
+
+  FlavorConfig flavor(String? name) {
+    final key = (name == null || name.isEmpty) ? defaultFlavor : name;
+    final found = flavors[key];
+    if (found == null) {
+      throw ArgumentError(
+          "Unknown flavor '$key'. Available: ${flavors.keys.join(', ')}");
+    }
+    return found;
+  }
+
+  /// Reads and validates [path]. Throws [ConfigException] listing every issue.
+  static DeployConfig load(String path, {bool allowPlaceholders = false}) {
+    final file = File(path);
+    if (!file.existsSync()) {
+      throw ConfigException([ConfigIssue('', 'file not found: $path')]);
+    }
+    return parse(file.readAsStringSync(), allowPlaceholders: allowPlaceholders);
+  }
+
+  /// Parses YAML text. Exposed for tests and for callers that already hold the
+  /// file contents (the GUI).
+  static DeployConfig parse(String yamlText, {bool allowPlaceholders = false}) {
+    final Object? doc;
+    try {
+      doc = loadYaml(yamlText);
+    } on YamlException catch (e) {
+      throw ConfigException([ConfigIssue('', 'not valid YAML: ${e.message}')]);
+    }
+    final issues = <ConfigIssue>[];
+    final root =
+        ConfigReader('', doc, issues, allowPlaceholders: allowPlaceholders);
+
+    final schema = root.integer('schema_version', required: true);
+    if (schema != null && schema != supportedSchemaVersion) {
+      issues.add(ConfigIssue('schema_version',
+          'is $schema but this tool understands $supportedSchemaVersion; upgrade anyhoo_deploy'));
+    }
+    final appDirectory = root.string('app_directory', fallback: '.')!;
+
+    String? flutterVersion;
+    var flutterChannel = 'stable';
+    final flutter = root.map('flutter');
+    if (flutter != null) {
+      flutterVersion = flutter.string('version');
+      flutterChannel = flutter.string('channel', fallback: 'stable')!;
+      flutter.finish();
+    }
+
+    final secretsReader = root.map('secrets');
+    var secrets = const SecretsConfig();
+    if (secretsReader != null) {
+      secrets = SecretsConfig(
+        serviceAccountPath: secretsReader.string('service_account_path'),
+        decryptScript: secretsReader.string('decrypt_script'),
+      );
+      secretsReader.finish();
+    }
+
+    final flavors = <String, FlavorConfig>{};
+    final flavorsReader = root.map('flavors', required: true);
+    if (flavorsReader != null) {
+      for (final name in flavorsReader.keys.toList()) {
+        final f = _readFlavor(name, flavorsReader.map(name), issues);
+        if (f != null) flavors[name] = f;
+      }
+      if (flavorsReader.isEmpty) {
+        issues.add(const ConfigIssue('flavors', 'define at least one flavor'));
+      }
+    }
+
+    final defaultFlavor = root.string('default_flavor') ??
+        (flavors.isEmpty ? '' : flavors.keys.first);
+    if (flavors.isNotEmpty && !flavors.containsKey(defaultFlavor)) {
+      issues.add(ConfigIssue('default_flavor',
+          "'$defaultFlavor' is not one of: ${flavors.keys.join(', ')}"));
+    }
+
+    BackendConfig? backend;
+    final backendReader = root.map('backend');
+    if (backendReader != null) {
+      final products = backendReader.stringList('products');
+      backend = BackendConfig(
+        products: products.isEmpty
+            ? const ['functions', 'firestore', 'storage']
+            : products,
+        functionsPath:
+            backendReader.string('functions_path', fallback: 'functions')!,
+        functionsInstall: backendReader.string('functions_install'),
+        functionsBuild: backendReader.string('functions_build'),
+      );
+      backendReader.finish();
+    }
+
+    WidgetbookConfig? widgetbook;
+    final wbReader = root.map('widgetbook');
+    if (wbReader != null) {
+      final hosting = wbReader.string('hosting_target', required: true);
+      widgetbook = WidgetbookConfig(
+        directory: wbReader.string('directory', fallback: 'widgetbook')!,
+        hostingTarget: hosting ?? '',
+      );
+      wbReader.finish();
+    }
+
+    final tagDeploys = <TagDeploy>[];
+    for (final raw in root.stringList('tag_deploys')) {
+      final parts = raw.split(':');
+      final target = parts.length == 2 ? DeployTarget.tryParse(parts[0]) : null;
+      if (target == null || parts[1].isEmpty) {
+        issues.add(ConfigIssue('tag_deploys',
+            "'$raw' must look like 'android:prod' (target:flavor)"));
+        continue;
+      }
+      final flavor = flavors[parts[1]];
+      if (flavors.isNotEmpty && flavor == null) {
+        issues.add(ConfigIssue(
+            'tag_deploys', "'$raw' names unknown flavor '${parts[1]}'"));
+        continue;
+      }
+      if (flavor != null && !flavor.supports(target)) {
+        issues.add(ConfigIssue('tag_deploys',
+            "'$raw': flavor '${flavor.name}' has no ${target.name} section"));
+        continue;
+      }
+      if (target == DeployTarget.backend && backend == null) {
+        issues
+            .add(ConfigIssue('tag_deploys', "'$raw' needs a backend: section"));
+        continue;
+      }
+      if (target == DeployTarget.widgetbook && widgetbook == null) {
+        issues.add(
+            ConfigIssue('tag_deploys', "'$raw' needs a widgetbook: section"));
+        continue;
+      }
+      tagDeploys.add(TagDeploy(target, parts[1]));
+    }
+
+    root.finish();
+    if (issues.isNotEmpty) throw ConfigException(issues);
+
+    return DeployConfig(
+      schemaVersion: schema!,
+      appDirectory: appDirectory,
+      flutterVersion: flutterVersion,
+      flutterChannel: flutterChannel,
+      flavors: flavors,
+      defaultFlavor: defaultFlavor,
+      backend: backend,
+      widgetbook: widgetbook,
+      secrets: secrets,
+      tagDeploys: tagDeploys,
+    );
+  }
+
+  static FlavorConfig? _readFlavor(
+      String name, ConfigReader? r, List<ConfigIssue> issues) {
+    if (r == null) {
+      issues.add(ConfigIssue('flavors.$name', 'expected a mapping'));
+      return null;
+    }
+    final targetFile = r.string('target_file', required: true);
+    final projectId = r.string('firebase_project_id', required: true);
+    final description = r.string('description');
+    final defineFile = r.string('dart_define_file');
+
+    AndroidConfig? android;
+    final a = r.map('android');
+    if (a != null) {
+      final id = a.string('firebase_app_id', required: true);
+      android = AndroidConfig(
+        firebaseAppId: id ?? '',
+        flavor: a.string('flavor'),
+        buildArgs: a.stringList('build_args'),
+        distributionGroups: a.stringList('distribution_groups'),
+      );
+      a.finish();
+    }
+
+    IosConfig? ios;
+    final i = r.map('ios');
+    if (i != null) {
+      final id = i.string('firebase_app_id', required: true);
+      ios = IosConfig(
+        firebaseAppId: id ?? '',
+        flavor: i.string('flavor'),
+        exportMethod: i.string('export_method', fallback: 'ad-hoc')!,
+        buildArgs: i.stringList('build_args'),
+        distributionGroups: i.stringList('distribution_groups'),
+      );
+      i.finish();
+    }
+
+    WebConfig? web;
+    final w = r.map('web');
+    if (w != null) {
+      final hosting = w.string('hosting_target', required: true);
+      web = WebConfig(
+        hostingTarget: hosting ?? '',
+        buildArgs: w.stringList('build_args'),
+      );
+      w.finish();
+    }
+    r.finish();
+
+    if (targetFile == null || projectId == null) return null;
+    return FlavorConfig(
+      name: name,
+      description: description,
+      targetFile: targetFile,
+      dartDefineFile: defineFile,
+      firebaseProjectId: projectId,
+      android: android,
+      ios: ios,
+      web: web,
+    );
+  }
+}
