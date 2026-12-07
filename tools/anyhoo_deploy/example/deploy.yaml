@@ -1,0 +1,93 @@
+# .anyhoo/deploy.yaml: the repo's own description of how it is built and
+# deployed. Read by `anyhoo_deploy`, the Anyhoo Central app and GitHub Actions.
+# Check it with:  anyhoo_deploy validate
+#
+# Values of <FILL_IN> mark things a human still has to supply.
+
+schema_version: 1
+
+# Flutter app directory, relative to the repo root.
+app_directory: apps/app
+
+flutter:
+  version: "3.47.9"
+  channel: stable
+  pub_get: true                # `flutter pub get` at the repo root before building
+
+# Optional shell commands run at the repo root before a Flutter build
+# (after pub get): code generation, legacy version stamping, ...
+# before_build:
+#   - scripts/commands/stamp_app_version.sh
+
+secrets:
+  # Decrypted (SOPS) service account used for `firebase` commands.
+  service_account_path: firebase_service_account.json
+  # Decrypt before building with the kit's shared tools/sops_secrets script
+  # (no copy in this repo). Defaults to true.
+  decrypt: true
+  # Which files, as |file|dir|tags| lines. Default: scripts/secrets-config.txt
+  config_file: scripts/secrets-config.txt
+
+# Flavor used when --flavor is omitted. Defaults to the first one below.
+default_flavor: prod
+
+flavors:
+  prod:
+    description: Production
+    target_file: lib/app/main/main.dart        # relative to app_directory
+    dart_define_file: config/prod.json         # relative to app_directory
+    firebase_project_id: my-app-prod
+    android:
+      firebase_app_id: "1:1234567890:android:abcdef0123456789"
+      flavor: prod                             # Gradle product flavor
+      build_args: ["--no-tree-shake-icons"]
+      distribution_groups: [testers]
+    ios:
+      firebase_app_id: "1:1234567890:ios:abcdef0123456789"
+      flavor: prod
+      export_method: ad-hoc
+      distribution_groups: [testers]
+    web:
+      hosting_target: main                     # from .firebaserc / firebase.json
+    # Publishing Remote Config REPLACES the whole live template; see README.
+    remoteconfig:
+      template: remoteconfig.template.json     # default; one file per flavor if they differ
+
+  staging:
+    description: Staging
+    target_file: lib/app/main/main.dart
+    dart_define_file: config/staging.json
+    firebase_project_id: my-app-staging
+    android:
+      firebase_app_id: "1:1234567890:android:fedcba9876543210"
+      flavor: staging
+      distribution_groups: [testers]
+    web:
+      hosting_target: main
+    remoteconfig:
+      template: remoteconfig.staging.json
+
+# Firebase functions, Firestore rules/indexes and Storage rules.
+backend:
+  products: [functions, firestore, storage]
+  # CLI experiments to enable first (per-machine settings a CI runner lacks),
+  # e.g. dartfunctions for a Dart functions codebase.
+  experiments: []
+  # Codebases to prepare before deploying (the `source` dirs in firebase.json).
+  functions:
+    - path: functions
+      install: npm ci
+      build: npm run build
+
+# Optional.
+widgetbook:
+  directory: widgetbook
+  hosting_target: widgetbook
+
+# What a plain `v1.2.3` tag deploys. `android_v1.2.3`, `ios_v1.2.3`,
+# `web_v1.2.3`, `backend_v1.2.3`, `remoteconfig_v1.2.3` deploy only that
+# platform's entries.
+tag_deploys:
+  - android:prod
+  - ios:prod
+  - web:prod
