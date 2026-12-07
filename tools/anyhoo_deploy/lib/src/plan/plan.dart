@@ -103,6 +103,7 @@ class DeployRequest {
     required this.now,
     this.buildNumber,
     this.environment = const BuildEnvironment(),
+    this.firebaseForce = false,
   });
 
   final DeployTarget target;
@@ -117,6 +118,10 @@ class DeployRequest {
   final GitInfo git;
   final DateTime now;
   final BuildEnvironment environment;
+
+  /// Pass `--force` to `firebase deploy` of the backend (needed to let it
+  /// delete functions that no longer exist in the code).
+  final bool firebaseForce;
 
   /// What identifies this deploy: `1.2.3+45` for mobile, `1.2.3+<date>.<sha>`
   /// for everything else.
@@ -154,8 +159,9 @@ class DeployPlan {
         'steps': [for (final s in steps) s.toJson()],
       };
 
-  /// Human-readable listing, one block per step.
-  String render({bool dryRun = true}) {
+  /// Human-readable listing, one block per step. [tokens] replaces
+  /// placeholders such as [decryptScriptToken] in the printed commands.
+  String render({bool dryRun = true, Map<String, String> tokens = const {}}) {
     final r = request;
     final b = StringBuffer()
       ..writeln('anyhoo_deploy $anyhooDeployVersion'
@@ -176,7 +182,10 @@ class DeployPlan {
       if (s.command != null) {
         final dir =
             s.workingDirectory == '.' ? '' : '(in ${s.workingDirectory}) ';
-        b.writeln('      \$ $dir${s.command!.map(shellQuote).join(' ')}');
+        final shown = [
+          for (final a in s.command!) tokens[a] ?? a,
+        ];
+        b.writeln('      \$ $dir${shown.map(shellQuote).join(' ')}');
       }
     }
     return b.toString();
@@ -253,6 +262,26 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
           config.secrets.configFile,
           '.',
         ]));
+  }
+  final buildsFlutter = r.target == DeployTarget.android ||
+      r.target == DeployTarget.ios ||
+      r.target == DeployTarget.web ||
+      r.target == DeployTarget.widgetbook;
+  if (config.pubGet && r.target != DeployTarget.remoteconfig) {
+    steps.add(const PlanStep(
+        id: 'pub-get',
+        title: 'Resolve dependencies (flutter pub get)',
+        phase: PlanPhase.prepare,
+        command: ['flutter', 'pub', 'get']));
+  }
+  if (buildsFlutter) {
+    for (var i = 0; i < config.beforeBuild.length; i++) {
+      steps.add(PlanStep(
+          id: 'before-build-${i + 1}',
+          title: 'Before build: ${config.beforeBuild[i]}',
+          phase: PlanPhase.prepare,
+          command: ['sh', '-c', config.beforeBuild[i]]));
+    }
   }
   steps.add(PlanStep(
       id: 'resolve-version',
@@ -417,25 +446,36 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
       steps.add(hostingDeploy('deploy-widgetbook', wb.hostingTarget));
     case DeployTarget.backend:
       final be = config.backend!;
-      if (be.functionsInstall != null) {
-        steps.add(PlanStep(
-          id: 'functions-install',
-          title: 'Install functions dependencies',
-          phase: PlanPhase.build,
-          workingDirectory: be.functionsPath,
-          command: ['sh', '-c', be.functionsInstall!],
-        ));
-      }
-      if (be.functionsBuild != null) {
-        steps.add(PlanStep(
-          id: 'functions-build',
-          title: 'Build functions',
-          phase: PlanPhase.build,
-          workingDirectory: be.functionsPath,
-          command: ['sh', '-c', be.functionsBuild!],
-        ));
+      for (final f in be.functions) {
+        if (f.install != null) {
+          steps.add(PlanStep(
+            id: 'functions-install-${_safe(f.path)}',
+            title: 'Install ${f.path} dependencies',
+            phase: PlanPhase.build,
+            workingDirectory: f.path,
+            command: ['sh', '-c', f.install!],
+          ));
+        }
+        if (f.build != null) {
+          steps.add(PlanStep(
+            id: 'functions-build-${_safe(f.path)}',
+            title: 'Build ${f.path}',
+            phase: PlanPhase.build,
+            workingDirectory: f.path,
+            command: ['sh', '-c', f.build!],
+          ));
+        }
       }
       steps.add(notesStep);
+      for (final e in be.experiments) {
+        steps.add(PlanStep(
+          id: 'experiment-${_safe(e)}',
+          title: 'Enable Firebase CLI experiment $e '
+              '(a per-machine CLI setting; a fresh CI runner lacks it)',
+          phase: PlanPhase.deploy,
+          command: ['firebase', 'experiments:enable', e],
+        ));
+      }
       steps.add(PlanStep(
         id: 'deploy-backend',
         title:
@@ -450,6 +490,7 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
           '--project',
           flavor.firebaseProjectId,
           '--non-interactive',
+          if (r.firebaseForce) '--force',
         ],
       ));
     case DeployTarget.remoteconfig:

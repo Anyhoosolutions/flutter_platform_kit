@@ -42,6 +42,8 @@ class ExecutionResult {
   final DeployRecord? record;
 }
 
+final RegExp _hostingUrl = RegExp(r'Hosting URL:\s*(\S+)');
+
 /// Android App Distribution notes are capped; stay well under the limit.
 const int releaseNotesMaxChars = 4000;
 
@@ -146,7 +148,11 @@ class Executor {
       command,
       workingDirectory: cwd,
       environment: _environmentFor(step),
-      onLine: _log,
+      onLine: (line) {
+        _log(line);
+        final m = _hostingUrl.firstMatch(line);
+        if (m != null) state.url = m[1];
+      },
     );
     if (code != 0) throw StepFailure('exit code $code');
     if (step.produces != null) {
@@ -375,6 +381,7 @@ class Executor {
       tag: r.recordTag,
       artifactSha256: state.artifactSha256,
       releaseNotes: state.notes,
+      url: state.url,
       warnings: state.warnings,
     );
     final file = File(p.join(root, recordPath));
@@ -397,6 +404,7 @@ class _State {
   String? artifact;
   String? artifactSha256;
   String? notes;
+  String? url;
   final List<String> warnings = [];
   String? failedStep;
   String? error;

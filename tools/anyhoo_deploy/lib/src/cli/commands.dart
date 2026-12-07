@@ -139,7 +139,11 @@ class RunCommand extends BaseCommand {
               'Machine-readable output (the plan, or one JSON event per line).')
       ..addFlag('force',
           negatable: false,
-          help: 'Publish Remote Config even if it was changed in the console.');
+          help: 'Publish Remote Config even if it was changed in the console.')
+      ..addFlag('firebase-force',
+          negatable: false,
+          help: 'Pass --force to the backend `firebase deploy` (lets it delete '
+              'functions that are gone from the code).');
     if (kind != RunKind.plan) {
       argParser.addFlag('dry-run',
           negatable: false,
@@ -218,6 +222,7 @@ class RunCommand extends BaseCommand {
           runNumber: runNumber,
           lookup: lookup,
           resolveBuildNumber: withBuildNumber,
+          firebaseForce: argResults!['firebase-force'] as bool,
         );
 
     // ---- dry run: show the plan, executing nothing
@@ -232,7 +237,10 @@ class RunCommand extends BaseCommand {
         stdout
             .writeln(const JsonEncoder.withIndent('  ').convert(plan.toJson()));
       } else {
-        stdout.write(plan.render());
+        final script = findDecryptScript();
+        stdout.write(plan.render(tokens: {
+          if (script != null) decryptScriptToken: script,
+        }));
         if (target.hasBuildNumber && request.buildNumber == null) {
           stdout.writeln('\nThe build number is resolved from App Distribution '
               'at deploy time (needs the service account).');
@@ -524,6 +532,11 @@ class MatrixCommand extends BaseCommand {
             'flavor': d.flavor,
             'runner':
                 d.target == DeployTarget.ios ? 'macos-latest' : 'ubuntu-latest',
+            if (config.flutterVersion != null)
+              'flutter_version': config.flutterVersion,
+            'flutter_channel': config.flutterChannel,
+            'java': d.target == DeployTarget.android,
+            'node': d.target == DeployTarget.backend,
           },
       ],
     };

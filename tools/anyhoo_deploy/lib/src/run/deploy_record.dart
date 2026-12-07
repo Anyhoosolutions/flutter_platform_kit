@@ -24,6 +24,7 @@ class DeployRecord {
     this.ciRunUrl,
     this.artifactSha256,
     this.releaseNotes,
+    this.url,
     this.error,
     this.failedStep,
     this.warnings = const [],
@@ -56,6 +57,9 @@ class DeployRecord {
   final String tag;
   final String? artifactSha256;
   final String? releaseNotes;
+
+  /// Where the deploy is visible (Hosting URL), when the CLI printed one.
+  final String? url;
   final List<String> warnings;
 
   bool get success => status == 'success';
@@ -83,6 +87,7 @@ class DeployRecord {
         'tag': tag,
         'artifactSha256': artifactSha256,
         'releaseNotes': releaseNotes,
+        'url': url,
         'warnings': warnings,
       };
 
@@ -100,6 +105,7 @@ class DeployRecord {
       ..writeln(
           '| Commit | `${commit.substring(0, commit.length < 7 ? commit.length : 7)}` on `$branch`${dirty ? ' (uncommitted changes)' : ''} |')
       ..writeln('| Tool | anyhoo_deploy $toolVersion |');
+    if (url != null) b.writeln('| URL | $url |');
     if (!success) b.writeln('| Failed step | `$failedStep`: $error |');
     for (final w in warnings) {
       b.writeln('| Warning | $w |');

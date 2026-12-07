@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0
+
+- Backend: `backend.functions:` is a list of codebases (`path`, `install`,
+  `build`) and `backend.experiments` enables Firebase CLI experiments
+  (e.g. `dartfunctions`). **Config change:** replaces the single
+  `functions_path/install/build` keys.
+- `flutter.pub_get` (default true) and `before_build:` hook commands.
+- `--firebase-force` passes `--force` to the backend deploy.
+- Deploy record includes the deployed `url` (hosting).
+- `matrix` entries carry runner, Flutter version/channel, java and node flags.
+- New reusable workflow `reusable-anyhoo-deploy.yml`.
+
 ## 0.2.0
 
 - `build`, `deploy` and `release` commands (+ `--dry-run`, `--json` events,

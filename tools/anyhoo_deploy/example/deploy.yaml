@@ -12,6 +12,12 @@ app_directory: apps/app
 flutter:
   version: "3.47.9"
   channel: stable
+  pub_get: true                # `flutter pub get` at the repo root before building
+
+# Optional shell commands run at the repo root before a Flutter build
+# (after pub get): code generation, legacy version stamping, ...
+# before_build:
+#   - scripts/commands/stamp_app_version.sh
 
 secrets:
   # Decrypted (SOPS) service account used for `firebase` commands.
@@ -64,9 +70,14 @@ flavors:
 # Firebase functions, Firestore rules/indexes and Storage rules.
 backend:
   products: [functions, firestore, storage]
-  functions_path: functions
-  functions_install: npm ci
-  functions_build: npm run build
+  # CLI experiments to enable first (per-machine settings a CI runner lacks),
+  # e.g. dartfunctions for a Dart functions codebase.
+  experiments: []
+  # Codebases to prepare before deploying (the `source` dirs in firebase.json).
+  functions:
+    - path: functions
+      install: npm ci
+      build: npm run build
 
 # Optional.
 widgetbook:

@@ -77,9 +77,9 @@ void main() {
   test('backend runs the functions build before deploying', () {
     final p = plan(DeployTarget.backend);
     final ids = p.steps.map((s) => s.id).toList();
-    expect(ids.indexOf('functions-install'),
-        lessThan(ids.indexOf('functions-build')));
-    expect(ids.indexOf('functions-build'),
+    expect(ids.indexOf('functions-install-functions'),
+        lessThan(ids.indexOf('functions-build-functions')));
+    expect(ids.indexOf('functions-build-functions'),
         lessThan(ids.indexOf('deploy-backend')));
     expect(step(p, 'deploy-backend').command,
         containsAllInOrder(['--only', 'functions,firestore,storage']));
@@ -214,6 +214,109 @@ void main() {
     expect(c, contains('--dart-define=APP_BUILD_SOURCE=local'));
     expect(
         c.where((a) => a.startsWith('--dart-define=APP_CI_RUN_ID')), isEmpty);
+  });
+
+  group('3a additions', () {
+    DeployConfig cfg(String yaml) => DeployConfig.parse(yaml);
+    DeployPlan planWith(DeployConfig c, DeployTarget t, {bool force = false}) =>
+        buildPlan(
+          c,
+          DeployRequest(
+            target: t,
+            flavor: c.flavor(null),
+            version: AppVersion.parse('1.0.0'),
+            git: git,
+            now: now,
+            firebaseForce: force,
+          ),
+        );
+
+    const base = '''
+schema_version: 1
+flutter: {version: "3.47.9", pub_get: true}
+before_build: [scripts/stamp.sh, "echo two"]
+secrets: {decrypt: false}
+flavors:
+  prod:
+    target_file: lib/main.dart
+    firebase_project_id: p
+    web: {hosting_target: main}
+backend:
+  experiments: [dartfunctions]
+  functions:
+    - {path: functions-triggers, install: "npm ci && chmod +x x"}
+    - {path: other}
+''';
+
+    test('pub get and before_build hooks run in prepare, in order', () {
+      final p = planWith(cfg(base), DeployTarget.web);
+      final ids = p.steps.map((s) => s.id).toList();
+      expect(ids.sublist(0, 4),
+          ['pub-get', 'before-build-1', 'before-build-2', 'resolve-version']);
+      expect(p.steps[0].command, ['flutter', 'pub', 'get']);
+      expect(p.steps[0].workingDirectory, '.');
+      expect(p.steps[1].command, ['sh', '-c', 'scripts/stamp.sh']);
+      expect(p.steps[0].phase, PlanPhase.prepare);
+    });
+
+    test('hooks do not run for targets that do not build Flutter', () {
+      final ids = planWith(cfg(base), DeployTarget.backend)
+          .steps
+          .map((s) => s.id)
+          .toList();
+      expect(ids, contains('pub-get'));
+      expect(ids.any((i) => i.startsWith('before-build')), isFalse);
+    });
+
+    test('pub get can be turned off; remote config never needs it', () {
+      final off = cfg(base.replaceFirst('pub_get: true', 'pub_get: false'));
+      expect(planWith(off, DeployTarget.web).steps.map((s) => s.id),
+          isNot(contains('pub-get')));
+      expect(
+          planWith(
+                  cfg('${base}remoteconfig_note: x'
+                      .replaceFirst('remoteconfig_note: x', '')
+                      .replaceFirst('    web: {hosting_target: main}',
+                          '    web: {hosting_target: main}\n    remoteconfig:')),
+                  DeployTarget.remoteconfig)
+              .steps
+              .map((s) => s.id),
+          isNot(contains('pub-get')));
+    });
+
+    test('backend: per-codebase install/build, experiments before deploy', () {
+      final p = planWith(cfg(base), DeployTarget.backend);
+      final ids = p.steps.map((s) => s.id).toList();
+      final install = step(p, 'functions-install-functions-triggers');
+      expect(install.workingDirectory, 'functions-triggers');
+      expect(install.command, ['sh', '-c', 'npm ci && chmod +x x']);
+      expect(ids.any((i) => i.contains('other')), isFalse,
+          reason: 'a codebase with nothing to install or build adds no step');
+      expect(step(p, 'experiment-dartfunctions').command,
+          ['firebase', 'experiments:enable', 'dartfunctions']);
+      expect(ids.indexOf('experiment-dartfunctions'),
+          lessThan(ids.indexOf('deploy-backend')));
+      expect(step(p, 'experiment-dartfunctions').phase, PlanPhase.deploy);
+    });
+
+    test('--firebase-force reaches the backend deploy only when asked', () {
+      expect(
+          step(planWith(cfg(base), DeployTarget.backend), 'deploy-backend')
+              .command,
+          isNot(contains('--force')));
+      expect(
+          step(planWith(cfg(base), DeployTarget.backend, force: true),
+                  'deploy-backend')
+              .command,
+          contains('--force'));
+    });
+
+    test('render swaps tokens for display', () {
+      final p = plan(DeployTarget.web);
+      expect(p.render(), contains(decryptScriptToken));
+      expect(p.render(tokens: {decryptScriptToken: '/kit/decrypt.sh'}),
+          contains('/kit/decrypt.sh --tags web'));
+    });
   });
 
   test('shellQuote protects arguments for display', () {

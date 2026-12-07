@@ -174,6 +174,24 @@ void main() {
     expect(result.record!.versionLabel, '1.2.3+202612070509.abcdef0');
   });
 
+  test('the hosting URL is captured into the record', () async {
+    fakeBuildOutputs();
+    final plan = planFor(DeployTarget.web);
+    final inner = runner;
+    final r = _UrlRunner(inner);
+    final e = Executor(
+        root: root.path,
+        git: FakeGit(),
+        runner: r,
+        emit: events.add,
+        decryptScript: '/kit/decrypt.sh',
+        clock: () => now);
+    final result = await e.run(plan, plan.steps);
+    expect(result.record!.url, 'https://my-app.web.app');
+    expect(
+        result.record!.toSummaryMarkdown(), contains('https://my-app.web.app'));
+  });
+
   test('unknown hosting target fails the step with a clear message', () async {
     fakeBuildOutputs();
     final plan = planFor(DeployTarget.web);
@@ -193,7 +211,7 @@ void main() {
     final result = await executor().run(plan, plan.steps);
     expect(result.success, isFalse);
     expect(result.error, contains('build number is not resolved'));
-    expect(runner.joined.any((c) => c.startsWith('flutter')), isFalse);
+    expect(runner.joined.any((c) => c.startsWith('flutter build')), isFalse);
   });
 
   test('release notes: override wins, and the notes land in the record',
@@ -323,4 +341,24 @@ void main() {
           contains('Overwrote console changes'));
     });
   });
+}
+
+/// Wraps [FakeRunner] and prints what `firebase deploy` prints for hosting.
+class _UrlRunner implements ProcessRunner {
+  _UrlRunner(this.inner);
+  final FakeRunner inner;
+  @override
+  Future<int> run(List<String> command,
+      {required String workingDirectory,
+      Map<String, String> environment = const {},
+      void Function(String line)? onLine}) async {
+    final code = await inner.run(command,
+        workingDirectory: workingDirectory,
+        environment: environment,
+        onLine: onLine);
+    if (command.first == 'firebase' && command[1] == 'deploy') {
+      onLine?.call('Hosting URL: https://my-app.web.app');
+    }
+    return code;
+  }
 }

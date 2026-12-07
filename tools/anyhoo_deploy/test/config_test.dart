@@ -18,6 +18,10 @@ void main() {
         const TagDeploy(DeployTarget.web, 'prod'),
       ]);
       expect(c.backend!.products, ['functions', 'firestore', 'storage']);
+      expect(c.backend!.functions.single.path, 'functions');
+      expect(c.backend!.functions.single.install, 'npm ci');
+      expect(c.pubGet, isTrue);
+      expect(c.beforeBuild, isEmpty);
       expect(c.widgetbook!.hostingTarget, 'widgetbook');
       expect(c.flavor('prod').remoteConfig!.template,
           'remoteconfig.template.json');

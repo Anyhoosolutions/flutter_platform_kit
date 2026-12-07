@@ -50,6 +50,7 @@ Future<DeployRequest> resolveRequest({
   int runNumber = 1,
   LatestBuildLookup? lookup,
   bool resolveBuildNumber = true,
+  bool firebaseForce = false,
 }) async {
   final flavor = config.flavor(flavorName);
   if (!flavor.supports(target)) {
@@ -103,5 +104,6 @@ Future<DeployRequest> resolveRequest({
     git: await readGitInfo(git),
     now: now,
     environment: environment,
+    firebaseForce: firebaseForce,
   );
 }

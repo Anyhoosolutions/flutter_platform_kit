@@ -126,6 +126,22 @@ class ConfigReader {
         allowPlaceholders: allowPlaceholders);
   }
 
+  /// A list of mappings (`key: [ {..}, {..} ]`); empty when absent.
+  List<ConfigReader> mapList(String key) {
+    _used.add(key);
+    final value = _map[key];
+    if (value == null) return const [];
+    if (value is! YamlList) {
+      _issue(key, 'expected a list');
+      return const [];
+    }
+    return [
+      for (var i = 0; i < value.length; i++)
+        ConfigReader('${_at(key)}[$i]', value[i], issues,
+            allowPlaceholders: allowPlaceholders),
+    ];
+  }
+
   /// Reports keys nobody asked for.
   void finish() {
     for (final key in _map.keys) {

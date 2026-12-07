@@ -99,19 +99,33 @@ class FlavorConfig {
       };
 }
 
+/// One Firebase Functions codebase (a `functions[].source` in firebase.json).
+class FunctionsCodebase {
+  const FunctionsCodebase({required this.path, this.install, this.build});
+
+  /// Directory relative to the repo root.
+  final String path;
+
+  /// Shell command run in [path] before deploying (e.g. `npm ci`).
+  final String? install;
+  final String? build;
+}
+
 class BackendConfig {
   const BackendConfig({
     this.products = const ['functions', 'firestore', 'storage'],
-    this.functionsPath = 'functions',
-    this.functionsInstall,
-    this.functionsBuild,
+    this.experiments = const [],
+    this.functions = const [],
   });
 
   /// `firebase deploy --only` products.
   final List<String> products;
-  final String functionsPath;
-  final String? functionsInstall;
-  final String? functionsBuild;
+
+  /// Firebase CLI experiments to enable first, e.g. `dartfunctions` for a Dart
+  /// functions codebase. They are per-machine CLI settings, so a fresh CI
+  /// runner does not have them.
+  final List<String> experiments;
+  final List<FunctionsCodebase> functions;
 }
 
 class WidgetbookConfig {
@@ -173,6 +187,8 @@ class DeployConfig {
     required this.tagDeploys,
     this.flutterVersion,
     this.flutterChannel = 'stable',
+    this.pubGet = true,
+    this.beforeBuild = const [],
     this.backend,
     this.widgetbook,
     this.secrets = const SecretsConfig(),
@@ -184,6 +200,13 @@ class DeployConfig {
   final String appDirectory;
   final String? flutterVersion;
   final String flutterChannel;
+
+  /// Run `flutter pub get` at the repo root before building.
+  final bool pubGet;
+
+  /// Shell commands run at the repo root before a Flutter build (after pub
+  /// get). For code generation or legacy version stamping.
+  final List<String> beforeBuild;
   final Map<String, FlavorConfig> flavors;
   final String defaultFlavor;
   final BackendConfig? backend;
@@ -234,12 +257,15 @@ class DeployConfig {
 
     String? flutterVersion;
     var flutterChannel = 'stable';
+    var pubGet = true;
     final flutter = root.map('flutter');
     if (flutter != null) {
       flutterVersion = flutter.string('version');
       flutterChannel = flutter.string('channel', fallback: 'stable')!;
+      pubGet = flutter.boolean('pub_get', fallback: true);
       flutter.finish();
     }
+    final beforeBuild = root.stringList('before_build');
 
     final secretsReader = root.map('secrets');
     var secrets = const SecretsConfig();
@@ -273,17 +299,26 @@ class DeployConfig {
     }
 
     BackendConfig? backend;
-    final backendReader = root.map('backend');
+    final backendReader = root.map('backend', presentIfEmpty: true);
     if (backendReader != null) {
       final products = backendReader.stringList('products');
+      final codebases = <FunctionsCodebase>[];
+      for (final f in backendReader.mapList('functions')) {
+        final path = f.string('path', required: true);
+        final install = f.string('install');
+        final build = f.string('build');
+        f.finish();
+        if (path != null) {
+          codebases.add(
+              FunctionsCodebase(path: path, install: install, build: build));
+        }
+      }
       backend = BackendConfig(
         products: products.isEmpty
             ? const ['functions', 'firestore', 'storage']
             : products,
-        functionsPath:
-            backendReader.string('functions_path', fallback: 'functions')!,
-        functionsInstall: backendReader.string('functions_install'),
-        functionsBuild: backendReader.string('functions_build'),
+        experiments: backendReader.stringList('experiments'),
+        functions: codebases,
       );
       backendReader.finish();
     }
@@ -340,6 +375,8 @@ class DeployConfig {
       appDirectory: appDirectory,
       flutterVersion: flutterVersion,
       flutterChannel: flutterChannel,
+      pubGet: pubGet,
+      beforeBuild: beforeBuild,
       flavors: flavors,
       defaultFlavor: defaultFlavor,
       backend: backend,
