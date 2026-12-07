@@ -8,6 +8,9 @@ class FakeRunner implements ProcessRunner {
   /// Substring of the joined command → exit code.
   final Map<String, int> exitCodes = {};
 
+  /// Substring of the joined command → lines it prints.
+  final Map<String, List<String>> output = {};
+
   /// Runs before the command "completes" (create build outputs here).
   void Function(List<String> command, String cwd)? onRun;
 
@@ -22,8 +25,17 @@ class FakeRunner implements ProcessRunner {
     workingDirectories.add(workingDirectory);
     environments.add(environment);
     onRun?.call(command, workingDirectory);
-    onLine?.call('ran ${command.first}');
     final joined = command.join(' ');
+    var printed = false;
+    for (final e in output.entries) {
+      if (joined.contains(e.key)) {
+        for (final l in e.value) {
+          onLine?.call(l);
+        }
+        printed = true;
+      }
+    }
+    if (!printed) onLine?.call('ran ${command.first}');
     for (final e in exitCodes.entries) {
       if (joined.contains(e.key)) return e.value;
     }

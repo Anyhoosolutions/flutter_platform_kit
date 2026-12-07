@@ -231,6 +231,8 @@ class Executor {
         await _checkRemoteConfigDrift(step, plan, state);
       case InternalAction.record:
         await _writeRecord(plan, state);
+      case InternalAction.githubDeployment:
+        await _recordGithubDeployment(plan, state);
       default:
         throw StepFailure('Unknown internal step ${step.internal}');
     }
@@ -395,6 +397,129 @@ class Executor {
       File(summary).writeAsStringSync('${record.toSummaryMarkdown()}\n',
           mode: FileMode.append);
     }
+  }
+}
+
+extension on Executor {
+  /// `owner/name` of the GitHub repository, from the CI environment or the
+  /// `origin` remote.
+  Future<String?> _githubRepo() async {
+    final fromEnv = processEnvironment['GITHUB_REPOSITORY'];
+    if (fromEnv != null && fromEnv.contains('/')) return fromEnv;
+    try {
+      final url = (await git.run(['remote', 'get-url', 'origin'])).trim();
+      final m = RegExp(r'github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?/?$')
+          .firstMatch(url);
+      return m == null ? null : '${m[1]}/${m[2]}';
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Creates a GitHub Deployment for this deploy and sets its status. Never
+  /// fails the deploy: the record tag and `record.json` already exist, so a
+  /// problem here (no `gh`, no token, no permission) is only a warning.
+  Future<void> _recordGithubDeployment(DeployPlan plan, _State state) async {
+    final record = state.record;
+    if (record == null) {
+      _log('No deploy record to publish; skipping the GitHub Deployment.');
+      return;
+    }
+    void skip(String why) {
+      final msg = 'GitHub Deployment not recorded: $why';
+      state.warnings.add(msg);
+      _log('Warning: $msg');
+    }
+
+    final repo = await _githubRepo();
+    if (repo == null) return skip('could not tell the GitHub repository.');
+
+    final r = plan.request;
+    final env = githubEnvironmentName(r.target, r.flavor.name);
+    final scratch = Directory(p.join(root, p.dirname(githubDeploymentPath)))
+      ..createSync(recursive: true);
+
+    String shortDescription(String text) =>
+        text.length <= 140 ? text : '${text.substring(0, 137)}...';
+
+    File(p.join(root, githubDeploymentPath)).writeAsStringSync(jsonEncode({
+      'ref': record.commit,
+      'task': 'deploy',
+      'environment': env,
+      'auto_merge': false,
+      'required_contexts': <String>[],
+      'transient_environment': false,
+      'production_environment': r.flavor.name == 'prod',
+      'description': shortDescription(
+          'Deploy ${record.target}/${record.flavor} ${record.versionLabel}'),
+      'payload': {
+        'target': record.target,
+        'flavor': record.flavor,
+        'version': record.versionLabel,
+        'tag': record.tag,
+        'tool': record.toolVersion,
+        'source': record.buildSource,
+        'status': record.status,
+      },
+    }));
+
+    String? deploymentId;
+    final created = await runner.run(
+      [
+        'gh',
+        'api',
+        '-X',
+        'POST',
+        'repos/$repo/deployments',
+        '--input',
+        githubDeploymentPath,
+        '--jq',
+        '.id',
+      ],
+      workingDirectory: root,
+      onLine: (line) {
+        if (RegExp(r'^\d+$').hasMatch(line.trim())) {
+          deploymentId = line.trim();
+        } else {
+          _log(line);
+        }
+      },
+    );
+    if (created != 0 || deploymentId == null) {
+      return skip('creating the deployment failed (exit code $created). Needs '
+          'the gh CLI, a token with deployments:write, and the commit '
+          '${record.commit.substring(0, 7)} pushed to GitHub.');
+    }
+
+    File(p.join(scratch.path, p.basename(githubDeploymentStatusPath)))
+        .writeAsStringSync(jsonEncode({
+      'state': record.success ? 'success' : 'failure',
+      'description': shortDescription(record.success
+          ? 'Deployed ${record.versionLabel}'
+          : 'Failed at ${record.failedStep}: ${record.error}'),
+      if (record.success && record.url != null) 'environment_url': record.url,
+      if (record.ciRunUrl != null) 'log_url': record.ciRunUrl,
+      'auto_inactive': true,
+    }));
+    final status = await runner.run(
+      [
+        'gh',
+        'api',
+        '-X',
+        'POST',
+        'repos/$repo/deployments/$deploymentId/statuses',
+        '--input',
+        githubDeploymentStatusPath,
+        '--silent',
+      ],
+      workingDirectory: root,
+      onLine: _log,
+    );
+    if (status != 0) {
+      return skip('deployment $deploymentId was created but setting its '
+          'status failed (exit code $status).');
+    }
+    _log('Recorded GitHub Deployment $deploymentId ($env).');
   }
 }
 
