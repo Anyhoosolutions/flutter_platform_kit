@@ -96,7 +96,8 @@ void main() {
   test('phases can be run separately', () {
     final p = plan(DeployTarget.android);
     expect(p.only({PlanPhase.build}).steps.map((s) => s.id), ['build-android']);
-    expect(p.phase(PlanPhase.deploy).map((s) => s.id), ['distribute']);
+    expect(p.phase(PlanPhase.deploy).map((s) => s.id),
+        ['release-notes', 'distribute']);
   });
 
   test('flavor without the target is refused', () {
@@ -116,6 +117,103 @@ void main() {
     expect(text, contains('dry run'));
     expect(p.toJson()['toolVersion'], anyhooDeployVersion);
     expect(p.toJson()['dirty'], isTrue);
+  });
+
+  test('hosting deploys use an isolated one-target config', () {
+    final p = plan(DeployTarget.web);
+    final cfg = step(p, 'firebase-config');
+    expect(cfg.internal, InternalAction.firebaseConfig);
+    expect(cfg.data, containsPair('kind', 'hosting'));
+    expect(cfg.data, containsPair('path', 'firebase.hosting-deploy-main.json'));
+    final ids = p.steps.map((s) => s.id).toList();
+    expect(ids.indexOf('firebase-config'),
+        lessThan(ids.indexOf('deploy-hosting')));
+  });
+
+  test('remote config: drift check, isolated config, publish', () {
+    final p = plan(DeployTarget.remoteconfig, flavor: 'staging');
+    final ids = p.steps.map((s) => s.id).toList();
+    expect(
+        ids,
+        containsAllInOrder([
+          'rc-drift',
+          'firebase-config',
+          'deploy-remoteconfig',
+          'tag-deployment'
+        ]));
+    expect(step(p, 'firebase-config').data,
+        containsPair('template', 'remoteconfig.staging.json'));
+    expect(
+        step(p, 'deploy-remoteconfig').command,
+        containsAllInOrder([
+          'firebase',
+          'deploy',
+          '--only',
+          'remoteconfig',
+          '--config',
+          'firebase.remoteconfig-deploy-staging.json',
+          '--project',
+          'my-app-staging',
+        ]));
+    expect(p.request.versionLabel, startsWith('1.2.3+202612070509.'));
+  });
+
+  test('decrypt uses the shared script, tagged for the platform', () {
+    for (final (t, tag) in [
+      (DeployTarget.android, 'android'),
+      (DeployTarget.web, 'web'),
+      (DeployTarget.backend, 'backend'),
+      (DeployTarget.remoteconfig, 'backend'),
+    ]) {
+      final d = step(plan(t), 'decrypt-secrets');
+      expect(d.command!.first, decryptScriptToken);
+      expect(d.command, containsAllInOrder(['--tags', tag]));
+      expect(d.command,
+          containsAllInOrder(['--config', 'scripts/secrets-config.txt']));
+      expect(d.phase, PlanPhase.prepare);
+    }
+  });
+
+  test('build is stamped with debugging context', () {
+    final p = buildPlan(
+      config,
+      DeployRequest(
+        target: DeployTarget.android,
+        flavor: config.flavor('prod'),
+        version: AppVersion.parse('1.2.3'),
+        buildNumber: const BuildNumber(46, BuildNumberSource.explicit),
+        git: const GitInfo(
+            commit: 'abcdef0123456789', branch: 'main', dirty: true),
+        now: now,
+        environment: const BuildEnvironment(ci: true, runId: '987'),
+      ),
+    );
+    final c = step(p, 'build-android').command!;
+    expect(c, contains('--dart-define=APP_FLAVOR=prod'));
+    expect(c, contains('--dart-define=APP_FIREBASE_PROJECT=my-app-prod'));
+    expect(c, contains('--dart-define=APP_DIRTY=true'));
+    expect(c, contains('--dart-define=APP_BUILD_SOURCE=ci'));
+    expect(c, contains('--dart-define=APP_CI_RUN_ID=987'));
+    expect(
+        c,
+        contains(
+            '--dart-define=APP_RELEASE_ID=deployed/android/prod/1.2.3+46'));
+    expect(c, contains('--dart-define=APP_TOOL_VERSION=$anyhooDeployVersion'));
+    expect(c.join(' '), isNot(contains('github.com')));
+  });
+
+  test('the deploy tag points at the built commit, not whatever HEAD is', () {
+    final t = step(plan(DeployTarget.web), 'tag-deployment').command!;
+    expect(t.sublist(0, 4),
+        ['git', 'tag', '-a', 'deployed/web/prod/1.2.3+202612070509.abcdef0']);
+    expect(t[4], git.commit);
+  });
+
+  test('local builds are labelled local, with no run id', () {
+    final c = step(plan(DeployTarget.web), 'build-web').command!;
+    expect(c, contains('--dart-define=APP_BUILD_SOURCE=local'));
+    expect(
+        c.where((a) => a.startsWith('--dart-define=APP_CI_RUN_ID')), isEmpty);
   });
 
   test('shellQuote protects arguments for display', () {

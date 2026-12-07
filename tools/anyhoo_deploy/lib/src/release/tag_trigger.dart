@@ -6,7 +6,8 @@ import '../version/app_version.dart';
 ///
 /// - `v1.2.3`          every entry in the config's `tag_deploys`
 /// - `android_v1.2.3`  only the android entries
-/// - `ios_v1.2.3`, `web_v1.2.3`, `backend_v1.2.3`, `widgetbook_v1.2.3`
+/// - `ios_v1.2.3`, `web_v1.2.3`, `backend_v1.2.3`, `widgetbook_v1.2.3`,
+///   `remoteconfig_v1.2.3`
 /// - an optional `+N` fixes the mobile build number (`ios_v1.2.3+99`)
 ///
 /// Not to be confused with *record* tags (`deployed/...`), which the tool
@@ -21,7 +22,7 @@ class TagTrigger {
   final DeployTarget? only;
 
   static final RegExp _pattern = RegExp(
-      r'^(?:(android|ios|web|backend|widgetbook)_)?v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+\d+)?)$');
+      r'^(?:(android|ios|web|backend|widgetbook|remoteconfig)_)?v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+\d+)?)$');
 
   /// Returns null for tags that are not deploy triggers.
   static TagTrigger? tryParse(String tag) {

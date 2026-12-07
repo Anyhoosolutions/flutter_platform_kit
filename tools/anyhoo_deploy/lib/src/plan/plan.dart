@@ -2,21 +2,44 @@ import '../config/deploy_config.dart';
 import '../config/target.dart';
 import '../git/git_client.dart';
 import '../release/tag_trigger.dart';
+import '../run/build_environment.dart';
 import '../version/app_version.dart';
 import '../version/build_number.dart';
 import '../version/tool_version.dart';
 import '../version/version_defines.dart';
 
-/// Stage a step belongs to. `build` and `deploy` can be run separately;
-/// `release` runs all four.
+/// Stage a step belongs to.
+///
+/// - `build` command runs `prepare` + `build`.
+/// - `deploy` command runs `prepare` + `deploy` + `record`.
+/// - `release` runs all four.
 enum PlanPhase { prepare, build, deploy, record }
 
 /// Token in a deploy command replaced by the artifact the build step produced.
 const String artifactToken = '{artifact}';
 
+/// Token replaced by the kit's shared SOPS decrypt script. The script is not
+/// copied into app repos; it ships next to this tool.
+const String decryptScriptToken = '{sops-decrypt}';
+
 /// Where release notes are written for `--release-notes-file`, relative to the
 /// repo root.
 const String releaseNotesPath = '.anyhoo/build/release-notes.md';
+
+/// Where the build step leaves its manifest, relative to the repo root.
+const String manifestPath = '.anyhoo/build/manifest.json';
+
+/// Where the record step writes the deploy record, relative to the repo root.
+const String recordPath = '.anyhoo/build/record.json';
+
+/// Internal (non-process) step actions the executor knows.
+class InternalAction {
+  static const resolveVersion = 'resolve-version';
+  static const releaseNotes = 'release-notes';
+  static const firebaseConfig = 'firebase-config';
+  static const remoteConfigDrift = 'rc-drift';
+  static const record = 'record-deployment';
+}
 
 class PlanStep {
   const PlanStep({
@@ -24,6 +47,8 @@ class PlanStep {
     required this.title,
     required this.phase,
     this.command,
+    this.internal,
+    this.data = const {},
     this.workingDirectory = '.',
     this.environment = const {},
     this.produces,
@@ -34,9 +59,14 @@ class PlanStep {
   final String title;
   final PlanPhase phase;
 
-  /// Executable followed by arguments (no shell). Null for steps the tool
-  /// performs itself (resolving versions, writing notes, recording).
+  /// Executable followed by arguments (no shell). Null for internal steps.
   final List<String>? command;
+
+  /// One of [InternalAction], for steps the tool performs itself.
+  final String? internal;
+
+  /// Parameters for an internal step.
+  final Map<String, Object?> data;
 
   /// Relative to the repo root.
   final String workingDirectory;
@@ -54,6 +84,8 @@ class PlanStep {
         'title': title,
         'phase': phase.name,
         if (command != null) 'command': command,
+        if (internal != null) 'internal': internal,
+        if (data.isNotEmpty) 'data': data,
         'workingDirectory': workingDirectory,
         if (environment.isNotEmpty) 'environment': environment,
         if (produces != null) 'produces': produces,
@@ -70,6 +102,7 @@ class DeployRequest {
     required this.git,
     required this.now,
     this.buildNumber,
+    this.environment = const BuildEnvironment(),
   });
 
   final DeployTarget target;
@@ -79,16 +112,20 @@ class DeployRequest {
   /// favour of [buildNumber].
   final AppVersion version;
 
-  /// Null while unresolved (plain `plan` without App Distribution access).
+  /// Null while unresolved.
   final BuildNumber? buildNumber;
   final GitInfo git;
   final DateTime now;
+  final BuildEnvironment environment;
 
   /// What identifies this deploy: `1.2.3+45` for mobile, `1.2.3+<date>.<sha>`
   /// for everything else.
   String get versionLabel => target.hasBuildNumber
       ? '${version.name}+${buildNumber?.value ?? '<build number>'}'
       : webVersionLabel(version, now, git.shortCommit);
+
+  /// The deploy's record tag, also stamped into the app as APP_RELEASE_ID.
+  String get recordTag => recordTagName(target, flavor.name, versionLabel);
 }
 
 class DeployPlan {
@@ -157,9 +194,30 @@ class DeployPlan {
 /// shell; this only affects how they are printed.
 String shellQuote(String arg) {
   if (arg.isEmpty) return "''";
-  if (RegExp(r'^[A-Za-z0-9_@%+=:,./{}<>-]+$').hasMatch(arg)) return arg;
+  if (RegExp(r'^[A-Za-z0-9_@%+=:,./{}-]+$').hasMatch(arg)) return arg;
   return "'${arg.replaceAll("'", r"'\''")}'";
 }
+
+/// Secret-file tags a target needs. Entries in `secrets-config.txt` without a
+/// tag are always decrypted; tagged ones only when a tag matches.
+String secretTagsFor(DeployTarget t) => switch (t) {
+      DeployTarget.android => 'android',
+      DeployTarget.ios => 'ios',
+      DeployTarget.web || DeployTarget.widgetbook => 'web',
+      DeployTarget.backend || DeployTarget.remoteconfig => 'backend',
+    };
+
+String _safe(String s) => s.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+
+/// Firebase CLI validates every hosting `public` dir even with
+/// `--only hosting:x`, and `--config` must sit next to firebase.json (it
+/// becomes the project root). So hosting deploys use a generated one-target
+/// config at the repo root.
+String isolatedHostingConfigPath(String target) =>
+    'firebase.hosting-deploy-${_safe(target)}.json';
+
+String isolatedRemoteConfigPath(String flavor) =>
+    'firebase.remoteconfig-deploy-${_safe(flavor)}.json';
 
 /// Turns a config + request into the ordered steps to run. This single list is
 /// what the CLI executes, what `plan` prints, and what the GUI previews, so
@@ -179,29 +237,38 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
 
   final steps = <PlanStep>[];
   final app = config.appDirectory;
-  final decrypt = config.secrets.decryptScript;
-  if (decrypt != null) {
+
+  // ---- prepare
+  if (config.secrets.decrypt) {
+    final tags = secretTagsFor(r.target);
     steps.add(PlanStep(
         id: 'decrypt-secrets',
-        title: 'Decrypt secrets',
+        title: 'Decrypt secrets (tags: $tags)',
         phase: PlanPhase.prepare,
-        command: [decrypt]));
+        command: [
+          decryptScriptToken,
+          '--tags',
+          tags,
+          '--config',
+          config.secrets.configFile,
+          '.',
+        ]));
   }
   steps.add(PlanStep(
       id: 'resolve-version',
       title: 'Resolve version: ${r.versionLabel}',
-      phase: PlanPhase.prepare));
-  steps.add(PlanStep(
-      id: 'release-notes',
-      title: 'Write release notes since the last '
-          '${r.target.name}/${flavor.name} deploy → $releaseNotesPath',
-      phase: PlanPhase.prepare));
+      phase: PlanPhase.prepare,
+      internal: InternalAction.resolveVersion));
 
   final stamp = versionDefineArgs(
     versionName: r.version.name,
     buildNumber: r.buildNumber?.value,
     git: r.git,
     buildDate: r.now,
+    flavor: flavor.name,
+    firebaseProject: flavor.firebaseProjectId,
+    environment: r.environment,
+    releaseId: r.recordTag,
   );
   final buildNumberArg = r.buildNumber?.value.toString() ?? '<build number>';
 
@@ -219,6 +286,46 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
     if (config.secrets.serviceAccountPath != null)
       'GOOGLE_APPLICATION_CREDENTIALS': config.secrets.serviceAccountPath!,
   };
+
+  // Release notes are needed by deploy (App Distribution) and the record.
+  final notesStep = PlanStep(
+    id: 'release-notes',
+    title: 'Write release notes since the last '
+        '${r.target.name}/${flavor.name} deploy → $releaseNotesPath',
+    phase: PlanPhase.deploy,
+    internal: InternalAction.releaseNotes,
+  );
+
+  PlanStep hostingConfig(String target) => PlanStep(
+        id: 'firebase-config',
+        title:
+            'Isolate hosting target $target → ${isolatedHostingConfigPath(target)}',
+        phase: PlanPhase.deploy,
+        internal: InternalAction.firebaseConfig,
+        data: {
+          'kind': 'hosting',
+          'target': target,
+          'path': isolatedHostingConfigPath(target),
+        },
+      );
+
+  PlanStep hostingDeploy(String id, String target) => PlanStep(
+        id: id,
+        title: 'Deploy to Firebase Hosting ($target)',
+        phase: PlanPhase.deploy,
+        environment: env,
+        command: [
+          'firebase',
+          'deploy',
+          '--only',
+          'hosting:$target',
+          '--config',
+          isolatedHostingConfigPath(target),
+          '--project',
+          flavor.firebaseProjectId,
+          '--non-interactive',
+        ],
+      );
 
   switch (r.target) {
     case DeployTarget.android:
@@ -245,6 +352,7 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
           ...a.buildArgs,
         ],
       ));
+      steps.add(notesStep);
       steps
           .add(_distribute(a.firebaseAppId, a.distributionGroups, env, flavor));
     case DeployTarget.ios:
@@ -271,6 +379,7 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
           ...i.buildArgs,
         ],
       ));
+      steps.add(notesStep);
       steps
           .add(_distribute(i.firebaseAppId, i.distributionGroups, env, flavor));
     case DeployTarget.web:
@@ -290,21 +399,9 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
           ...w.buildArgs,
         ],
       ));
-      steps.add(PlanStep(
-        id: 'deploy-hosting',
-        title: 'Deploy to Firebase Hosting (${w.hostingTarget})',
-        phase: PlanPhase.deploy,
-        environment: env,
-        command: [
-          'firebase',
-          'deploy',
-          '--only',
-          'hosting:${w.hostingTarget}',
-          '--project',
-          flavor.firebaseProjectId,
-          '--non-interactive',
-        ],
-      ));
+      steps.add(notesStep);
+      steps.add(hostingConfig(w.hostingTarget));
+      steps.add(hostingDeploy('deploy-hosting', w.hostingTarget));
     case DeployTarget.widgetbook:
       final wb = config.widgetbook!;
       steps.add(PlanStep(
@@ -315,21 +412,9 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
         produces: 'build/web',
         command: ['flutter', 'build', 'web', '--release'],
       ));
-      steps.add(PlanStep(
-        id: 'deploy-widgetbook',
-        title: 'Deploy to Firebase Hosting (${wb.hostingTarget})',
-        phase: PlanPhase.deploy,
-        environment: env,
-        command: [
-          'firebase',
-          'deploy',
-          '--only',
-          'hosting:${wb.hostingTarget}',
-          '--project',
-          flavor.firebaseProjectId,
-          '--non-interactive',
-        ],
-      ));
+      steps.add(notesStep);
+      steps.add(hostingConfig(wb.hostingTarget));
+      steps.add(hostingDeploy('deploy-widgetbook', wb.hostingTarget));
     case DeployTarget.backend:
       final be = config.backend!;
       if (be.functionsInstall != null) {
@@ -350,6 +435,7 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
           command: ['sh', '-c', be.functionsBuild!],
         ));
       }
+      steps.add(notesStep);
       steps.add(PlanStep(
         id: 'deploy-backend',
         title:
@@ -366,19 +452,59 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
           '--non-interactive',
         ],
       ));
+    case DeployTarget.remoteconfig:
+      final template = flavor.remoteConfig!.template;
+      final path = isolatedRemoteConfigPath(flavor.name);
+      steps.add(notesStep);
+      steps.add(PlanStep(
+        id: 'rc-drift',
+        title: 'Check the live template has no console changes since the '
+            'last deploy',
+        phase: PlanPhase.deploy,
+        environment: env,
+        internal: InternalAction.remoteConfigDrift,
+        data: {'template': template, 'project': flavor.firebaseProjectId},
+      ));
+      steps.add(PlanStep(
+        id: 'firebase-config',
+        title: 'Point Firebase at $template → $path',
+        phase: PlanPhase.deploy,
+        internal: InternalAction.firebaseConfig,
+        data: {'kind': 'remoteconfig', 'template': template, 'path': path},
+      ));
+      steps.add(PlanStep(
+        id: 'deploy-remoteconfig',
+        title: 'Publish Remote Config to ${flavor.firebaseProjectId} '
+            '(replaces the whole live template)',
+        phase: PlanPhase.deploy,
+        environment: env,
+        command: [
+          'firebase',
+          'deploy',
+          '--only',
+          'remoteconfig',
+          '--config',
+          path,
+          '--project',
+          flavor.firebaseProjectId,
+          '--non-interactive',
+        ],
+      ));
   }
 
-  final tag = recordTagName(r.target, flavor.name, r.versionLabel);
+  // ---- record
+  final tag = r.recordTag;
   steps.addAll([
     PlanStep(
       id: 'tag-deployment',
-      title: 'Tag this deploy ($tag)',
+      title: 'Tag the deployed commit ($tag)',
       phase: PlanPhase.record,
       command: [
         'git',
         'tag',
         '-a',
         tag,
+        r.git.commit,
         '-m',
         'Deployed ${r.target.name}/${flavor.name} ${r.versionLabel}',
       ],
@@ -392,8 +518,9 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
     PlanStep(
       id: 'record-deployment',
       title: 'Record the deployment (status success or failed, tool '
-          'v$anyhooDeployVersion)',
+          'v$anyhooDeployVersion) → $recordPath',
       phase: PlanPhase.record,
+      internal: InternalAction.record,
       runsOnFailure: true,
     ),
   ]);

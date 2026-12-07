@@ -50,6 +50,16 @@ class WebConfig {
   final List<String> buildArgs;
 }
 
+class RemoteConfigSettings {
+  const RemoteConfigSettings({this.template = defaultRemoteConfigTemplate});
+
+  /// Template file to publish, relative to the repo root. Give each flavor its
+  /// own (`remoteconfig.staging.json`) when environments differ.
+  final String template;
+}
+
+const String defaultRemoteConfigTemplate = 'remoteconfig.template.json';
+
 class FlavorConfig {
   const FlavorConfig({
     required this.name,
@@ -60,6 +70,7 @@ class FlavorConfig {
     this.android,
     this.ios,
     this.web,
+    this.remoteConfig,
   });
 
   final String name;
@@ -76,11 +87,13 @@ class FlavorConfig {
   final AndroidConfig? android;
   final IosConfig? ios;
   final WebConfig? web;
+  final RemoteConfigSettings? remoteConfig;
 
   bool supports(DeployTarget target) => switch (target) {
         DeployTarget.android => android != null,
         DeployTarget.ios => ios != null,
         DeployTarget.web => web != null,
+        DeployTarget.remoteconfig => remoteConfig != null,
         // Project-level targets exist for every flavor's Firebase project.
         DeployTarget.backend || DeployTarget.widgetbook => true,
       };
@@ -130,15 +143,25 @@ class TagDeploy {
 }
 
 class SecretsConfig {
-  const SecretsConfig({this.serviceAccountPath, this.decryptScript});
+  const SecretsConfig({
+    this.serviceAccountPath,
+    this.decrypt = false,
+    this.configFile = defaultSecretsConfigFile,
+  });
 
   /// Where the decrypted Firebase deploy service account lands, relative to
   /// the repo root. Exported as GOOGLE_APPLICATION_CREDENTIALS when deploying.
   final String? serviceAccountPath;
 
-  /// Script that decrypts SOPS secrets; skipped when null.
-  final String? decryptScript;
+  /// Decrypt SOPS secrets before building, using the kit's shared
+  /// `sops_secrets/decrypt-secrets.sh` (no copy in the repo).
+  final bool decrypt;
+
+  /// Which files to decrypt (`|file|dir|tags|` lines), relative to the repo root.
+  final String configFile;
 }
+
+const String defaultSecretsConfigFile = 'scripts/secrets-config.txt';
 
 /// Parsed `.anyhoo/deploy.yaml`.
 class DeployConfig {
@@ -223,7 +246,9 @@ class DeployConfig {
     if (secretsReader != null) {
       secrets = SecretsConfig(
         serviceAccountPath: secretsReader.string('service_account_path'),
-        decryptScript: secretsReader.string('decrypt_script'),
+        decrypt: secretsReader.boolean('decrypt', fallback: true),
+        configFile: secretsReader.string('config_file',
+            fallback: defaultSecretsConfigFile)!,
       );
       secretsReader.finish();
     }
@@ -372,6 +397,14 @@ class DeployConfig {
       );
       w.finish();
     }
+    RemoteConfigSettings? remoteConfig;
+    final rc = r.map('remoteconfig', presentIfEmpty: true);
+    if (rc != null) {
+      remoteConfig = RemoteConfigSettings(
+          template:
+              rc.string('template', fallback: defaultRemoteConfigTemplate)!);
+      rc.finish();
+    }
     r.finish();
 
     if (targetFile == null || projectId == null) return null;
@@ -384,6 +417,7 @@ class DeployConfig {
       android: android,
       ios: ios,
       web: web,
+      remoteConfig: remoteConfig,
     );
   }
 }

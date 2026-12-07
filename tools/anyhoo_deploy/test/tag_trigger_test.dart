@@ -16,6 +16,10 @@ void main() {
       expect(t.only, DeployTarget.ios);
       expect(t.version.build, 99);
     });
+    test('remoteconfig prefix', () {
+      expect(TagTrigger.tryParse('remoteconfig_v1.0.0')!.only,
+          DeployTarget.remoteconfig);
+    });
     test('prereleases are fine', () {
       expect(TagTrigger.tryParse('web_v2.0.0-beta.1')!.version.preRelease,
           'beta.1');

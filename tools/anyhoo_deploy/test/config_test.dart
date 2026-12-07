@@ -19,6 +19,46 @@ void main() {
       ]);
       expect(c.backend!.products, ['functions', 'firestore', 'storage']);
       expect(c.widgetbook!.hostingTarget, 'widgetbook');
+      expect(c.flavor('prod').remoteConfig!.template,
+          'remoteconfig.template.json');
+      expect(c.flavor('staging').remoteConfig!.template,
+          'remoteconfig.staging.json');
+      expect(c.secrets.decrypt, isTrue);
+      expect(c.secrets.configFile, 'scripts/secrets-config.txt');
+    });
+
+    test('an empty remoteconfig: key means all defaults', () {
+      final c = DeployConfig.parse('''
+schema_version: 1
+flavors:
+  prod:
+    target_file: lib/main.dart
+    firebase_project_id: p
+    remoteconfig:
+''');
+      expect(
+          c.flavor('prod').remoteConfig!.template, defaultRemoteConfigTemplate);
+      expect(c.flavor('prod').supports(DeployTarget.remoteconfig), isTrue);
+    });
+
+    test('no secrets section means no decryption; the old script key is gone',
+        () {
+      final c = DeployConfig.parse('''
+schema_version: 1
+flavors:
+  prod: {target_file: lib/main.dart, firebase_project_id: p}
+''');
+      expect(c.secrets.decrypt, isFalse);
+      expect(
+          () => DeployConfig.parse('''
+schema_version: 1
+secrets:
+  decrypt_script: scripts/decrypt-secrets.sh
+flavors:
+  prod: {target_file: lib/main.dart, firebase_project_id: p}
+'''),
+          throwsA(isA<ConfigException>().having((e) => e.toString(), 'message',
+              contains('secrets.decrypt_script: unknown key'))));
     });
 
     test('reports every issue at once, with paths', () {

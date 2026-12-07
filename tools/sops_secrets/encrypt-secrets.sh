@@ -8,6 +8,8 @@
 #   /path/to/flutter_platform_kit/tools/sops_secrets/encrypt-secrets.sh [PROJECT_DIR]
 #
 # If PROJECT_DIR is not provided, it uses the current working directory.
+# An optional third column in secrets-config.txt (tags, used by decrypt-secrets.sh
+# --tags) is ignored here: encryption always covers every entry.
 
 set -e
 

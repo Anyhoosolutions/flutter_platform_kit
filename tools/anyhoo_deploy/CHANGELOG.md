@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.0
+
+- `build`, `deploy` and `release` commands (+ `--dry-run`, `--json` events,
+  `--force`), a build manifest, and a deploy record written for successes *and*
+  failures. `matrix` emits the GitHub Actions job matrix.
+- Mobile build numbers resolved from App Distribution (service account REST
+  API) with the previous fallback rules.
+- New `remoteconfig` target with a guard against overwriting console changes.
+- More build stamps: flavor, Firebase project, dirty flag, build source, CI run
+  id, release id, tool version.
+- Hosting deploys use an isolated one-target `--config`.
+- **Config change:** `secrets.decrypt_script` is replaced by `secrets.decrypt`
+  and `secrets.config_file`; the shared `sops_secrets/decrypt-secrets.sh` is
+  used (no per-repo copy).
+- `sops_secrets/decrypt-secrets.sh`: `--tags` and `--config`, and an optional
+  tags column in `secrets-config.txt`.
+
 ## 0.1.0
 
 - Initial version: `.anyhoo/deploy.yaml` schema v1 with validation, version

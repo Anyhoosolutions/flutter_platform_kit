@@ -107,10 +107,18 @@ class ConfigReader {
   }
 
   /// A nested mapping, or null when absent.
-  ConfigReader? map(String key, {bool required = false}) {
+  ///
+  /// With [presentIfEmpty], `key:` with no value counts as present and yields
+  /// an empty reader (all defaults), e.g. `remoteconfig:`.
+  ConfigReader? map(String key,
+      {bool required = false, bool presentIfEmpty = false}) {
     _used.add(key);
     final value = _map[key];
     if (value == null) {
+      if (presentIfEmpty && _map.containsKey(key)) {
+        return ConfigReader(_at(key), null, issues,
+            allowPlaceholders: allowPlaceholders);
+      }
       if (required) _issue(key, 'is required');
       return null;
     }

@@ -5,9 +5,19 @@
 # Can be used from any repository by passing the project directory as an argument
 #
 # Usage:
-#   /path/to/flutter_platform_kit/tools/sops_secrets/decrypt-secrets.sh [PROJECT_DIR]
+#   /path/to/flutter_platform_kit/tools/sops_secrets/decrypt-secrets.sh \
+#       [--tags TAG1,TAG2] [--config FILE] [PROJECT_DIR]
 #
 # If PROJECT_DIR is not provided, it uses the current working directory.
+#
+#   --config FILE   Secrets mapping, relative to PROJECT_DIR (or absolute).
+#                   Default: scripts/secrets-config.txt
+#   --tags a,b      Only decrypt entries that have no tag, or a tag in this
+#                   list. Config lines are |filename|directory| with an
+#                   optional third column of comma-separated tags:
+#                       |GoogleService-Info.plist|apps/app/ios/Runner|ios|
+#                   so a Linux Android build can skip the iOS files.
+#                   Without --tags every entry is decrypted (old behaviour).
 # The age key can be provided via:
 #   - SOPS_AGE_KEY environment variable (recommended for CI/CD)
 #   - age-key.txt file in the project root (for local development)
@@ -17,8 +27,21 @@ set -e
 # Get the script directory (where this script is located)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# Parse arguments
+SELECTED_TAGS=""
+CONFIG_OPT="scripts/secrets-config.txt"
+PROJECT_ARG=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --tags)   SELECTED_TAGS="${2:-}"; shift 2 ;;
+        --config) CONFIG_OPT="${2:-}"; shift 2 ;;
+        --*)      echo "❌ Unknown option: $1"; exit 1 ;;
+        *)        PROJECT_ARG="$1"; shift ;;
+    esac
+done
+
 # Get project directory (default to current directory)
-PROJECT_DIR="${1:-$(pwd)}"
+PROJECT_DIR="${PROJECT_ARG:-$(pwd)}"
 PROJECT_DIR="$(cd "$PROJECT_DIR" && pwd)"
 
 echo "🔓 Decrypting sensitive files with SOPS..."
@@ -40,10 +63,14 @@ if [ ! -f "$PROJECT_DIR/.sops.yaml" ]; then
 fi
 
 # Check if secrets-config.txt exists in project directory
-CONFIG_FILE="$PROJECT_DIR/scripts/secrets-config.txt"
+if [[ "$CONFIG_OPT" == /* ]]; then
+    CONFIG_FILE="$CONFIG_OPT"
+else
+    CONFIG_FILE="$PROJECT_DIR/$CONFIG_OPT"
+fi
 if [ ! -f "$CONFIG_FILE" ]; then
-    echo "❌ secrets-config.txt not found at $CONFIG_FILE"
-    echo "   Please create scripts/secrets-config.txt in your project root."
+    echo "❌ secrets config not found at $CONFIG_FILE"
+    echo "   Please create $CONFIG_OPT in your project root (or pass --config)."
     exit 1
 fi
 
@@ -165,11 +192,25 @@ while read -r line; do
     line=$(echo "$line" | sed 's/^|*//; s/|*$//')
 
     # Split on pipe character and extract fields
-    # Format: |filename|directory|
-    # We expect exactly 2 fields between pipes
-    if [[ "$line" =~ ^([^|]+)\|([^|]+)$ ]]; then
+    # Format: |filename|directory|  or  |filename|directory|tag1,tag2|
+    if [[ "$line" =~ ^([^|]+)\|([^|]+)(\|([^|]*))?$ ]]; then
         filename="${BASH_REMATCH[1]}"
         directory="${BASH_REMATCH[2]}"
+        entry_tags="$(echo "${BASH_REMATCH[4]}" | xargs)"
+
+        # Skip entries whose tags don't match --tags (untagged always match)
+        if [[ -n "$SELECTED_TAGS" && -n "$entry_tags" ]]; then
+            wanted=false
+            IFS=',' read -ra entry_tag_list <<< "$entry_tags"
+            for t in "${entry_tag_list[@]}"; do
+                t="$(echo "$t" | xargs)"
+                if [[ ",$SELECTED_TAGS," == *",$t,"* ]]; then wanted=true; fi
+            done
+            if [ "$wanted" = false ]; then
+                echo "⏭️  Skipping $(echo "$filename" | xargs) (tags: $entry_tags; selected: $SELECTED_TAGS)"
+                continue
+            fi
+        fi
 
         # Remove leading/trailing whitespace
         filename=$(echo "$filename" | xargs)

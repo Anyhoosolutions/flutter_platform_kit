@@ -8,7 +8,11 @@ enum DeployTarget {
   backend,
 
   /// Widgetbook, built as a web app and deployed to its own hosting target.
-  widgetbook;
+  widgetbook,
+
+  /// Firebase Remote Config template. Publishing replaces the whole live
+  /// template, so it is its own deliberate deploy (not a backend product).
+  remoteconfig;
 
   bool get isMobile => this == android || this == ios;
 
