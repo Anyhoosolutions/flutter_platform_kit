@@ -61,6 +61,49 @@ void main() {
     expect(step(p, 'build-ios').command, contains('<build number>'));
   });
 
+  test('macos: builds the .app and installs it, with no build number', () {
+    final p = plan(DeployTarget.macos);
+    expect(p.request.versionLabel, '1.2.3+202612070509.abcdef0');
+    final build = step(p, 'build-macos');
+    expect(build.workingDirectory, 'apps/app');
+    expect(build.command,
+        containsAllInOrder(['flutter', 'build', 'macos', '--release']));
+    expect(build.command, isNot(contains('--flavor')));
+    expect(build.command, isNot(contains('--build-number')));
+    expect(build.command, contains('--dart-define-from-file=config/prod.json'));
+    expect(build.produces, 'build/macos/Build/Products/Release/*.app');
+    final install = step(p, 'install-macos');
+    expect(install.phase, PlanPhase.deploy);
+    expect(
+        install.command, containsAllInOrder([artifactToken, '/Applications']));
+  });
+
+  test('macos flavor builds from its own products directory', () {
+    final c = DeployConfig.parse('''
+schema_version: 1
+flavors:
+  staging:
+    target_file: lib/main.dart
+    firebase_project_id: p
+    macos:
+      flavor: staging
+      install_dir: /tmp/apps
+''');
+    final p = buildPlan(
+        c,
+        DeployRequest(
+          target: DeployTarget.macos,
+          flavor: c.flavor('staging'),
+          version: AppVersion.parse('1.2.3'),
+          git: git,
+          now: now,
+        ));
+    final build = step(p, 'build-macos');
+    expect(build.command, containsAllInOrder(['--flavor', 'staging']));
+    expect(build.produces, 'build/macos/Build/Products/Release-staging/*.app');
+    expect(step(p, 'install-macos').command, contains('/tmp/apps'));
+  });
+
   test('web is identified by date + commit and gets no build number', () {
     final p = plan(DeployTarget.web);
     expect(p.request.versionLabel, '1.2.3+202612070509.abcdef0');

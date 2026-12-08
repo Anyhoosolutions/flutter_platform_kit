@@ -223,6 +223,7 @@ String shellQuote(String arg) {
 String secretTagsFor(DeployTarget t) => switch (t) {
       DeployTarget.android => 'android',
       DeployTarget.ios => 'ios',
+      DeployTarget.macos => 'macos',
       DeployTarget.web || DeployTarget.widgetbook => 'web',
       DeployTarget.backend || DeployTarget.remoteconfig => 'backend',
     };
@@ -276,6 +277,7 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
   }
   final buildsFlutter = r.target == DeployTarget.android ||
       r.target == DeployTarget.ios ||
+      r.target == DeployTarget.macos ||
       r.target == DeployTarget.web ||
       r.target == DeployTarget.widgetbook;
   if (config.pubGet && r.target != DeployTarget.remoteconfig) {
@@ -425,6 +427,42 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
       steps.add(notesStep);
       steps
           .add(_distribute(i.firebaseAppId, i.distributionGroups, env, flavor));
+    case DeployTarget.macos:
+      final m = flavor.macos!;
+      steps.add(PlanStep(
+        id: 'build-macos',
+        title: 'Build macOS app',
+        phase: PlanPhase.build,
+        workingDirectory: app,
+        produces: m.flavor == null
+            ? 'build/macos/Build/Products/Release/*.app'
+            : 'build/macos/Build/Products/Release-${m.flavor}/*.app',
+        command: [
+          'flutter',
+          'build',
+          'macos',
+          '--release',
+          if (m.flavor != null) ...['--flavor', m.flavor!],
+          '--build-name',
+          r.version.name,
+          ...flutterCommon(flavor.targetFile),
+          ...m.buildArgs,
+        ],
+      ));
+      steps.add(notesStep);
+      steps.add(PlanStep(
+        id: 'install-macos',
+        title: 'Install into ${m.installDir} (replaces the existing copy)',
+        phase: PlanPhase.deploy,
+        command: [
+          'sh',
+          '-c',
+          _installMacosScript,
+          'install-macos',
+          artifactToken,
+          m.installDir,
+        ],
+      ));
     case DeployTarget.web:
       final w = flavor.web!;
       steps.add(PlanStep(
@@ -608,6 +646,21 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
   ]);
   return DeployPlan(request: r, steps: steps);
 }
+
+/// `$1` is the built .app, `$2` the install directory. Quits the installed copy
+/// first (only when it exists, since `osascript` asks "where is X?" otherwise)
+/// so the bundle is not replaced under a running process.
+const String _installMacosScript = r'''
+set -e
+name=$(basename "$1")
+dest="$2/$name"
+if [ -d "$dest" ]; then
+  osascript -e "tell application \"${name%.app}\" to quit" >/dev/null 2>&1 || true
+  sleep 1
+  rm -rf "$dest"
+fi
+ditto "$1" "$dest"
+''';
 
 PlanStep _distribute(String appId, List<String> groups, Map<String, String> env,
         FlavorConfig flavor) =>

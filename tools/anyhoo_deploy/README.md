@@ -33,7 +33,7 @@ Pin a tag or commit in CI (`--git-ref`) rather than following `main`.
 | `notes -t <target>` | Release notes: first-parent changes since the last deploy of that target + flavor. |
 | `tag <tag>` | Explains what a trigger tag would deploy. |
 
-Targets: `android`, `ios`, `web`, `backend`, `widgetbook`, `remoteconfig`.
+Targets: `android`, `ios`, `macos`, `web`, `backend`, `widgetbook`, `remoteconfig`.
 Common options: `--root` (repo root), `--config`, `-f/--flavor`, `--tag`,
 `--version`, `--build-number`, `--notes`/`--notes-file`, `--force`, `--json`.
 
@@ -142,6 +142,20 @@ behaviour immediately.
 - Not yet: `rollback` (Remote Config keeps its own version history, so rollback
   will use `firebase remoteconfig:rollback`).
 
+## macOS
+
+`anyhoo_deploy release -t macos` builds the app and copies it into
+`macos.install_dir` (default `/Applications`), quitting and replacing any
+installed copy. It runs on your Mac only: a CI runner cannot install into your
+`/Applications`, so `macos` is rejected in `tag_deploys` and has no trigger tag.
+It has no build number (like web, the version label is date + commit), and it
+still tags and records the deploy.
+
+For a staging app that installs beside prod, give the flavor an Xcode scheme and
+build configurations (`Debug-staging`, `Release-staging`, …) with their own
+`PRODUCT_BUNDLE_IDENTIFIER` and `PRODUCT_NAME`, then set `macos.flavor: staging`.
+A different bundle id is what lets macOS treat them as two apps.
+
 ## Secrets
 
 Decryption uses the kit's shared script (`tools/sops_secrets/decrypt-secrets.sh`),
@@ -154,6 +168,7 @@ column of tags:
 |firebase_service_account.json|.|
 |GoogleService-Info.plist|apps/app/ios/Runner|ios|
 |google-services.json|apps/app/android/app|android|
+|GoogleService-Info.plist|apps/app/macos/Runner|macos|
 ```
 
 A deploy passes the platform it needs (`--tags android`), so an Android build

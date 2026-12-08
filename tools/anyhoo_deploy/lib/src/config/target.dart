@@ -2,6 +2,9 @@
 enum DeployTarget {
   android,
   ios,
+
+  /// Built and installed on the machine running the tool (never in CI).
+  macos,
   web,
 
   /// Firebase backend: functions, Firestore rules/indexes, Storage rules.

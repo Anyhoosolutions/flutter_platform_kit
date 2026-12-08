@@ -42,6 +42,25 @@ class IosConfig {
   final List<String> distributionGroups;
 }
 
+class MacosConfig {
+  const MacosConfig({
+    this.flavor,
+    this.installDir = defaultMacosInstallDir,
+    this.buildArgs = const [],
+  });
+
+  /// Xcode scheme / build-configuration suffix; null builds without
+  /// `--flavor`. Give each flavor its own bundle id and product name there so
+  /// they install side by side.
+  final String? flavor;
+
+  /// Where the built `.app` is copied; an existing copy is replaced.
+  final String installDir;
+  final List<String> buildArgs;
+}
+
+const String defaultMacosInstallDir = '/Applications';
+
 class WebConfig {
   const WebConfig({required this.hostingTarget, this.buildArgs = const []});
 
@@ -69,6 +88,7 @@ class FlavorConfig {
     this.dartDefineFile,
     this.android,
     this.ios,
+    this.macos,
     this.web,
     this.remoteConfig,
   });
@@ -86,12 +106,14 @@ class FlavorConfig {
   final String firebaseProjectId;
   final AndroidConfig? android;
   final IosConfig? ios;
+  final MacosConfig? macos;
   final WebConfig? web;
   final RemoteConfigSettings? remoteConfig;
 
   bool supports(DeployTarget target) => switch (target) {
         DeployTarget.android => android != null,
         DeployTarget.ios => ios != null,
+        DeployTarget.macos => macos != null,
         DeployTarget.web => web != null,
         DeployTarget.remoteconfig => remoteConfig != null,
         // Project-level targets exist for every flavor's Firebase project.
@@ -365,6 +387,11 @@ class DeployConfig {
             'tag_deploys', "'$raw' names unknown flavor '${parts[1]}'"));
         continue;
       }
+      if (target == DeployTarget.macos) {
+        issues.add(ConfigIssue('tag_deploys',
+            "'$raw': macos installs onto the machine running the tool, so it cannot be a tag deploy. Run `anyhoo_deploy release -t macos` locally."));
+        continue;
+      }
       if (flavor != null && !flavor.supports(target)) {
         issues.add(ConfigIssue('tag_deploys',
             "'$raw': flavor '${flavor.name}' has no ${target.name} section"));
@@ -441,6 +468,17 @@ class DeployConfig {
       i.finish();
     }
 
+    MacosConfig? macos;
+    final m = r.map('macos', presentIfEmpty: true);
+    if (m != null) {
+      macos = MacosConfig(
+        flavor: m.string('flavor'),
+        installDir: m.string('install_dir', fallback: defaultMacosInstallDir)!,
+        buildArgs: m.stringList('build_args'),
+      );
+      m.finish();
+    }
+
     WebConfig? web;
     final w = r.map('web');
     if (w != null) {
@@ -470,6 +508,7 @@ class DeployConfig {
       firebaseProjectId: projectId,
       android: android,
       ios: ios,
+      macos: macos,
       web: web,
       remoteConfig: remoteConfig,
     );
