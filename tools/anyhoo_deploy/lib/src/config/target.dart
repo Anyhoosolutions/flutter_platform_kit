@@ -25,18 +25,13 @@ enum DeployTarget {
   /// template, so it is its own deliberate deploy (not a backend product).
   remoteconfig;
 
-  bool get isMobile =>
-      this == android ||
-      this == ios ||
-      this == testflight ||
-      this == macosTestflight;
-
   /// Uploads to TestFlight, whose build numbers come from App Store Connect.
   bool get isTestflight => this == testflight || this == macosTestflight;
 
-  /// Mobile builds get a monotonically increasing build number from App
-  /// Distribution. Everything else is identified by date + commit.
-  bool get hasBuildNumber => isMobile;
+  /// Android and iOS builds, including TestFlight, get a monotonically
+  /// increasing build number (from App Distribution or App Store Connect).
+  /// Everything else is identified by date + commit.
+  bool get hasBuildNumber => this == android || this == ios || isTestflight;
 
   static DeployTarget? tryParse(String value) {
     for (final t in values) {
