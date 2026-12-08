@@ -44,11 +44,15 @@ class IosConfig {
 
 class TestflightConfig {
   const TestflightConfig({
+    required this.bundleId,
     required this.exportOptionsPlist,
     this.flavor,
     this.buildEnv = const {},
     this.buildArgs = const [],
   });
+
+  /// App bundle id, used to look up the latest TestFlight build number.
+  final String bundleId;
 
   /// `--export-options-plist`, relative to the app directory.
   final String exportOptionsPlist;
@@ -497,6 +501,7 @@ class DeployConfig {
     TestflightConfig? testflight;
     final tf = r.map('testflight');
     if (tf != null) {
+      final bundleId = tf.string('bundle_id', required: true);
       final plist = tf.string('export_options_plist', required: true);
       final env = <String, String>{};
       for (final entry in tf.stringList('build_env')) {
@@ -509,6 +514,7 @@ class DeployConfig {
         env[entry.substring(0, eq)] = entry.substring(eq + 1);
       }
       testflight = TestflightConfig(
+        bundleId: bundleId ?? '',
         exportOptionsPlist: plist ?? '',
         flavor: tf.string('flavor'),
         buildEnv: env,

@@ -52,10 +52,12 @@ flavors:
       export_method: ad-hoc
       distribution_groups: [testers]
     # iOS build exported for the App Store and uploaded to TestFlight; local
-    # only. Needs ASC_KEY_ID / ASC_ISSUER_ID (key in ~/.private_keys) and
-    # `--build-number N`. build_env lets the Xcode project select App Store
-    # provisioning profiles instead of its ad-hoc ones.
+    # only. Needs ASC_KEY_ID / ASC_ISSUER_ID (key in ~/.private_keys). The
+    # build number is looked up in App Store Connect (or pass --build-number N).
+    # build_env lets the Xcode project select App Store provisioning profiles
+    # instead of its ad-hoc ones.
     testflight:
+      bundle_id: com.example.app             # for the build number lookup
       flavor: prod
       export_options_plist: ios/export_options/export_options_prod_appstore.plist
       build_env: ["SIGNING_PROFILE_KIND=appstore"]

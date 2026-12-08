@@ -79,7 +79,7 @@ flavors:
   prod:
     target_file: lib/main.dart
     firebase_project_id: p
-    testflight: {flavor: prod}
+    testflight: {bundle_id: com.x.app, flavor: prod}
 '''),
           throwsA(isA<ConfigException>().having((e) => e.toString(), 'message',
               contains('export_options_plist'))));
@@ -90,7 +90,7 @@ flavors:
   prod:
     target_file: lib/main.dart
     firebase_project_id: p
-    testflight: {export_options_plist: x.plist}
+    testflight: {bundle_id: com.x.app, export_options_plist: x.plist}
 tag_deploys:
   - testflight:prod
 '''),

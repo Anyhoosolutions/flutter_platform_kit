@@ -144,10 +144,12 @@ behaviour immediately.
 
 ## TestFlight
 
-`anyhoo_deploy release -t testflight --build-number N` builds an IPA with the
-configured `export_options_plist` and uploads it with `xcrun altool`. Set
-`ASC_KEY_ID` and `ASC_ISSUER_ID` (the `.p8` key lives in `~/.private_keys`).
-The build number must beat the last upload; there is no automatic lookup.
+`anyhoo_deploy release -t testflight` builds an IPA with the configured
+`export_options_plist` and uploads it with `xcrun altool`. Set `ASC_KEY_ID` and
+`ASC_ISSUER_ID` (the `.p8` key lives in `~/.private_keys`). The build number is
+`max(latest TestFlight upload, pubspec build) + 1`, read from App Store Connect
+by `testflight.bundle_id`; pass `--build-number N` to override (it must beat the
+latest). With no credentials and no `--build-number` the deploy stops.
 `build_env` is passed to the build, e.g. `SIGNING_PROFILE_KIND=appstore`, which a
 project can use in `PROVISIONING_PROFILE_SPECIFIER` to choose App Store over
 ad-hoc profiles. Local only, like `macos`.
