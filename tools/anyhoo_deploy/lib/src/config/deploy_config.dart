@@ -42,6 +42,24 @@ class IosConfig {
   final List<String> distributionGroups;
 }
 
+class TestflightConfig {
+  const TestflightConfig({
+    required this.exportOptionsPlist,
+    this.flavor,
+    this.buildEnv = const {},
+    this.buildArgs = const [],
+  });
+
+  /// `--export-options-plist`, relative to the app directory.
+  final String exportOptionsPlist;
+  final String? flavor;
+
+  /// Extra environment for the build (from `KEY=value` entries), e.g. to make
+  /// the Xcode project pick its App Store provisioning profiles.
+  final Map<String, String> buildEnv;
+  final List<String> buildArgs;
+}
+
 class MacosConfig {
   const MacosConfig({
     this.flavor,
@@ -88,6 +106,7 @@ class FlavorConfig {
     this.dartDefineFile,
     this.android,
     this.ios,
+    this.testflight,
     this.macos,
     this.web,
     this.remoteConfig,
@@ -106,6 +125,7 @@ class FlavorConfig {
   final String firebaseProjectId;
   final AndroidConfig? android;
   final IosConfig? ios;
+  final TestflightConfig? testflight;
   final MacosConfig? macos;
   final WebConfig? web;
   final RemoteConfigSettings? remoteConfig;
@@ -113,6 +133,7 @@ class FlavorConfig {
   bool supports(DeployTarget target) => switch (target) {
         DeployTarget.android => android != null,
         DeployTarget.ios => ios != null,
+        DeployTarget.testflight => testflight != null,
         DeployTarget.macos => macos != null,
         DeployTarget.web => web != null,
         DeployTarget.remoteconfig => remoteConfig != null,
@@ -387,6 +408,11 @@ class DeployConfig {
             'tag_deploys', "'$raw' names unknown flavor '${parts[1]}'"));
         continue;
       }
+      if (target == DeployTarget.testflight) {
+        issues.add(ConfigIssue('tag_deploys',
+            "'$raw': testflight is local only for now. Run `anyhoo_deploy release -t testflight --build-number N` on a Mac."));
+        continue;
+      }
       if (target == DeployTarget.macos) {
         issues.add(ConfigIssue('tag_deploys',
             "'$raw': macos installs onto the machine running the tool, so it cannot be a tag deploy. Run `anyhoo_deploy release -t macos` locally."));
@@ -468,6 +494,29 @@ class DeployConfig {
       i.finish();
     }
 
+    TestflightConfig? testflight;
+    final tf = r.map('testflight');
+    if (tf != null) {
+      final plist = tf.string('export_options_plist', required: true);
+      final env = <String, String>{};
+      for (final entry in tf.stringList('build_env')) {
+        final eq = entry.indexOf('=');
+        if (eq <= 0) {
+          issues.add(ConfigIssue('flavors.$name.testflight.build_env',
+              "'$entry' must look like KEY=value."));
+          continue;
+        }
+        env[entry.substring(0, eq)] = entry.substring(eq + 1);
+      }
+      testflight = TestflightConfig(
+        exportOptionsPlist: plist ?? '',
+        flavor: tf.string('flavor'),
+        buildEnv: env,
+        buildArgs: tf.stringList('build_args'),
+      );
+      tf.finish();
+    }
+
     MacosConfig? macos;
     final m = r.map('macos', presentIfEmpty: true);
     if (m != null) {
@@ -508,6 +557,7 @@ class DeployConfig {
       firebaseProjectId: projectId,
       android: android,
       ios: ios,
+      testflight: testflight,
       macos: macos,
       web: web,
       remoteConfig: remoteConfig,

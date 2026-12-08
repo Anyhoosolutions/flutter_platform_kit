@@ -3,7 +3,7 @@ description: >
   Build, deploy, roll back and record Anyhoo Flutter apps from one config file
   (.anyhoo/deploy.yaml). Same commands from the terminal, the Anyhoo Central
   GUI and GitHub Actions.
-version: 0.6.0
+version: 0.7.0
 publish_to: none
 
 environment:

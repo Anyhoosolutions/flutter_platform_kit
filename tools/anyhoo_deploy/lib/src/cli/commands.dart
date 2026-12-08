@@ -243,8 +243,11 @@ class RunCommand extends BaseCommand {
           if (script != null) decryptScriptToken: script,
         }));
         if (target.hasBuildNumber && request.buildNumber == null) {
-          stdout.writeln('\nThe build number is resolved from App Distribution '
-              'at deploy time (needs the service account).');
+          stdout.writeln(target == DeployTarget.testflight
+              ? '\nPass --build-number N (higher than the last TestFlight '
+                  'upload) to fix the build number.'
+              : '\nThe build number is resolved from App Distribution '
+                  'at deploy time (needs the service account).');
         }
       }
       return 0;
@@ -531,8 +534,10 @@ class MatrixCommand extends BaseCommand {
           {
             'target': d.target.name,
             'flavor': d.flavor,
-            'runner':
-                d.target == DeployTarget.ios ? 'macos-latest' : 'ubuntu-latest',
+            'runner': d.target == DeployTarget.ios ||
+                    d.target == DeployTarget.testflight
+                ? 'macos-latest'
+                : 'ubuntu-latest',
             if (config.flutterVersion != null)
               'flutter_version': config.flutterVersion,
             'flutter_channel': config.flutterChannel,
