@@ -234,7 +234,7 @@ class RunCommand extends BaseCommand {
       final serviceAccount = serviceAccountFile(config, root);
       final canResolve = latestOverride != null ||
           explicitBuild != null ||
-          (target == DeployTarget.testflight
+          (target.isTestflight
               ? testflightLookup.hasCredentials
               : serviceAccount != null && File(serviceAccount).existsSync());
       final request = await resolve(withBuildNumber: canResolve);
@@ -248,7 +248,7 @@ class RunCommand extends BaseCommand {
           if (script != null) decryptScriptToken: script,
         }));
         if (target.hasBuildNumber && request.buildNumber == null) {
-          stdout.writeln(target == DeployTarget.testflight
+          stdout.writeln(target.isTestflight
               ? '\nThe build number is looked up in App Store Connect at deploy '
                   'time (needs ASC_KEY_ID and ASC_ISSUER_ID), or pass '
                   '--build-number N.'

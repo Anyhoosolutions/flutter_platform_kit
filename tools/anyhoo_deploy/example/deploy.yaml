@@ -61,6 +61,13 @@ flavors:
       flavor: prod
       export_options_plist: ios/export_options/export_options_prod_appstore.plist
       build_env: ["SIGNING_PROFILE_KIND=appstore"]
+    # Mac App Store build for TestFlight (`anyhoo_deploy release -t macosTestflight`).
+    # Archives with Xcode (scheme defaults to `flavor`), exports a signed .pkg
+    # with the plist, and uploads it with altool. Local only.
+    macos_testflight:
+      bundle_id: com.example.app             # for the build number lookup
+      flavor: prod
+      export_options_plist: macos/export_options/export_options_prod_appstore.plist
     # Built and installed on the machine running `anyhoo_deploy release -t macos`
     # (never in CI, so not a tag_deploys entry). A staging flavor would set
     # `flavor: staging` here, with its own bundle id and product name in Xcode,

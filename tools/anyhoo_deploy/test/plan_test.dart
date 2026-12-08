@@ -86,6 +86,70 @@ void main() {
     expect(p.request.versionLabel, '1.2.3+7');
   });
 
+  test('macosTestflight: archives, checks symbols, exports a pkg, uploads', () {
+    final p = plan(DeployTarget.macosTestflight,
+        build: const BuildNumber(7, BuildNumberSource.explicit));
+    expect(p.request.versionLabel, '1.2.3+7');
+    final build = step(p, 'build-macos');
+    expect(build.workingDirectory, 'apps/app');
+    expect(
+        build.command,
+        containsAllInOrder(
+            ['flutter', 'build', 'macos', '--release', '--flavor', 'prod']));
+    expect(build.command, containsAllInOrder(['--build-number', '7']));
+
+    final archive = step(p, 'archive-macos');
+    expect(archive.phase, PlanPhase.build);
+    expect(
+        archive.command,
+        containsAllInOrder([
+          'xcodebuild',
+          'archive',
+          '-workspace',
+          'macos/Runner.xcworkspace',
+          '-scheme',
+          'prod',
+          '-configuration',
+          'Release',
+          '-archivePath',
+          'build/macos-appstore/prod.xcarchive',
+        ]));
+    expect(archive.command, contains('FLUTTER_BUILD_NUMBER=7'));
+
+    final verify = step(p, 'verify-macos-symbols');
+    expect(verify.command!.join(' '), contains('nm -gUj'));
+    expect(
+        verify.command,
+        containsAllInOrder([
+          'build/macos/Build/Products/Release-prod/*.app',
+          'build/macos-appstore/prod.xcarchive/Products/Applications/*.app',
+        ]));
+
+    final export = step(p, 'export-macos');
+    expect(
+        export.command,
+        containsAllInOrder([
+          'xcodebuild',
+          '-exportArchive',
+          '-exportOptionsPlist',
+          'macos/export_options/export_options_prod_appstore.plist',
+        ]));
+    expect(export.produces, 'build/macos-appstore/export/*.pkg');
+
+    // Build steps run in order, symbols checked before anything is exported.
+    final ids = [for (final s in p.steps) s.id];
+    expect(ids.indexOf('archive-macos'),
+        lessThan(ids.indexOf('verify-macos-symbols')));
+    expect(ids.indexOf('verify-macos-symbols'),
+        lessThan(ids.indexOf('export-macos')));
+
+    final upload = step(p, 'upload-macos-testflight');
+    expect(upload.phase, PlanPhase.deploy);
+    expect(upload.command, contains(artifactToken));
+    expect(upload.command!.join(' '), contains('--upload-package'));
+    expect(upload.command!.join(' '), contains('--type macos'));
+  });
+
   test('macos: builds the .app and installs it, with no build number', () {
     final p = plan(DeployTarget.macos);
     expect(p.request.versionLabel, '1.2.3+202612070509.abcdef0');

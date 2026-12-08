@@ -204,6 +204,18 @@ void main() {
           throwsA(isA<BuildNumberException>()));
     });
 
+    test('macosTestflight: number comes from App Store Connect too', () async {
+      final r = await resolve(
+          target: DeployTarget.macosTestflight,
+          testflightLookup: _FixedTestflightLookup(130));
+      expect(r.buildNumber!.value, 131);
+      await expectLater(
+          resolve(
+              target: DeployTarget.macosTestflight,
+              testflightLookup: _FixedTestflightLookup(null)),
+          throwsA(isA<BuildNumberException>()));
+    });
+
     test('build number = max(latest, pubspec) + 1', () async {
       final r = await resolve(latest: 120);
       expect(r.version.name, '1.2.0');

@@ -98,6 +98,46 @@ tag_deploys:
               .having((e) => e.toString(), 'message', contains('local only'))));
     });
 
+    test('macos_testflight is local only and needs an export options plist',
+        () {
+      expect(
+          () => DeployConfig.parse('''
+schema_version: 1
+flavors:
+  prod:
+    target_file: lib/main.dart
+    firebase_project_id: p
+    macos_testflight: {bundle_id: com.x.app, flavor: prod}
+'''),
+          throwsA(isA<ConfigException>().having((e) => e.toString(), 'message',
+              contains('export_options_plist'))));
+      expect(
+          () => DeployConfig.parse('''
+schema_version: 1
+flavors:
+  prod:
+    target_file: lib/main.dart
+    firebase_project_id: p
+    macos_testflight: {bundle_id: com.x.app, export_options_plist: x.plist}
+tag_deploys:
+  - macosTestflight:prod
+'''),
+          throwsA(isA<ConfigException>()
+              .having((e) => e.toString(), 'message', contains('local only'))));
+      final c = DeployConfig.parse('''
+schema_version: 1
+flavors:
+  prod:
+    target_file: lib/main.dart
+    firebase_project_id: p
+    macos_testflight: {bundle_id: com.x.app, export_options_plist: x.plist, flavor: prod}
+''');
+      final t = c.flavor('prod').macosTestflight!;
+      expect(t.archiveScheme, 'prod');
+      expect(t.configuration, 'Release');
+      expect(c.flavor('prod').supports(DeployTarget.macosTestflight), isTrue);
+    });
+
     test('no secrets section means no decryption; the old script key is gone',
         () {
       final c = DeployConfig.parse('''
