@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- New `macos` target: `flutter build macos`, then install the `.app` into
+  `macos.install_dir` (default `/Applications`), replacing any installed copy.
+  Local only; not allowed in `tag_deploys`. `macos.flavor` selects an Xcode
+  flavor so a staging app can sit beside prod.
+
 ## 0.5.0
 
 - New stamp `APP_COMMIT_SHORT`.

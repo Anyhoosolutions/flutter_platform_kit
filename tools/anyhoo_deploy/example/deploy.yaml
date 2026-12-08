@@ -51,6 +51,12 @@ flavors:
       flavor: prod
       export_method: ad-hoc
       distribution_groups: [testers]
+    # Built and installed on the machine running `anyhoo_deploy release -t macos`
+    # (never in CI, so not a tag_deploys entry). A staging flavor would set
+    # `flavor: staging` here, with its own bundle id and product name in Xcode,
+    # so both apps install side by side.
+    macos:
+      install_dir: /Applications               # default
     web:
       hosting_target: main                     # from .firebaserc / firebase.json
     # Publishing Remote Config REPLACES the whole live template; see README.

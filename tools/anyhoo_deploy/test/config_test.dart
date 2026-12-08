@@ -45,6 +45,32 @@ flavors:
       expect(c.flavor('prod').supports(DeployTarget.remoteconfig), isTrue);
     });
 
+    test('macos: an empty block means defaults; it cannot be a tag deploy', () {
+      final c = DeployConfig.parse('''
+schema_version: 1
+flavors:
+  prod:
+    target_file: lib/main.dart
+    firebase_project_id: p
+    macos:
+''');
+      expect(c.flavor('prod').macos!.installDir, defaultMacosInstallDir);
+      expect(c.flavor('prod').macos!.flavor, isNull);
+      expect(
+          () => DeployConfig.parse('''
+schema_version: 1
+flavors:
+  prod:
+    target_file: lib/main.dart
+    firebase_project_id: p
+    macos:
+tag_deploys:
+  - macos:prod
+'''),
+          throwsA(isA<ConfigException>().having(
+              (e) => e.toString(), 'message', contains('cannot be a tag'))));
+    });
+
     test('no secrets section means no decryption; the old script key is gone',
         () {
       final c = DeployConfig.parse('''
