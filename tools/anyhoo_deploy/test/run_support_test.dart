@@ -160,6 +160,7 @@ void main() {
       int? latest,
       int? explicit,
       LatestBuildLookup? lookup,
+      LatestTestflightBuildLookup? testflightLookup,
       bool withBuildNumber = true,
     }) =>
         resolveRequest(
@@ -174,8 +175,34 @@ void main() {
           latestBuildOverride: latest,
           explicitBuild: explicit,
           lookup: lookup,
+          testflightLookup: testflightLookup,
           resolveBuildNumber: withBuildNumber,
         );
+
+    test('testflight: number from App Store Connect, never a blind guess',
+        () async {
+      final r = await resolve(
+          target: DeployTarget.testflight,
+          lookup: null,
+          testflightLookup: _FixedTestflightLookup(130));
+      expect(r.buildNumber!.value, 131);
+      await expectLater(
+          resolve(
+              target: DeployTarget.testflight,
+              testflightLookup: _FixedTestflightLookup(null)),
+          throwsA(isA<BuildNumberException>()));
+      final e = await resolve(
+          target: DeployTarget.testflight,
+          explicit: 200,
+          testflightLookup: _FixedTestflightLookup(null));
+      expect(e.buildNumber!.value, 200);
+      await expectLater(
+          resolve(
+              target: DeployTarget.testflight,
+              explicit: 100,
+              testflightLookup: _FixedTestflightLookup(130)),
+          throwsA(isA<BuildNumberException>()));
+    });
 
     test('build number = max(latest, pubspec) + 1', () async {
       final r = await resolve(latest: 120);
@@ -304,4 +331,11 @@ class _FixedLookup implements LatestBuildLookup {
           {required String firebaseAppId,
           required String? serviceAccountPath}) async =>
       value;
+}
+
+class _FixedTestflightLookup implements LatestTestflightBuildLookup {
+  _FixedTestflightLookup(this.value);
+  final int? value;
+  @override
+  Future<int?> latestBuildNumber({required String bundleId}) async => value;
 }

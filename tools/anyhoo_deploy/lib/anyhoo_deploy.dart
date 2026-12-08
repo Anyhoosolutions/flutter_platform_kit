@@ -13,6 +13,7 @@ export 'src/version/build_number.dart';
 export 'src/version/tool_version.dart';
 export 'src/version/version_defines.dart';
 export 'src/run/app_distribution.dart';
+export 'src/run/app_store_connect.dart';
 export 'src/run/build_environment.dart';
 export 'src/run/deploy_record.dart';
 export 'src/run/events.dart';

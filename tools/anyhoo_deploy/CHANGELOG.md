@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0
+
+- `testflight` looks up the latest TestFlight build number through the App
+  Store Connect API (same `ASC_KEY_ID` / `ASC_ISSUER_ID` / `.p8` as altool) and
+  uses `max(latest, pubspec) + 1`; `--build-number` is now optional, and is
+  checked against the latest when given. If the lookup is impossible and no
+  number is given, the deploy stops instead of guessing.
+  **Config change:** `testflight.bundle_id` is now required.
+
 ## 0.7.0
 
 - New `testflight` target: `flutter build ipa --export-options-plist ...`, then

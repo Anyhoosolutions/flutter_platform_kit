@@ -13,6 +13,7 @@ import '../plan/plan.dart';
 import '../release/release_notes.dart';
 import '../release/tag_trigger.dart';
 import '../run/app_distribution.dart';
+import '../run/app_store_connect.dart';
 import '../run/build_environment.dart';
 import '../run/events.dart';
 import '../run/executor.dart';
@@ -206,6 +207,7 @@ class RunCommand extends BaseCommand {
         int.tryParse(argResults!['latest-build'] as String? ?? '');
     final runNumber = int.parse(argResults!['run-number'] as String);
     final lookup = AppDistributionLookup(log: stderr.writeln);
+    final testflightLookup = AppStoreConnectLookup(log: stderr.writeln);
 
     Future<DeployRequest> resolve({required bool withBuildNumber}) =>
         resolveRequest(
@@ -222,6 +224,7 @@ class RunCommand extends BaseCommand {
           latestBuildOverride: latestOverride,
           runNumber: runNumber,
           lookup: lookup,
+          testflightLookup: testflightLookup,
           resolveBuildNumber: withBuildNumber,
           firebaseForce: argResults!['firebase-force'] as bool,
         );
@@ -231,7 +234,9 @@ class RunCommand extends BaseCommand {
       final serviceAccount = serviceAccountFile(config, root);
       final canResolve = latestOverride != null ||
           explicitBuild != null ||
-          (serviceAccount != null && File(serviceAccount).existsSync());
+          (target == DeployTarget.testflight
+              ? testflightLookup.hasCredentials
+              : serviceAccount != null && File(serviceAccount).existsSync());
       final request = await resolve(withBuildNumber: canResolve);
       final plan = buildPlan(config, request).only(_phases);
       if (json) {
@@ -244,8 +249,9 @@ class RunCommand extends BaseCommand {
         }));
         if (target.hasBuildNumber && request.buildNumber == null) {
           stdout.writeln(target == DeployTarget.testflight
-              ? '\nPass --build-number N (higher than the last TestFlight '
-                  'upload) to fix the build number.'
+              ? '\nThe build number is looked up in App Store Connect at deploy '
+                  'time (needs ASC_KEY_ID and ASC_ISSUER_ID), or pass '
+                  '--build-number N.'
               : '\nThe build number is resolved from App Distribution '
                   'at deploy time (needs the service account).');
         }

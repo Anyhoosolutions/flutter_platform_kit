@@ -10,6 +10,7 @@ import '../release/tag_trigger.dart';
 import '../version/app_version.dart';
 import '../version/build_number.dart';
 import 'app_distribution.dart';
+import 'app_store_connect.dart';
 import 'build_environment.dart';
 
 /// The Firebase app id whose releases number this target's builds.
@@ -49,6 +50,7 @@ Future<DeployRequest> resolveRequest({
   int? latestBuildOverride,
   int runNumber = 1,
   LatestBuildLookup? lookup,
+  LatestTestflightBuildLookup? testflightLookup,
   bool resolveBuildNumber = true,
   bool firebaseForce = false,
 }) async {
@@ -82,13 +84,23 @@ Future<DeployRequest> resolveRequest({
 
   BuildNumber? build;
   if (target == DeployTarget.testflight && resolveBuildNumber) {
-    // App Distribution knows nothing about TestFlight uploads, so the number
-    // must come from the caller (it has to beat the last upload).
-    if (explicit == null) {
+    // App Distribution knows nothing about TestFlight uploads; ask App Store
+    // Connect. Without an answer a guess could collide, so require --build-number.
+    final latest = latestBuildOverride ??
+        await testflightLookup?.latestBuildNumber(
+            bundleId: flavor.testflight!.bundleId);
+    if (latest == null && explicit == null) {
       throw BuildNumberException(
-          'testflight needs --build-number N, higher than the last upload.');
+          'Could not read the latest TestFlight build number. Set ASC_KEY_ID '
+          'and ASC_ISSUER_ID (key in ~/.private_keys), or pass '
+          '--build-number N, higher than the last upload.');
     }
-    build = BuildNumber(explicit, BuildNumberSource.explicit);
+    build = resolveMobileBuildNumber(
+      pubspecBuild: pubspecVersion.build ?? 0,
+      latestRemote: latest,
+      explicit: explicit,
+      runNumber: runNumber,
+    );
   } else if (target.hasBuildNumber && resolveBuildNumber) {
     final appId = firebaseAppIdFor(flavor, target)!;
     final latest = latestBuildOverride ??
