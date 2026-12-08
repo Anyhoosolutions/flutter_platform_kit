@@ -33,7 +33,7 @@ Pin a tag or commit in CI (`--git-ref`) rather than following `main`.
 | `notes -t <target>` | Release notes: first-parent changes since the last deploy of that target + flavor. |
 | `tag <tag>` | Explains what a trigger tag would deploy. |
 
-Targets: `android`, `ios`, `testflight`, `macos`, `web`, `backend`, `widgetbook`, `remoteconfig`.
+Targets: `android`, `ios`, `testflight`, `macosTestflight`, `macos`, `web`, `backend`, `widgetbook`, `remoteconfig`.
 Common options: `--root` (repo root), `--config`, `-f/--flavor`, `--tag`,
 `--version`, `--build-number`, `--notes`/`--notes-file`, `--force`, `--json`.
 
@@ -153,6 +153,20 @@ latest). With no credentials and no `--build-number` the deploy stops.
 `build_env` is passed to the build, e.g. `SIGNING_PROFILE_KIND=appstore`, which a
 project can use in `PROVISIONING_PROFILE_SPECIFIER` to choose App Store over
 ad-hoc profiles. Local only, like `macos`.
+
+`anyhoo_deploy release -t macosTestflight` does the same for the Mac app, using
+the `macos_testflight` section (`bundle_id`, `export_options_plist`, `flavor`;
+optionally `scheme` and `configuration`, default `Release`). It runs
+`flutter build macos`, `xcodebuild archive`, checks that the archive kept every
+global symbol the plain build exports, runs `xcodebuild -exportArchive` for a
+signed `.pkg`, and uploads that with `xcrun altool --upload-package --type macos`.
+Build numbers are looked up the same way, across both platforms of the app.
+
+The symbol check exists because archiving strips global symbols, and plugins
+that find their native code with `dlsym` (e.g. `desktop_drop`) then crash on
+launch, but only in the TestFlight build. If it fails, set
+`STRIP_STYLE = "non-global"` on the Runner target's Release configurations.
+The app record needs the macOS platform added in App Store Connect first.
 
 ## macOS
 

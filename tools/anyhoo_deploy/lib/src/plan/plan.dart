@@ -223,7 +223,7 @@ String shellQuote(String arg) {
 String secretTagsFor(DeployTarget t) => switch (t) {
       DeployTarget.android => 'android',
       DeployTarget.ios || DeployTarget.testflight => 'ios',
-      DeployTarget.macos => 'macos',
+      DeployTarget.macos || DeployTarget.macosTestflight => 'macos',
       DeployTarget.web || DeployTarget.widgetbook => 'web',
       DeployTarget.backend || DeployTarget.remoteconfig => 'backend',
     };
@@ -278,6 +278,7 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
   final buildsFlutter = r.target == DeployTarget.android ||
       r.target == DeployTarget.ios ||
       r.target == DeployTarget.testflight ||
+      r.target == DeployTarget.macosTestflight ||
       r.target == DeployTarget.macos ||
       r.target == DeployTarget.web ||
       r.target == DeployTarget.widgetbook;
@@ -463,6 +464,101 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
           '-c',
           _uploadTestflightScript,
           'upload-testflight',
+          artifactToken,
+        ],
+      ));
+    case DeployTarget.macosTestflight:
+      final t = flavor.macosTestflight!;
+      final plainDir = t.flavor == null ? 'Release' : 'Release-${t.flavor}';
+      final archive = '$_macosAppStoreDir/${t.archiveScheme}.xcarchive';
+      steps.add(PlanStep(
+        id: 'build-macos',
+        title: 'Build macOS app (Flutter config, assets and pods)',
+        phase: PlanPhase.build,
+        workingDirectory: app,
+        command: [
+          'flutter',
+          'build',
+          'macos',
+          '--release',
+          if (t.flavor != null) ...['--flavor', t.flavor!],
+          '--build-name',
+          r.version.name,
+          '--build-number',
+          buildNumberArg,
+          ...flutterCommon(flavor.targetFile),
+          ...t.buildArgs,
+        ],
+      ));
+      steps.add(PlanStep(
+        id: 'archive-macos',
+        title: 'Archive the macOS app (${t.archiveScheme}, ${t.configuration})',
+        phase: PlanPhase.build,
+        workingDirectory: app,
+        command: [
+          'sh',
+          '-c',
+          'rm -rf "\$1" && shift && exec "\$@"',
+          'archive-macos',
+          _macosAppStoreDir,
+          'xcodebuild',
+          'archive',
+          '-workspace',
+          'macos/Runner.xcworkspace',
+          '-scheme',
+          t.archiveScheme,
+          '-configuration',
+          t.configuration,
+          '-archivePath',
+          archive,
+          '-destination',
+          'generic/platform=macOS',
+          'FLUTTER_BUILD_NAME=${r.version.name}',
+          'FLUTTER_BUILD_NUMBER=$buildNumberArg',
+        ],
+      ));
+      steps.add(PlanStep(
+        id: 'verify-macos-symbols',
+        title: 'Check the archive kept the exported symbols',
+        phase: PlanPhase.build,
+        workingDirectory: app,
+        command: [
+          'sh',
+          '-c',
+          _verifyMacosSymbolsScript,
+          'verify-macos-symbols',
+          'build/macos/Build/Products/$plainDir/*.app',
+          '$archive/Products/Applications/*.app',
+        ],
+      ));
+      steps.add(PlanStep(
+        id: 'export-macos',
+        title: 'Export a signed .pkg for the Mac App Store',
+        phase: PlanPhase.build,
+        workingDirectory: app,
+        produces: '$_macosAppStoreDir/export/*.pkg',
+        command: [
+          'xcodebuild',
+          '-exportArchive',
+          '-archivePath',
+          archive,
+          '-exportPath',
+          '$_macosAppStoreDir/export',
+          '-exportOptionsPlist',
+          t.exportOptionsPlist,
+          '-allowProvisioningUpdates',
+        ],
+      ));
+      steps.add(notesStep);
+      steps.add(PlanStep(
+        id: 'upload-macos-testflight',
+        title: 'Upload to App Store Connect (TestFlight, macOS)',
+        phase: PlanPhase.deploy,
+        command: [
+          'sh',
+          '-c',
+          _uploadMacosTestflightScript,
+          'upload-macos-testflight',
           artifactToken,
         ],
       ));
@@ -691,6 +787,48 @@ const String _uploadTestflightScript = r'''
 : "${ASC_KEY_ID:?Set ASC_KEY_ID (App Store Connect API key id)}"
 : "${ASC_ISSUER_ID:?Set ASC_ISSUER_ID (App Store Connect issuer id)}"
 xcrun altool --upload-app -f "$1" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+''';
+
+/// Where the macOS TestFlight archive and export go, relative to the app
+/// directory. Wiped at the start of each archive.
+const String _macosAppStoreDir = 'build/macos-appstore';
+
+/// `$1` is the built .pkg.
+const String _uploadMacosTestflightScript = r'''
+: "${ASC_KEY_ID:?Set ASC_KEY_ID (App Store Connect API key id)}"
+: "${ASC_ISSUER_ID:?Set ASC_ISSUER_ID (App Store Connect issuer id)}"
+xcrun altool --upload-package "$1" --type macos --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+''';
+
+/// `$1` globs the plain `flutter build macos` app, `$2` the archived app.
+/// Archiving strips global symbols unless the Xcode project says otherwise,
+/// and plugins that look their native code up by name with `dlsym` (e.g.
+/// desktop_drop's `dd_rpc_open`) then crash on launch, only in TestFlight.
+const String _verifyMacosSymbolsScript = r'''
+for a in $1; do plain=$a; break; done
+for a in $2; do archived=$a; break; done
+if [ -z "$plain" ] || [ -z "$archived" ]; then
+  echo "Cannot find the built apps ($1, $2)." >&2
+  exit 1
+fi
+for b in "$plain"/Contents/MacOS/*; do plainbin=$b; break; done
+for b in "$archived"/Contents/MacOS/*; do archivedbin=$b; break; done
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+nm -gUj "$plainbin" | sort > "$tmp/plain"
+nm -gUj "$archivedbin" | sort > "$tmp/archived"
+if [ ! -s "$tmp/plain" ] || [ ! -s "$tmp/archived" ]; then
+  echo "Could not read exported symbols from $plainbin or $archivedbin." >&2
+  exit 1
+fi
+lost=$(comm -23 "$tmp/plain" "$tmp/archived")
+if [ -n "$lost" ]; then
+  echo "The archive lost $(echo "$lost" | wc -l | tr -d ' ') exported symbols the plain build has:" >&2
+  echo "$lost" | sed -n 1,20p >&2
+  echo "Set STRIP_STYLE = non-global on the Runner target's Release configs." >&2
+  exit 1
+fi
+echo "All $(wc -l < "$tmp/plain" | tr -d ' ') exported symbols survived archiving."
 ''';
 
 /// `$1` is the built .app, `$2` the install directory. Quits the installed copy

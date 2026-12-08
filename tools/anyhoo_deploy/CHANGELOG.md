@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0
+
+- New `macosTestflight` target (config section `macos_testflight`): `flutter
+  build macos`, `xcodebuild archive`, a check that the archive kept the
+  plain build's exported symbols, `xcodebuild -exportArchive` for a signed
+  `.pkg`, then `xcrun altool --upload-package --type macos`. Local only
+  (rejected in `tag_deploys`), same `ASC_KEY_ID` / `ASC_ISSUER_ID` and build
+  number lookup as `testflight`.
+
 ## 0.8.0
 
 - `testflight` looks up the latest TestFlight build number through the App

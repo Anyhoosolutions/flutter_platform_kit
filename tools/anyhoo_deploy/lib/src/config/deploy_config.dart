@@ -64,6 +64,37 @@ class TestflightConfig {
   final List<String> buildArgs;
 }
 
+class MacosTestflightConfig {
+  const MacosTestflightConfig({
+    required this.bundleId,
+    required this.exportOptionsPlist,
+    this.flavor,
+    this.scheme,
+    this.configuration = defaultMacosTestflightConfiguration,
+    this.buildArgs = const [],
+  });
+
+  /// App bundle id, used to look up the latest TestFlight build number.
+  final String bundleId;
+
+  /// `-exportOptionsPlist`, relative to the app directory.
+  final String exportOptionsPlist;
+
+  /// Flutter `--flavor` for the build step.
+  final String? flavor;
+
+  /// Xcode scheme to archive; defaults to [flavor], else `Runner`.
+  final String? scheme;
+
+  /// Xcode build configuration to archive.
+  final String configuration;
+  final List<String> buildArgs;
+
+  String get archiveScheme => scheme ?? flavor ?? 'Runner';
+}
+
+const String defaultMacosTestflightConfiguration = 'Release';
+
 class MacosConfig {
   const MacosConfig({
     this.flavor,
@@ -111,6 +142,7 @@ class FlavorConfig {
     this.android,
     this.ios,
     this.testflight,
+    this.macosTestflight,
     this.macos,
     this.web,
     this.remoteConfig,
@@ -130,6 +162,7 @@ class FlavorConfig {
   final AndroidConfig? android;
   final IosConfig? ios;
   final TestflightConfig? testflight;
+  final MacosTestflightConfig? macosTestflight;
   final MacosConfig? macos;
   final WebConfig? web;
   final RemoteConfigSettings? remoteConfig;
@@ -138,6 +171,7 @@ class FlavorConfig {
         DeployTarget.android => android != null,
         DeployTarget.ios => ios != null,
         DeployTarget.testflight => testflight != null,
+        DeployTarget.macosTestflight => macosTestflight != null,
         DeployTarget.macos => macos != null,
         DeployTarget.web => web != null,
         DeployTarget.remoteconfig => remoteConfig != null,
@@ -417,6 +451,11 @@ class DeployConfig {
             "'$raw': testflight is local only for now. Run `anyhoo_deploy release -t testflight --build-number N` on a Mac."));
         continue;
       }
+      if (target == DeployTarget.macosTestflight) {
+        issues.add(ConfigIssue('tag_deploys',
+            "'$raw': macosTestflight is local only for now. Run `anyhoo_deploy release -t macosTestflight` on a Mac."));
+        continue;
+      }
       if (target == DeployTarget.macos) {
         issues.add(ConfigIssue('tag_deploys',
             "'$raw': macos installs onto the machine running the tool, so it cannot be a tag deploy. Run `anyhoo_deploy release -t macos` locally."));
@@ -523,6 +562,23 @@ class DeployConfig {
       tf.finish();
     }
 
+    MacosTestflightConfig? macosTestflight;
+    final mt = r.map('macos_testflight');
+    if (mt != null) {
+      final bundleId = mt.string('bundle_id', required: true);
+      final plist = mt.string('export_options_plist', required: true);
+      macosTestflight = MacosTestflightConfig(
+        bundleId: bundleId ?? '',
+        exportOptionsPlist: plist ?? '',
+        flavor: mt.string('flavor'),
+        scheme: mt.string('scheme'),
+        configuration: mt.string('configuration',
+            fallback: defaultMacosTestflightConfiguration)!,
+        buildArgs: mt.stringList('build_args'),
+      );
+      mt.finish();
+    }
+
     MacosConfig? macos;
     final m = r.map('macos', presentIfEmpty: true);
     if (m != null) {
@@ -564,6 +620,7 @@ class DeployConfig {
       android: android,
       ios: ios,
       testflight: testflight,
+      macosTestflight: macosTestflight,
       macos: macos,
       web: web,
       remoteConfig: remoteConfig,

@@ -7,6 +7,10 @@ enum DeployTarget {
   /// only for now, like [macos].
   testflight,
 
+  /// macOS build archived, exported as a signed `.pkg` for the Mac App Store
+  /// and uploaded to TestFlight. Local only, like [testflight].
+  macosTestflight,
+
   /// Built and installed on the machine running the tool (never in CI).
   macos,
   web,
@@ -21,7 +25,14 @@ enum DeployTarget {
   /// template, so it is its own deliberate deploy (not a backend product).
   remoteconfig;
 
-  bool get isMobile => this == android || this == ios || this == testflight;
+  bool get isMobile =>
+      this == android ||
+      this == ios ||
+      this == testflight ||
+      this == macosTestflight;
+
+  /// Uploads to TestFlight, whose build numbers come from App Store Connect.
+  bool get isTestflight => this == testflight || this == macosTestflight;
 
   /// Mobile builds get a monotonically increasing build number from App
   /// Distribution. Everything else is identified by date + commit.

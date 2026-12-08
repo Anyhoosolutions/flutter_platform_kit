@@ -83,12 +83,14 @@ Future<DeployRequest> resolveRequest({
   }
 
   BuildNumber? build;
-  if (target == DeployTarget.testflight && resolveBuildNumber) {
+  if (target.isTestflight && resolveBuildNumber) {
     // App Distribution knows nothing about TestFlight uploads; ask App Store
     // Connect. Without an answer a guess could collide, so require --build-number.
     final latest = latestBuildOverride ??
         await testflightLookup?.latestBuildNumber(
-            bundleId: flavor.testflight!.bundleId);
+            bundleId: target == DeployTarget.macosTestflight
+                ? flavor.macosTestflight!.bundleId
+                : flavor.testflight!.bundleId);
     if (latest == null && explicit == null) {
       throw BuildNumberException(
           'Could not read the latest TestFlight build number. Set ASC_KEY_ID '
