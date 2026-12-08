@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0
+
+- New `testflight` target: `flutter build ipa --export-options-plist ...`, then
+  `xcrun altool --upload-app` to App Store Connect. Local only (rejected in
+  `tag_deploys`). Needs `ASC_KEY_ID` / `ASC_ISSUER_ID` and `--build-number N`
+  (App Distribution cannot number TestFlight builds). `testflight.build_env`
+  (`KEY=value` list) is set for the build so an Xcode project can switch to its
+  App Store provisioning profiles.
+
 ## 0.6.0
 
 - New `macos` target: `flutter build macos`, then install the `.app` into

@@ -81,7 +81,15 @@ Future<DeployRequest> resolveRequest({
   }
 
   BuildNumber? build;
-  if (target.hasBuildNumber && resolveBuildNumber) {
+  if (target == DeployTarget.testflight && resolveBuildNumber) {
+    // App Distribution knows nothing about TestFlight uploads, so the number
+    // must come from the caller (it has to beat the last upload).
+    if (explicit == null) {
+      throw BuildNumberException(
+          'testflight needs --build-number N, higher than the last upload.');
+    }
+    build = BuildNumber(explicit, BuildNumberSource.explicit);
+  } else if (target.hasBuildNumber && resolveBuildNumber) {
     final appId = firebaseAppIdFor(flavor, target)!;
     final latest = latestBuildOverride ??
         await lookup?.latestBuildNumber(

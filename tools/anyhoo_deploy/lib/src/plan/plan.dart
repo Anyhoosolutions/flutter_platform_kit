@@ -222,7 +222,7 @@ String shellQuote(String arg) {
 /// tag are always decrypted; tagged ones only when a tag matches.
 String secretTagsFor(DeployTarget t) => switch (t) {
       DeployTarget.android => 'android',
-      DeployTarget.ios => 'ios',
+      DeployTarget.ios || DeployTarget.testflight => 'ios',
       DeployTarget.macos => 'macos',
       DeployTarget.web || DeployTarget.widgetbook => 'web',
       DeployTarget.backend || DeployTarget.remoteconfig => 'backend',
@@ -277,6 +277,7 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
   }
   final buildsFlutter = r.target == DeployTarget.android ||
       r.target == DeployTarget.ios ||
+      r.target == DeployTarget.testflight ||
       r.target == DeployTarget.macos ||
       r.target == DeployTarget.web ||
       r.target == DeployTarget.widgetbook;
@@ -427,6 +428,44 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
       steps.add(notesStep);
       steps
           .add(_distribute(i.firebaseAppId, i.distributionGroups, env, flavor));
+    case DeployTarget.testflight:
+      final t = flavor.testflight!;
+      steps.add(PlanStep(
+        id: 'build-testflight',
+        title: 'Build iOS IPA for the App Store',
+        phase: PlanPhase.build,
+        workingDirectory: app,
+        environment: t.buildEnv,
+        produces: 'build/ios/ipa/*.ipa',
+        command: [
+          'flutter',
+          'build',
+          'ipa',
+          '--release',
+          if (t.flavor != null) ...['--flavor', t.flavor!],
+          '--export-options-plist',
+          t.exportOptionsPlist,
+          '--build-name',
+          r.version.name,
+          '--build-number',
+          buildNumberArg,
+          ...flutterCommon(flavor.targetFile),
+          ...t.buildArgs,
+        ],
+      ));
+      steps.add(notesStep);
+      steps.add(PlanStep(
+        id: 'upload-testflight',
+        title: 'Upload to App Store Connect (TestFlight)',
+        phase: PlanPhase.deploy,
+        command: [
+          'sh',
+          '-c',
+          _uploadTestflightScript,
+          'upload-testflight',
+          artifactToken,
+        ],
+      ));
     case DeployTarget.macos:
       final m = flavor.macos!;
       steps.add(PlanStep(
@@ -646,6 +685,13 @@ DeployPlan buildPlan(DeployConfig config, DeployRequest r) {
   ]);
   return DeployPlan(request: r, steps: steps);
 }
+
+/// `$1` is the built .ipa. altool finds the API key in `~/.private_keys`.
+const String _uploadTestflightScript = r'''
+: "${ASC_KEY_ID:?Set ASC_KEY_ID (App Store Connect API key id)}"
+: "${ASC_ISSUER_ID:?Set ASC_ISSUER_ID (App Store Connect issuer id)}"
+xcrun altool --upload-app -f "$1" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+''';
 
 /// `$1` is the built .app, `$2` the install directory. Quits the installed copy
 /// first (only when it exists, since `osascript` asks "where is X?" otherwise)

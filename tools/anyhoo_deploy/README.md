@@ -33,7 +33,7 @@ Pin a tag or commit in CI (`--git-ref`) rather than following `main`.
 | `notes -t <target>` | Release notes: first-parent changes since the last deploy of that target + flavor. |
 | `tag <tag>` | Explains what a trigger tag would deploy. |
 
-Targets: `android`, `ios`, `macos`, `web`, `backend`, `widgetbook`, `remoteconfig`.
+Targets: `android`, `ios`, `testflight`, `macos`, `web`, `backend`, `widgetbook`, `remoteconfig`.
 Common options: `--root` (repo root), `--config`, `-f/--flavor`, `--tag`,
 `--version`, `--build-number`, `--notes`/`--notes-file`, `--force`, `--json`.
 
@@ -141,6 +141,16 @@ behaviour immediately.
   `firebase.remoteconfig-deploy-<flavor>.json` points the CLI at it.
 - Not yet: `rollback` (Remote Config keeps its own version history, so rollback
   will use `firebase remoteconfig:rollback`).
+
+## TestFlight
+
+`anyhoo_deploy release -t testflight --build-number N` builds an IPA with the
+configured `export_options_plist` and uploads it with `xcrun altool`. Set
+`ASC_KEY_ID` and `ASC_ISSUER_ID` (the `.p8` key lives in `~/.private_keys`).
+The build number must beat the last upload; there is no automatic lookup.
+`build_env` is passed to the build, e.g. `SIGNING_PROFILE_KIND=appstore`, which a
+project can use in `PROVISIONING_PROFILE_SPECIFIER` to choose App Store over
+ad-hoc profiles. Local only, like `macos`.
 
 ## macOS
 

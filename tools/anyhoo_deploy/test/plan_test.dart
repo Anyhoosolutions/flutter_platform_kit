@@ -61,6 +61,31 @@ void main() {
     expect(step(p, 'build-ios').command, contains('<build number>'));
   });
 
+  test('testflight: exports with the plist, uploads with altool', () {
+    final p = plan(DeployTarget.testflight,
+        build: const BuildNumber(7, BuildNumberSource.explicit));
+    final build = step(p, 'build-testflight');
+    expect(build.command,
+        containsAllInOrder(['flutter', 'build', 'ipa', '--release']));
+    expect(build.command, containsAllInOrder(['--flavor', 'prod']));
+    expect(
+        build.command,
+        containsAllInOrder([
+          '--export-options-plist',
+          'ios/export_options/export_options_prod_appstore.plist',
+          '--build-number',
+          '7'
+        ]));
+    expect(build.command, isNot(contains('--export-method')));
+    expect(build.environment, {'SIGNING_PROFILE_KIND': 'appstore'});
+    expect(build.produces, 'build/ios/ipa/*.ipa');
+    final upload = step(p, 'upload-testflight');
+    expect(upload.phase, PlanPhase.deploy);
+    expect(upload.command, contains(artifactToken));
+    expect(upload.command!.join(' '), contains('altool'));
+    expect(p.request.versionLabel, '1.2.3+7');
+  });
+
   test('macos: builds the .app and installs it, with no build number', () {
     final p = plan(DeployTarget.macos);
     expect(p.request.versionLabel, '1.2.3+202612070509.abcdef0');
