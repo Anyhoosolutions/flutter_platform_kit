@@ -17,6 +17,10 @@ completedColumns:
 
 ## Todo
 
+## Planned
+
 ## In Progress
+
+## Review
 
 ## Done
