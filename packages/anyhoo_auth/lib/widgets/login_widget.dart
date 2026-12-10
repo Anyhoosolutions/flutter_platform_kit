@@ -4,6 +4,7 @@ import 'package:anyhoo_auth/cubit/anyhoo_auth_cubit.dart';
 import 'package:anyhoo_auth/cubit/anyhoo_auth_state.dart';
 import 'package:anyhoo_auth/icons/apple_icon_svg.dart';
 import 'package:anyhoo_auth/icons/google_icon_svg.dart';
+import 'package:anyhoo_auth/services/anyhoo_auth_exception.dart';
 import 'package:anyhoo_auth/widgets/login_widget_settings.dart';
 import 'package:anyhoo_models/anyhoo_models.dart';
 import 'package:flutter/foundation.dart';
@@ -197,23 +198,41 @@ class _LoginWidgetState<T extends AnyhooUser> extends State<LoginWidget<T>> {
 
       try {
         if (_isSignUp) {
-          _getCubit(context).login(email, password); // TODO: Create account
+          await _getCubit(context).createUserWithEmailAndPassword(email, password);
         } else {
-          _getCubit(context).login(email, password);
+          await _getCubit(context).login(email, password);
         }
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error: ${e.toString()}'),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(_authErrorMessage(e)),
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+          );
+        }
       } finally {
-        setState(() {
-          _isLoading = false;
-        });
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+          });
+        }
       }
     }
+  }
+
+  String _authErrorMessage(Object error) {
+    if (error is AnyhooAuthException) {
+      switch (error.code) {
+        case AnyhooAuthException.emailAlreadyInUse:
+          return 'An account with this email already exists. Try signing in instead.';
+        case 'weak-password':
+          return 'Choose a stronger password (at least 6 characters).';
+        case 'invalid-email':
+          return 'Enter a valid email address.';
+      }
+    }
+    return 'Error: $error';
   }
 
   void _handleSignInWithTestAccount() async {

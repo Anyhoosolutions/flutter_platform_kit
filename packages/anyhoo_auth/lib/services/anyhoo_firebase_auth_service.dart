@@ -107,6 +107,16 @@ class AnyhooFirebaseAuthService<T extends AnyhooUser> implements AnyhooAuthServi
   }
 
   @override
+  Future<void> createUserWithEmailAndPassword(String email, String password) async {
+    try {
+      // The auth state stream publishes the new user, as it does for a login.
+      await _firebaseAuth.createUserWithEmailAndPassword(email: email, password: password);
+    } on firebase_auth.FirebaseAuthException catch (error) {
+      throw _authException(error);
+    }
+  }
+
+  @override
   Future<void> loginWithGoogle() async {
     try {
       _log.info('=== Starting Google Sign-In process ===');

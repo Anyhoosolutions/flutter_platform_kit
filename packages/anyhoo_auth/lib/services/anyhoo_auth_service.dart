@@ -30,6 +30,13 @@ abstract class AnyhooAuthService {
   /// Throws an exception if login fails.
   Future<void> loginWithEmailAndPassword(String email, String password);
 
+  /// Creates a new account with [email] and [password] and signs it in.
+  ///
+  /// Use [linkWithEmailAndPassword] instead to upgrade a guest and keep its uid.
+  /// Throws [AnyhooAuthException] with `email-already-in-use`, `weak-password`
+  /// or `invalid-email`.
+  Future<void> createUserWithEmailAndPassword(String email, String password);
+
   /// Log in with Google.
   ///
   /// Throws an exception if login fails or if Google login is not supported.
