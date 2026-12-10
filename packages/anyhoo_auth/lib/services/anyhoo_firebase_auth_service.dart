@@ -117,6 +117,18 @@ class AnyhooFirebaseAuthService<T extends AnyhooUser> implements AnyhooAuthServi
   }
 
   @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    try {
+      await _firebaseAuth.sendPasswordResetEmail(email: email);
+    } on firebase_auth.FirebaseAuthException catch (error) {
+      // Firebase may report an unknown address; treat it as sent so the caller
+      // cannot tell whether an account exists.
+      if (error.code == 'user-not-found') return;
+      throw _authException(error);
+    }
+  }
+
+  @override
   Future<void> loginWithGoogle() async {
     try {
       _log.info('=== Starting Google Sign-In process ===');

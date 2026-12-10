@@ -152,6 +152,18 @@ class AnyhooMockAuthService implements AnyhooAuthService {
     _emitAuthState();
   }
 
+  /// Emails a password reset was requested for, oldest first.
+  final List<String> passwordResetEmailsSent = [];
+
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    await Future.delayed(loginDelay);
+    if (!email.contains('@')) {
+      throw const AnyhooAuthException('invalid-email');
+    }
+    passwordResetEmailsSent.add(email);
+  }
+
   @override
   Future<void> loginWithGoogle() async {
     await Future.delayed(loginDelay);

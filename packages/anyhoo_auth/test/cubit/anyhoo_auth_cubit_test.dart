@@ -401,6 +401,45 @@ void main() {
       );
     });
 
+    group('Password reset', () {
+      setUp(() {
+        cubit = AnyhooAuthCubit(authService: mockAuthService, converter: testConverter);
+      });
+
+      blocTest<AnyhooAuthCubit<TestUser>, AnyhooAuthState<TestUser>>(
+        'sendPasswordResetEmail passes the address to the service and clears loading',
+        build: () {
+          when(() => mockAuthService.sendPasswordResetEmail(any())).thenAnswer((_) async {});
+          return cubit;
+        },
+        act: (cubit) => cubit.sendPasswordResetEmail('a@b.com'),
+        expect: () => [
+          isA<AnyhooAuthState<TestUser>>().having((s) => s.isLoading, 'isLoading', true),
+          isA<AnyhooAuthState<TestUser>>()
+              .having((s) => s.isLoading, 'isLoading', false)
+              .having((s) => s.errorMessage, 'errorMessage', isNull),
+        ],
+        verify: (_) => verify(() => mockAuthService.sendPasswordResetEmail('a@b.com')).called(1),
+      );
+
+      blocTest<AnyhooAuthCubit<TestUser>, AnyhooAuthState<TestUser>>(
+        'an invalid email is rethrown and stops the spinner',
+        build: () {
+          when(() => mockAuthService.sendPasswordResetEmail(any()))
+              .thenThrow(const AnyhooAuthException('invalid-email'));
+          return cubit;
+        },
+        act: (cubit) => cubit.sendPasswordResetEmail('nope'),
+        expect: () => [
+          isA<AnyhooAuthState<TestUser>>().having((s) => s.isLoading, 'isLoading', true),
+          isA<AnyhooAuthState<TestUser>>()
+              .having((s) => s.isLoading, 'isLoading', false)
+              .having((s) => s.errorMessage, 'errorMessage', contains('invalid-email')),
+        ],
+        errors: () => [isA<AnyhooAuthException>()],
+      );
+    });
+
     group('Linking a guest account', () {
       setUp(() {
         cubit = AnyhooAuthCubit(authService: mockAuthService, converter: testConverter);

@@ -144,6 +144,24 @@ class AnyhooAuthCubit<T extends AnyhooUser> extends Cubit<AnyhooAuthState<T>> {
     'invalid-email',
   };
 
+  /// Send a password reset email. Rethrows the service error (an
+  /// [AnyhooAuthException] with `invalid-email` for a malformed address).
+  Future<void> sendPasswordResetEmail(String email) async {
+    _log.info('Sending password reset email');
+    emit(state.copyWith(isLoading: true, errorMessage: null));
+    try {
+      await authService.sendPasswordResetEmail(email);
+      emit(state.copyWith(isLoading: false, errorMessage: null));
+    } catch (e, stackTrace) {
+      _log.severe('Error sending password reset email', e);
+      if (!(e is AnyhooAuthException && e.code == 'invalid-email')) {
+        SentryHelper.captureException(e, stackTrace: stackTrace, fatal: false);
+      }
+      emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
+      rethrow;
+    }
+  }
+
   /// Log in with Google.
   Future<void> loginWithGoogle() async {
     _log.info('Logging in with Google');
