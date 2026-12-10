@@ -39,6 +39,9 @@ class AnyhooMockAuthService implements AnyhooAuthService {
   /// Current authenticated user, null if not logged in.
   Map<String, dynamic>? _currentUser;
 
+  /// Emails registered through [createUserWithEmailAndPassword] in this instance.
+  final Set<String> _registeredEmails = {};
+
   /// Stream controller for auth state changes.
   final StreamController<Map<String, dynamic>?> _authStateController =
       StreamController<Map<String, dynamic>?>.broadcast();
@@ -118,6 +121,34 @@ class AnyhooMockAuthService implements AnyhooAuthService {
     }
 
     _currentUser = user;
+    _emitAuthState();
+  }
+
+  @override
+  Future<void> createUserWithEmailAndPassword(String email, String password) async {
+    await Future.delayed(loginDelay);
+
+    if (!email.contains('@')) {
+      throw const AnyhooAuthException('invalid-email');
+    }
+    if (password.length < 6) {
+      throw const AnyhooAuthException('weak-password');
+    }
+    if (!_registeredEmails.add(email.toLowerCase())) {
+      throw const AnyhooAuthException(AnyhooAuthException.emailAlreadyInUse);
+    }
+
+    _currentUser = userDataGenerator != null
+        ? userDataGenerator!(email)
+        : {
+            'id': 'mock_user_${DateTime.now().millisecondsSinceEpoch}',
+            'email': email,
+            'displayName': '',
+            'photoURL': null,
+            'emailVerified': false,
+            'isAnonymous': false,
+            'providerIds': ['password'],
+          };
     _emitAuthState();
   }
 

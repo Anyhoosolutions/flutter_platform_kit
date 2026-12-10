@@ -365,6 +365,42 @@ void main() {
       );
     });
 
+    group('Creating an account', () {
+      setUp(() {
+        cubit = AnyhooAuthCubit(authService: mockAuthService, converter: testConverter);
+      });
+
+      blocTest<AnyhooAuthCubit<TestUser>, AnyhooAuthState<TestUser>>(
+        'createUserWithEmailAndPassword passes the credentials to the service',
+        build: () {
+          when(() => mockAuthService.createUserWithEmailAndPassword(any(), any())).thenAnswer((_) async {});
+          return cubit;
+        },
+        act: (cubit) => cubit.createUserWithEmailAndPassword('a@b.com', 'secret1'),
+        expect: () => [
+          isA<AnyhooAuthState<TestUser>>().having((s) => s.isLoading, 'isLoading', true),
+        ],
+        verify: (_) => verify(() => mockAuthService.createUserWithEmailAndPassword('a@b.com', 'secret1')).called(1),
+      );
+
+      blocTest<AnyhooAuthCubit<TestUser>, AnyhooAuthState<TestUser>>(
+        'an email already in use is rethrown and stops the spinner',
+        build: () {
+          when(() => mockAuthService.createUserWithEmailAndPassword(any(), any()))
+              .thenThrow(const AnyhooAuthException(AnyhooAuthException.emailAlreadyInUse));
+          return cubit;
+        },
+        act: (cubit) => cubit.createUserWithEmailAndPassword('a@b.com', 'secret1'),
+        expect: () => [
+          isA<AnyhooAuthState<TestUser>>().having((s) => s.isLoading, 'isLoading', true),
+          isA<AnyhooAuthState<TestUser>>()
+              .having((s) => s.isLoading, 'isLoading', false)
+              .having((s) => s.errorMessage, 'errorMessage', contains('email-already-in-use')),
+        ],
+        errors: () => [isA<AnyhooAuthException>()],
+      );
+    });
+
     group('Linking a guest account', () {
       setUp(() {
         cubit = AnyhooAuthCubit(authService: mockAuthService, converter: testConverter);

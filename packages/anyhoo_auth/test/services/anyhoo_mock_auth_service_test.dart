@@ -50,4 +50,54 @@ void main() {
       );
     });
   });
+
+  group('AnyhooMockAuthService createUserWithEmailAndPassword', () {
+    late AnyhooMockAuthService service;
+
+    setUp(() {
+      service = AnyhooMockAuthService(loginDelay: Duration.zero);
+    });
+
+    test('creates and signs in a password user', () async {
+      await service.createUserWithEmailAndPassword('new@example.com', 'secret1');
+
+      expect(service.currentUser!['email'], 'new@example.com');
+      expect(service.currentUser!['providerIds'], ['password']);
+      expect(service.currentUser!['isAnonymous'], false);
+    });
+
+    test('emits the new user on the auth state stream', () async {
+      final emitted = expectLater(
+        service.authStateChanges,
+        emitsThrough(isA<Map<String, dynamic>>().having((u) => u['email'], 'email', 'new@example.com')),
+      );
+
+      await service.createUserWithEmailAndPassword('new@example.com', 'secret1');
+      await emitted;
+    });
+
+    test('a weak password is rejected', () async {
+      await expectLater(
+        service.createUserWithEmailAndPassword('new@example.com', '123'),
+        throwsA(isA<AnyhooAuthException>().having((e) => e.code, 'code', 'weak-password')),
+      );
+      expect(service.currentUser, isNull);
+    });
+
+    test('an invalid email is rejected', () async {
+      await expectLater(
+        service.createUserWithEmailAndPassword('not-an-email', 'secret1'),
+        throwsA(isA<AnyhooAuthException>().having((e) => e.code, 'code', 'invalid-email')),
+      );
+    });
+
+    test('the same email cannot be registered twice', () async {
+      await service.createUserWithEmailAndPassword('new@example.com', 'secret1');
+
+      await expectLater(
+        service.createUserWithEmailAndPassword('NEW@example.com', 'secret1'),
+        throwsA(isA<AnyhooAuthException>().having((e) => e.code, 'code', AnyhooAuthException.emailAlreadyInUse)),
+      );
+    });
+  });
 }

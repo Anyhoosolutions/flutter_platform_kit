@@ -113,6 +113,37 @@ class AnyhooAuthCubit<T extends AnyhooUser> extends Cubit<AnyhooAuthState<T>> {
     }
   }
 
+  /// Create a new account with email and password and sign it in.
+  ///
+  /// The auth state stream publishes the new user and clears the loading flag.
+  /// Rethrows the service error (an [AnyhooAuthException] for the expected
+  /// `email-already-in-use`, `weak-password` and `invalid-email` cases).
+  Future<void> createUserWithEmailAndPassword(String email, String password) async {
+    _log.info('Creating a user with email and password');
+
+    emit(state.copyWith(isLoading: true, errorMessage: null));
+
+    try {
+      await authService.createUserWithEmailAndPassword(email, password);
+    } catch (e, stackTrace) {
+      _log.severe('Error creating a user with email and password', e);
+      if (!(e is AnyhooAuthException && _expectedCreateCodes.contains(e.code))) {
+        SentryHelper.captureException(e, stackTrace: stackTrace, fatal: false);
+      }
+      emit(state.copyWith(
+        isLoading: false,
+        errorMessage: e.toString(),
+      ));
+      rethrow;
+    }
+  }
+
+  static const _expectedCreateCodes = {
+    AnyhooAuthException.emailAlreadyInUse,
+    'weak-password',
+    'invalid-email',
+  };
+
   /// Log in with Google.
   Future<void> loginWithGoogle() async {
     _log.info('Logging in with Google');
