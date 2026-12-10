@@ -100,4 +100,26 @@ void main() {
       );
     });
   });
+
+  group('AnyhooMockAuthService sendPasswordResetEmail', () {
+    late AnyhooMockAuthService service;
+
+    setUp(() {
+      service = AnyhooMockAuthService(loginDelay: Duration.zero);
+    });
+
+    test('records the address', () async {
+      await service.sendPasswordResetEmail('me@example.com');
+
+      expect(service.passwordResetEmailsSent, ['me@example.com']);
+    });
+
+    test('rejects an invalid email', () async {
+      await expectLater(
+        service.sendPasswordResetEmail('nope'),
+        throwsA(isA<AnyhooAuthException>().having((e) => e.code, 'code', 'invalid-email')),
+      );
+      expect(service.passwordResetEmailsSent, isEmpty);
+    });
+  });
 }

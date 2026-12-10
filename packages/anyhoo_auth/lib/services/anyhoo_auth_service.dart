@@ -37,6 +37,13 @@ abstract class AnyhooAuthService {
   /// or `invalid-email`.
   Future<void> createUserWithEmailAndPassword(String email, String password);
 
+  /// Sends a password reset email to [email].
+  ///
+  /// Succeeds whether or not an account exists for [email], so callers cannot
+  /// use it to discover accounts. Throws [AnyhooAuthException] with
+  /// `invalid-email` for a malformed address.
+  Future<void> sendPasswordResetEmail(String email);
+
   /// Log in with Google.
   ///
   /// Throws an exception if login fails or if Google login is not supported.

@@ -235,6 +235,44 @@ class _LoginWidgetState<T extends AnyhooUser> extends State<LoginWidget<T>> {
     return 'Error: $error';
   }
 
+  Future<void> _handleForgotPassword() async {
+    final emailField = _formKey.currentState?.fields['email'];
+    if (emailField == null || !emailField.validate()) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter your email address first.')),
+      );
+      return;
+    }
+    final email = (emailField.value as String).trim();
+
+    setState(() {
+      _isLoading = true;
+    });
+    try {
+      await _getCubit(context).sendPasswordResetEmail(email);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('If an account exists for $email, we have sent a link to reset the password.')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(_authErrorMessage(e)),
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
   void _handleSignInWithTestAccount() async {
     setState(() {
       _isLoading = true;
@@ -396,7 +434,17 @@ class _LoginWidgetState<T extends AnyhooUser> extends State<LoginWidget<T>> {
                 FormBuilderValidators.minLength(6),
               ]),
             ),
-            const SizedBox(height: 24),
+            if (!_isSignUp)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  key: const Key('login_widget_forgot_password_button'),
+                  onPressed: _isLoading ? null : _handleForgotPassword,
+                  child: const Text('Forgot password?'),
+                ),
+              )
+            else
+              const SizedBox(height: 24),
 
             // Sign In/Up Button
             SizedBox(
