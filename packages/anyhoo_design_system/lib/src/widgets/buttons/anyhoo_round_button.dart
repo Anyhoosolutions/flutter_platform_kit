@@ -6,10 +6,10 @@ class AnyhooRoundButton extends StatelessWidget {
     return AnyhooRoundButton(key: key, onPressed: onPressed, icon: Icons.add, color: color);
   }
   factory AnyhooRoundButton.minus({required VoidCallback onPressed, Color? color, Key? key}) {
-    return AnyhooRoundButton(key: key, onPressed: onPressed, icon: Icons.abc, color: color);
+    return AnyhooRoundButton(key: key, onPressed: onPressed, icon: Icons.remove, color: color);
   }
   factory AnyhooRoundButton.remove({required VoidCallback onPressed, Color? color, Key? key}) {
-    return AnyhooRoundButton(key: key, onPressed: onPressed, icon: Icons.remove, color: color);
+    return AnyhooRoundButton(key: key, onPressed: onPressed, icon: Icons.delete, color: color);
   }
 
   const AnyhooRoundButton({super.key, required this.onPressed, required this.icon, this.color});
