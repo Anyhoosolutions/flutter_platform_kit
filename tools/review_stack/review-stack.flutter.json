@@ -1,0 +1,7 @@
+{
+  "setup": "flutter pub get",
+  "checks": {
+    "analyze": "flutter analyze 2>&1 | grep -E '^\\s*(error|warning|info)' | sed -E 's/:[0-9]+:[0-9]+//' | sort",
+    "test": "cd apps/app && flutter test --machine 2>/dev/null | python3 $REVIEW_STACK_DIR/flutter_tests.py"
+  }
+}
