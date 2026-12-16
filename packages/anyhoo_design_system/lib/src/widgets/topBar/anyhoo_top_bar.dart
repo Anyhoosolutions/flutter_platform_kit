@@ -15,6 +15,7 @@ class AnyhooTopBar extends StatelessWidget implements PreferredSizeWidget {
     this.overflowMenuIconColor,
     this.menuItems,
     this.buttonItems,
+    this.leftAlignTitle = true,
   });
 
   final String? topBarTitle;
@@ -27,6 +28,9 @@ class AnyhooTopBar extends StatelessWidget implements PreferredSizeWidget {
   final List<AnyhooTopBarButtonItem>? buttonItems;
   final IconData? overflowMenuIcon;
   final Color? overflowMenuIconColor;
+
+  /// Aligns the title and subtitle to the left, next to the back button or logo. When false they are centered.
+  final bool leftAlignTitle;
 
   @override
   Size get preferredSize => const Size.fromHeight(64);
@@ -63,7 +67,7 @@ class AnyhooTopBar extends StatelessWidget implements PreferredSizeWidget {
                     Image.asset(logoAssetPath!),
                   Expanded(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                      crossAxisAlignment: leftAlignTitle ? CrossAxisAlignment.start : CrossAxisAlignment.center,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         if (topBarTitle != null) topBarTitle!.headline(),

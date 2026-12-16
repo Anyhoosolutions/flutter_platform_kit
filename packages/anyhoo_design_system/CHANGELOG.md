@@ -1,3 +1,8 @@
+## 0.0.4
+
+* `AnyhooTopBar` left-aligns its title and subtitle by default. Pass
+  `leftAlignTitle: false` for the previous centered layout.
+
 ## 0.0.3
 
 * `AnyhooSearchField` takes `isFilterActive`. Inactive filter icons use
