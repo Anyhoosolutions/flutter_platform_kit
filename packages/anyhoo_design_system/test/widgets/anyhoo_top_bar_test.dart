@@ -25,4 +25,28 @@ void main() {
     expect(taps, 1);
     expect(find.byTooltip('Edit'), findsOneWidget);
   });
+
+  Future<double> titleLeft(WidgetTester tester, {bool? leftAlignTitle}) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AnyhooTheme.light(),
+        home: Scaffold(
+          appBar: leftAlignTitle == null
+              ? const AnyhooTopBar(topBarTitle: 'Title')
+              : AnyhooTopBar(topBarTitle: 'Title', leftAlignTitle: leftAlignTitle),
+        ),
+      ),
+    );
+    return tester.getTopLeft(find.text('Title')).dx;
+  }
+
+  testWidgets('the title is left aligned by default and centered when leftAlignTitle is false', (tester) async {
+    final byDefault = await titleLeft(tester);
+    final left = await titleLeft(tester, leftAlignTitle: true);
+    final centered = await titleLeft(tester, leftAlignTitle: false);
+
+    expect(byDefault, left);
+    expect(left, DesignTokens.marginMobile);
+    expect(centered, greaterThan(left));
+  });
 }
