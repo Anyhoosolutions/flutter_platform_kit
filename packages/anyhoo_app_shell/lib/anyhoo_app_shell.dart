@@ -1,0 +1,11 @@
+/// App bootstrap and root `App` widget shared by Anyhoo apps.
+library;
+
+export 'src/anyhoo_app_shell.dart';
+export 'src/app_environment.dart';
+export 'src/app_shell_spec.dart';
+export 'src/bootstrap.dart';
+export 'src/logging_options.dart';
+export 'src/theme/theme_settings_cubit.dart';
+export 'src/theme/theme_settings_repository.dart';
+export 'src/theme/theme_settings_state.dart';
