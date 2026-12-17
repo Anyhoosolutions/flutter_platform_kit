@@ -138,9 +138,12 @@ class CollaborationCubit extends Cubit<CollaborationState> {
   }
 
   CollaborationCodeStatus _checkCode(InviteCode? inviteCode) {
-    if (inviteCode == null) return CollaborationCodeStatus.none;
-    if (inviteCode.expiresAt.isBefore(DateTime.now()))
+    if (inviteCode == null) {
+      return CollaborationCodeStatus.none;
+    }
+    if (inviteCode.expiresAt.isBefore(DateTime.now())) {
       return CollaborationCodeStatus.expired;
+    }
     if (inviteCode.expiresAt.isBefore(DateTime.now().add(expiryRenewalTime))) {
       return CollaborationCodeStatus.shortlived;
     }
