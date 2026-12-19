@@ -26,11 +26,12 @@ it. It is written to be read without the conversation it came from.
   user with `onboardingCompleted: true`. The auth cubit emits the new user, which makes the guard leave the page.
 - `OnboardingView` is pure presentation (usable in Widgetbook and goldens). Keep that property.
 - **clubstack's `PlayerOnboardingGate`** (`lib/app/features/my_player/player_onboarding_gate.dart`) is a different
-  thing: an overlay inside the shell chrome for a player profile, not a first-run route. Leave it alone.
+  thing in shape, not in purpose: an in-place overlay inside the shell chrome that asks for a player profile when the
+  user plays in the club being viewed and has no player yet, not a first-run route. Part 4 below covers it.
 
 ## Design
 
-Three parts, in a new package `packages/anyhoo_onboarding`. It depends on `flutter`, `flutter_bloc`, `bloc`
+Four parts, in a new package `packages/anyhoo_onboarding`. It depends on `flutter`, `flutter_bloc`, `bloc`
 and `anyhoo_auth`. It must not depend on `anyhoo_app_shell` or on any router package. Apps already provide
 their own router and routes, and a `sealed AppRoute` cannot be extended across packages, so the package never
 names a route.
@@ -107,13 +108,47 @@ OnboardingRedirect decideOnboardingRedirect({
   first.
 - Keep it a pure function so it can be tested without a router.
 
+### 4. `OnboardingGate` widget (for in-place onboarding, e.g. clubstack)
+
+glimpseandnudge shows onboarding as a **route** (guard redirect). clubstack shows it **in place**: a widget in
+the shell that swaps `child` for the onboarding view when a condition holds. The same flow serves both; only
+the trigger differs, so the package offers both triggers and the app picks one.
+
+```dart
+OnboardingGate(
+  shouldShow: needsPlayer,            // bool the app computes from its own cubits
+  scope: club.id,                     // optional: a skip is remembered per scope, a new scope asks again
+  paused: joiningClub,                // keep showing child while something else finishes
+  onSkip: isAdmin ? () {} : null,     // null = cannot skip; non-null shows a skip button and hides the gate for this scope
+  flowBuilder: (context, onSkip) => OnboardingFlow(steps: [...], onFinish: mine.createProfile),
+  child: child,
+)
+```
+
+- The package owns the part that is copied: the skipped-set, `paused`, "show nothing special while loading"
+  (the app passes `shouldShow: false` until its data is ready), and the swap between `child` and the flow.
+- The app owns the criteria. clubstack's are "has a club, active role is player, my player is missing, not
+  skipped, sport known". These read app cubits and the `Club` model, so they cannot live in the kit.
+- "Is the user logged in" is not part of the gate. Both apps already do that in the router's auth guard, which runs
+  before any page (or the gate) is built.
+- Clubstack's `PlayerOnboardingView` (a name, phone/email and a sport dropdown, about 200 lines) becomes one
+  `OnboardingFormStep` set inside an `OnboardingFlow`, so it gains the shared look, validation and
+  saving/error handling. The gate class itself (62 lines) shrinks to the criteria.
+- `onFinish` may return `Future<bool>` or throw; `false` is shown as an error, like `onCreate` in clubstack today.
+  Make `OnboardingFlow.onFinish` support that shape, and have glimpse's cubit-based path use it too.
+- Pages are chosen by the app, so clubstack can show one form page and glimpse three info pages plus a form,
+  with the same widget.
+
+The route guard helper (part 3) and the gate widget are independent; an app can use either. Neither
+requires the cubit (part 2): clubstack saves through its own `MyPlayerCubit`.
+
 ## Out of scope
 
 - Changing glimpseandnudge or any other app. A separate session is working on glimpseandnudge. The app change
   (swap `onboarding_view.dart` and the guard branches for the package) is a follow-up PR after this one is
   merged.
 - A shared `User` base class, and moving `onboardingCompleted` out of each app's `core_models`.
-- clubstack's `PlayerOnboardingGate`.
+- Migrating clubstack's `PlayerOnboardingGate` (follow-up PR in clubstack; the package is built to fit it).
 - Persisting a half-finished flow across app restarts. Start over if the app is closed.
 
 ## Steps
@@ -125,9 +160,12 @@ OnboardingRedirect decideOnboardingRedirect({
 3. Write `OnboardingCubit` with unit tests.
 4. Write `decideOnboardingRedirect` and move the safe-redirect rules in, with unit tests that cover the same
    cases as glimpseandnudge's `test/app/routing/auth_guard_test.dart`.
-5. Add a README with a usage example for an app, and a CHANGELOG entry.
-6. Add a Widgetbook page if the kit's `widgetbook/` has a place for it.
-7. Open a draft PR based on `main`, with a summary and a checklist.
+5. Write `OnboardingGate` with widget tests: shows child when `shouldShow` is false or `paused`; shows the flow
+   when true; skip hides it for that scope only; a new scope shows it again; no skip button when `onSkip` is null.
+   Port the cases from clubstack's `player_onboarding_gate_test.dart`.
+6. Add a README with a usage example for an app, and a CHANGELOG entry.
+7. Add a Widgetbook page if the kit's `widgetbook/` has a place for it.
+8. Open a draft PR based on `main`, with a summary and a checklist.
 
 ## Tests
 
