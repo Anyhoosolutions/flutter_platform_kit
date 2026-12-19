@@ -16,12 +16,17 @@ T _$identity<T>(T value) => value;
 mixin _$CollaborationSettings {
 
 /// Older ClubStack data called this `isShared`; both names are read, `isCollaborative` is written.
-@JsonKey(readValue: _readIsCollaborative) bool get isCollaborative; Map<UserId, CollaborationRole> get roles; List<UserId> get blockedUserIds;/// People who can read this document because they are members of an event
-/// that has it on its menu, by event id. Written only by Cloud Functions,
-/// so the access can be taken away again when the document leaves the menu
-/// or the person leaves the event. Not the same as [roles]: nobody here can edit.
-/// Apps that do not have this idea can ignore it; it defaults to empty.
- Map<String, List<UserId>> get grantedByEvents;
+@JsonKey(readValue: _readIsCollaborative) bool get isCollaborative; Map<UserId, CollaborationRole> get roles; List<UserId> get blockedUserIds;/// People who can read this document through another document, by that
+/// document's id. For example, members of a club or event that includes it:
+/// `{'event-1': ['carol', 'dave']}`.
+///
+/// Read-only: nobody listed here gets edit rights (see [roles]).
+/// Written only by Cloud Functions, so access can be removed again when the link
+/// ends (this document leaves the other one, or the person leaves it).
+/// Counts even when [isCollaborative] is false.
+/// Apps without this idea can ignore it; it defaults to empty.
+/// An earlier name for this field was `grantedByEvents`; both are read, `grantedBy` is written.
+@JsonKey(readValue: _readGrantedBy) Map<String, List<UserId>> get grantedBy;
 /// Create a copy of CollaborationSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -34,16 +39,16 @@ $CollaborationSettingsCopyWith<CollaborationSettings> get copyWith => _$Collabor
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CollaborationSettings&&(identical(other.isCollaborative, isCollaborative) || other.isCollaborative == isCollaborative)&&const DeepCollectionEquality().equals(other.roles, roles)&&const DeepCollectionEquality().equals(other.blockedUserIds, blockedUserIds)&&const DeepCollectionEquality().equals(other.grantedByEvents, grantedByEvents));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CollaborationSettings&&(identical(other.isCollaborative, isCollaborative) || other.isCollaborative == isCollaborative)&&const DeepCollectionEquality().equals(other.roles, roles)&&const DeepCollectionEquality().equals(other.blockedUserIds, blockedUserIds)&&const DeepCollectionEquality().equals(other.grantedBy, grantedBy));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,isCollaborative,const DeepCollectionEquality().hash(roles),const DeepCollectionEquality().hash(blockedUserIds),const DeepCollectionEquality().hash(grantedByEvents));
+int get hashCode => Object.hash(runtimeType,isCollaborative,const DeepCollectionEquality().hash(roles),const DeepCollectionEquality().hash(blockedUserIds),const DeepCollectionEquality().hash(grantedBy));
 
 @override
 String toString() {
-  return 'CollaborationSettings(isCollaborative: $isCollaborative, roles: $roles, blockedUserIds: $blockedUserIds, grantedByEvents: $grantedByEvents)';
+  return 'CollaborationSettings(isCollaborative: $isCollaborative, roles: $roles, blockedUserIds: $blockedUserIds, grantedBy: $grantedBy)';
 }
 
 
@@ -54,7 +59,7 @@ abstract mixin class $CollaborationSettingsCopyWith<$Res>  {
   factory $CollaborationSettingsCopyWith(CollaborationSettings value, $Res Function(CollaborationSettings) _then) = _$CollaborationSettingsCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(readValue: _readIsCollaborative) bool isCollaborative, Map<UserId, CollaborationRole> roles, List<UserId> blockedUserIds, Map<String, List<UserId>> grantedByEvents
+@JsonKey(readValue: _readIsCollaborative) bool isCollaborative, Map<UserId, CollaborationRole> roles, List<UserId> blockedUserIds,@JsonKey(readValue: _readGrantedBy) Map<String, List<UserId>> grantedBy
 });
 
 
@@ -71,12 +76,12 @@ class _$CollaborationSettingsCopyWithImpl<$Res>
 
 /// Create a copy of CollaborationSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? isCollaborative = null,Object? roles = null,Object? blockedUserIds = null,Object? grantedByEvents = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? isCollaborative = null,Object? roles = null,Object? blockedUserIds = null,Object? grantedBy = null,}) {
   return _then(_self.copyWith(
 isCollaborative: null == isCollaborative ? _self.isCollaborative : isCollaborative // ignore: cast_nullable_to_non_nullable
 as bool,roles: null == roles ? _self.roles : roles // ignore: cast_nullable_to_non_nullable
 as Map<UserId, CollaborationRole>,blockedUserIds: null == blockedUserIds ? _self.blockedUserIds : blockedUserIds // ignore: cast_nullable_to_non_nullable
-as List<UserId>,grantedByEvents: null == grantedByEvents ? _self.grantedByEvents : grantedByEvents // ignore: cast_nullable_to_non_nullable
+as List<UserId>,grantedBy: null == grantedBy ? _self.grantedBy : grantedBy // ignore: cast_nullable_to_non_nullable
 as Map<String, List<UserId>>,
   ));
 }
@@ -162,10 +167,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(readValue: _readIsCollaborative)  bool isCollaborative,  Map<UserId, CollaborationRole> roles,  List<UserId> blockedUserIds,  Map<String, List<UserId>> grantedByEvents)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(readValue: _readIsCollaborative)  bool isCollaborative,  Map<UserId, CollaborationRole> roles,  List<UserId> blockedUserIds, @JsonKey(readValue: _readGrantedBy)  Map<String, List<UserId>> grantedBy)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CollaborationSettings() when $default != null:
-return $default(_that.isCollaborative,_that.roles,_that.blockedUserIds,_that.grantedByEvents);case _:
+return $default(_that.isCollaborative,_that.roles,_that.blockedUserIds,_that.grantedBy);case _:
   return orElse();
 
 }
@@ -183,10 +188,10 @@ return $default(_that.isCollaborative,_that.roles,_that.blockedUserIds,_that.gra
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(readValue: _readIsCollaborative)  bool isCollaborative,  Map<UserId, CollaborationRole> roles,  List<UserId> blockedUserIds,  Map<String, List<UserId>> grantedByEvents)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(readValue: _readIsCollaborative)  bool isCollaborative,  Map<UserId, CollaborationRole> roles,  List<UserId> blockedUserIds, @JsonKey(readValue: _readGrantedBy)  Map<String, List<UserId>> grantedBy)  $default,) {final _that = this;
 switch (_that) {
 case _CollaborationSettings():
-return $default(_that.isCollaborative,_that.roles,_that.blockedUserIds,_that.grantedByEvents);case _:
+return $default(_that.isCollaborative,_that.roles,_that.blockedUserIds,_that.grantedBy);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +208,10 @@ return $default(_that.isCollaborative,_that.roles,_that.blockedUserIds,_that.gra
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(readValue: _readIsCollaborative)  bool isCollaborative,  Map<UserId, CollaborationRole> roles,  List<UserId> blockedUserIds,  Map<String, List<UserId>> grantedByEvents)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(readValue: _readIsCollaborative)  bool isCollaborative,  Map<UserId, CollaborationRole> roles,  List<UserId> blockedUserIds, @JsonKey(readValue: _readGrantedBy)  Map<String, List<UserId>> grantedBy)?  $default,) {final _that = this;
 switch (_that) {
 case _CollaborationSettings() when $default != null:
-return $default(_that.isCollaborative,_that.roles,_that.blockedUserIds,_that.grantedByEvents);case _:
+return $default(_that.isCollaborative,_that.roles,_that.blockedUserIds,_that.grantedBy);case _:
   return null;
 
 }
@@ -218,7 +223,7 @@ return $default(_that.isCollaborative,_that.roles,_that.blockedUserIds,_that.gra
 @JsonSerializable()
 
 class _CollaborationSettings extends CollaborationSettings {
-  const _CollaborationSettings({@JsonKey(readValue: _readIsCollaborative) required this.isCollaborative, required final  Map<UserId, CollaborationRole> roles, final  List<UserId> blockedUserIds = const [], final  Map<String, List<UserId>> grantedByEvents = const {}}): _roles = roles,_blockedUserIds = blockedUserIds,_grantedByEvents = grantedByEvents,super._();
+  const _CollaborationSettings({@JsonKey(readValue: _readIsCollaborative) required this.isCollaborative, required final  Map<UserId, CollaborationRole> roles, final  List<UserId> blockedUserIds = const [], @JsonKey(readValue: _readGrantedBy) final  Map<String, List<UserId>> grantedBy = const {}}): _roles = roles,_blockedUserIds = blockedUserIds,_grantedBy = grantedBy,super._();
   factory _CollaborationSettings.fromJson(Map<String, dynamic> json) => _$CollaborationSettingsFromJson(json);
 
 /// Older ClubStack data called this `isShared`; both names are read, `isCollaborative` is written.
@@ -237,21 +242,31 @@ class _CollaborationSettings extends CollaborationSettings {
   return EqualUnmodifiableListView(_blockedUserIds);
 }
 
-/// People who can read this document because they are members of an event
-/// that has it on its menu, by event id. Written only by Cloud Functions,
-/// so the access can be taken away again when the document leaves the menu
-/// or the person leaves the event. Not the same as [roles]: nobody here can edit.
-/// Apps that do not have this idea can ignore it; it defaults to empty.
- final  Map<String, List<UserId>> _grantedByEvents;
-/// People who can read this document because they are members of an event
-/// that has it on its menu, by event id. Written only by Cloud Functions,
-/// so the access can be taken away again when the document leaves the menu
-/// or the person leaves the event. Not the same as [roles]: nobody here can edit.
-/// Apps that do not have this idea can ignore it; it defaults to empty.
-@override@JsonKey() Map<String, List<UserId>> get grantedByEvents {
-  if (_grantedByEvents is EqualUnmodifiableMapView) return _grantedByEvents;
+/// People who can read this document through another document, by that
+/// document's id. For example, members of a club or event that includes it:
+/// `{'event-1': ['carol', 'dave']}`.
+///
+/// Read-only: nobody listed here gets edit rights (see [roles]).
+/// Written only by Cloud Functions, so access can be removed again when the link
+/// ends (this document leaves the other one, or the person leaves it).
+/// Counts even when [isCollaborative] is false.
+/// Apps without this idea can ignore it; it defaults to empty.
+/// An earlier name for this field was `grantedByEvents`; both are read, `grantedBy` is written.
+ final  Map<String, List<UserId>> _grantedBy;
+/// People who can read this document through another document, by that
+/// document's id. For example, members of a club or event that includes it:
+/// `{'event-1': ['carol', 'dave']}`.
+///
+/// Read-only: nobody listed here gets edit rights (see [roles]).
+/// Written only by Cloud Functions, so access can be removed again when the link
+/// ends (this document leaves the other one, or the person leaves it).
+/// Counts even when [isCollaborative] is false.
+/// Apps without this idea can ignore it; it defaults to empty.
+/// An earlier name for this field was `grantedByEvents`; both are read, `grantedBy` is written.
+@override@JsonKey(readValue: _readGrantedBy) Map<String, List<UserId>> get grantedBy {
+  if (_grantedBy is EqualUnmodifiableMapView) return _grantedBy;
   // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_grantedByEvents);
+  return EqualUnmodifiableMapView(_grantedBy);
 }
 
 
@@ -268,16 +283,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CollaborationSettings&&(identical(other.isCollaborative, isCollaborative) || other.isCollaborative == isCollaborative)&&const DeepCollectionEquality().equals(other._roles, _roles)&&const DeepCollectionEquality().equals(other._blockedUserIds, _blockedUserIds)&&const DeepCollectionEquality().equals(other._grantedByEvents, _grantedByEvents));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CollaborationSettings&&(identical(other.isCollaborative, isCollaborative) || other.isCollaborative == isCollaborative)&&const DeepCollectionEquality().equals(other._roles, _roles)&&const DeepCollectionEquality().equals(other._blockedUserIds, _blockedUserIds)&&const DeepCollectionEquality().equals(other._grantedBy, _grantedBy));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,isCollaborative,const DeepCollectionEquality().hash(_roles),const DeepCollectionEquality().hash(_blockedUserIds),const DeepCollectionEquality().hash(_grantedByEvents));
+int get hashCode => Object.hash(runtimeType,isCollaborative,const DeepCollectionEquality().hash(_roles),const DeepCollectionEquality().hash(_blockedUserIds),const DeepCollectionEquality().hash(_grantedBy));
 
 @override
 String toString() {
-  return 'CollaborationSettings(isCollaborative: $isCollaborative, roles: $roles, blockedUserIds: $blockedUserIds, grantedByEvents: $grantedByEvents)';
+  return 'CollaborationSettings(isCollaborative: $isCollaborative, roles: $roles, blockedUserIds: $blockedUserIds, grantedBy: $grantedBy)';
 }
 
 
@@ -288,7 +303,7 @@ abstract mixin class _$CollaborationSettingsCopyWith<$Res> implements $Collabora
   factory _$CollaborationSettingsCopyWith(_CollaborationSettings value, $Res Function(_CollaborationSettings) _then) = __$CollaborationSettingsCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(readValue: _readIsCollaborative) bool isCollaborative, Map<UserId, CollaborationRole> roles, List<UserId> blockedUserIds, Map<String, List<UserId>> grantedByEvents
+@JsonKey(readValue: _readIsCollaborative) bool isCollaborative, Map<UserId, CollaborationRole> roles, List<UserId> blockedUserIds,@JsonKey(readValue: _readGrantedBy) Map<String, List<UserId>> grantedBy
 });
 
 
@@ -305,12 +320,12 @@ class __$CollaborationSettingsCopyWithImpl<$Res>
 
 /// Create a copy of CollaborationSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? isCollaborative = null,Object? roles = null,Object? blockedUserIds = null,Object? grantedByEvents = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? isCollaborative = null,Object? roles = null,Object? blockedUserIds = null,Object? grantedBy = null,}) {
   return _then(_CollaborationSettings(
 isCollaborative: null == isCollaborative ? _self.isCollaborative : isCollaborative // ignore: cast_nullable_to_non_nullable
 as bool,roles: null == roles ? _self._roles : roles // ignore: cast_nullable_to_non_nullable
 as Map<UserId, CollaborationRole>,blockedUserIds: null == blockedUserIds ? _self._blockedUserIds : blockedUserIds // ignore: cast_nullable_to_non_nullable
-as List<UserId>,grantedByEvents: null == grantedByEvents ? _self._grantedByEvents : grantedByEvents // ignore: cast_nullable_to_non_nullable
+as List<UserId>,grantedBy: null == grantedBy ? _self._grantedBy : grantedBy // ignore: cast_nullable_to_non_nullable
 as Map<String, List<UserId>>,
   ));
 }
