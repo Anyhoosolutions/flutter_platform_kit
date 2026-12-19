@@ -15,7 +15,7 @@ class _FakeReporter implements CrashReporter {
 
 void main() {
   late FlutterExceptionHandler? originalFlutterHandler;
-  late ErrorCallback? originalPlatformHandler;
+  late bool Function(Object, StackTrace)? originalPlatformHandler;
 
   setUp(() {
     originalFlutterHandler = FlutterError.onError;
