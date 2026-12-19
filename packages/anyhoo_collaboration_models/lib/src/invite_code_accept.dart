@@ -22,5 +22,6 @@ abstract class InviteAcceptance with _$InviteAcceptance {
     String? itemId, // Populated by Cloud Function on success
   }) = _InviteAcceptance;
 
-  factory InviteAcceptance.fromJson(Map<String, dynamic> json) => _$InviteAcceptanceFromJson(json);
+  factory InviteAcceptance.fromJson(Map<String, dynamic> json) =>
+      _$InviteAcceptanceFromJson(json);
 }
