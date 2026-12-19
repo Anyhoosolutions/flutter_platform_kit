@@ -72,29 +72,26 @@ List<UserId>? nextAccessIds({
       !_sameMembers(before.blockedUserIds, after.blockedUserIds);
   final rolesChanged = before == null || !_sameRoles(before.roles, after.roles);
   final grantsChanged =
-      before == null ||
-      !_sameGrants(before.grantedByEvents, after.grantedByEvents);
+      before == null || !_sameGrants(before.grantedBy, after.grantedBy);
   if (!sharingChanged && !blockedChanged && !rolesChanged && !grantsChanged) {
     return null;
   }
 
   final blocked = after.blockedUserIds.toSet();
-  // Access through an event does not depend on the document itself being shared.
-  final viaEvents = {
-    for (final users in after.grantedByEvents.values) ...users,
-  };
+  // Access through another document does not depend on this document itself being shared.
+  final viaOthers = {for (final users in after.grantedBy.values) ...users};
   final List<UserId> next;
   if (!after.isCollaborative) {
     next = _unique([
       ownerId,
-      ...viaEvents.where((userId) => !blocked.contains(userId)),
+      ...viaOthers.where((userId) => !blocked.contains(userId)),
     ]);
   } else if (sharingChanged || rolesChanged || grantsChanged) {
     next = _unique([
       ownerId,
       for (final userId in after.roles.keys)
         if (!blocked.contains(userId)) userId,
-      for (final userId in viaEvents)
+      for (final userId in viaOthers)
         if (!blocked.contains(userId)) userId,
     ]);
   } else {
