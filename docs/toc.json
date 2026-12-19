@@ -40,6 +40,19 @@
 					"subpages": []
 				},
 				{
+					"filepath": "anyhoo_collaboration/README.md",
+					"name": "Anyhoo Collaboration",
+					"title": "Anyhoo Collaboration",
+					"subpages": [
+						{
+							"filepath": "anyhoo_collaboration/clubstack-migration.md",
+							"name": "Moving ClubStack",
+							"title": "Moving ClubStack to the collaboration packages",
+							"subpages": []
+						}
+					]
+				},
+				{
 					"filepath": "anyhoo_core/README.md",
 					"name": "Anyhoo Core",
 					"title": "Anyhoo Core",
