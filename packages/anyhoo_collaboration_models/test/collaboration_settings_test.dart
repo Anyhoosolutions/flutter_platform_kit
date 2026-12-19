@@ -8,7 +8,7 @@ void main() {
         isCollaborative: true,
         roles: {'u1': CollaborationRole.editor, 'u2': CollaborationRole.viewer},
         blockedUserIds: ['u3'],
-        grantedByEvents: {
+        grantedBy: {
           'e1': ['u4'],
         },
       );
@@ -16,26 +16,57 @@ void main() {
     });
 
     test('optional fields default to empty', () {
-      final settings = CollaborationSettings.fromJson({'isCollaborative': false, 'roles': <String, dynamic>{}});
+      final settings = CollaborationSettings.fromJson({
+        'isCollaborative': false,
+        'roles': <String, dynamic>{},
+      });
       expect(settings.blockedUserIds, isEmpty);
-      expect(settings.grantedByEvents, isEmpty);
+      expect(settings.grantedBy, isEmpty);
     });
 
     test('reads the older ClubStack field name isShared', () {
-      final settings = CollaborationSettings.fromJson({'isShared': true, 'roles': {'u1': 'viewer'}});
+      final settings = CollaborationSettings.fromJson({
+        'isShared': true,
+        'roles': {'u1': 'viewer'},
+      });
       expect(settings.isCollaborative, isTrue);
       expect(settings.roles['u1'], CollaborationRole.viewer);
     });
 
+    test('reads the earlier name grantedByEvents and writes grantedBy', () {
+      final settings = CollaborationSettings.fromJson({
+        'isCollaborative': false,
+        'roles': <String, dynamic>{},
+        'grantedByEvents': {
+          'e1': ['u1'],
+        },
+      });
+      expect(settings.grantedBy, {
+        'e1': ['u1'],
+      });
+      final json = settings.toJson();
+      expect(json['grantedBy'], isNotEmpty);
+      expect(json.containsKey('grantedByEvents'), isFalse);
+    });
+
     test('always writes isCollaborative', () {
-      final json = const CollaborationSettings(isCollaborative: true, roles: {}).toJson();
+      final json = const CollaborationSettings(
+        isCollaborative: true,
+        roles: {},
+      ).toJson();
       expect(json['isCollaborative'], isTrue);
       expect(json.containsKey('isShared'), isFalse);
     });
 
     test('paths', () {
-      expect(collaborationSettingsPath('recipes', 'r1'), 'recipes/r1/collaboration/info');
-      expect(collaborationSettingsCollection('recipes', 'r1'), 'recipes/r1/collaboration');
+      expect(
+        collaborationSettingsPath('recipes', 'r1'),
+        'recipes/r1/collaboration/info',
+      );
+      expect(
+        collaborationSettingsCollection('recipes', 'r1'),
+        'recipes/r1/collaboration',
+      );
     });
   });
 
@@ -61,7 +92,11 @@ void main() {
         targetDocId: 'd1',
         targetCollection: 'recipes',
         permission: CollaborationRole.editor,
-        previewData: const PreviewData(title: 'T', description: 'D', ownerDisplayName: 'O'),
+        previewData: const PreviewData(
+          title: 'T',
+          description: 'D',
+          ownerDisplayName: 'O',
+        ),
         createdById: 'u1',
         expiresAt: DateTime.utc(2030),
         isSingleUse: false,

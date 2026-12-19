@@ -18,8 +18,8 @@ _CollaborationSettings _$CollaborationSettingsFromJson(
           ?.map((e) => e as String)
           .toList() ??
       const [],
-  grantedByEvents:
-      (json['grantedByEvents'] as Map<String, dynamic>?)?.map(
+  grantedBy:
+      (_readGrantedBy(json, 'grantedBy') as Map<String, dynamic>?)?.map(
         (k, e) =>
             MapEntry(k, (e as List<dynamic>).map((e) => e as String).toList()),
       ) ??
@@ -34,7 +34,7 @@ Map<String, dynamic> _$CollaborationSettingsToJson(
     (k, e) => MapEntry(k, _$CollaborationRoleEnumMap[e]!),
   ),
   'blockedUserIds': instance.blockedUserIds,
-  'grantedByEvents': instance.grantedByEvents,
+  'grantedBy': instance.grantedBy,
 };
 
 const _$CollaborationRoleEnumMap = {
