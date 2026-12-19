@@ -11,7 +11,7 @@ Part of a stack: this package, then `anyhoo_collaboration_functions` (Cloud Func
 | Type | Purpose |
 |---|---|
 | `CollaborationRole` | `viewer` or `editor` |
-| `CollaborationSettings` | Stored at `{collection}/{id}/collaboration/info`: `isCollaborative`, `roles`, `blockedUserIds`, `grantedByEvents` |
+| `CollaborationSettings` | Stored at `{collection}/{id}/collaboration/info`: `isCollaborative`, `roles`, `blockedUserIds`, `grantedBy` |
 | `CollaborativeDocument` / `CollaborativeDocumentImpl` | The few fields collaboration needs from a document (`ownerId`, `accessIds`, `title`, ...) |
 | `InviteCode` / `PreviewData` | Stored at `inviteCodes/{code}` |
 | `InviteAcceptance` | Stored at `inviteAcceptances/{code}-{userId}`; a Cloud Function completes it |
@@ -20,7 +20,7 @@ Part of a stack: this package, then `anyhoo_collaboration_functions` (Cloud Func
 
 ## Notes
 
-- `grantedByEvents` is optional (defaults to empty). Apps without events can ignore it.
+- `grantedBy` is optional (defaults to empty): people who can read the document through another document, by that document's id (for example members of an event that has it on its menu). Read-only, and written only by Cloud Functions. Apps without this idea can ignore it. The earlier name `grantedByEvents` is still read.
 - `CollaborativeDocument.description` is nullable.
 - `CollaborationSettings.fromJson` also reads the old ClubStack field name `isShared`; it always writes `isCollaborative`.
 - Generated files are committed. After changing a model run `dart run build_runner build` in this folder.

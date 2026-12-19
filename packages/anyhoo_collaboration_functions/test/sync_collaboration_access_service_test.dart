@@ -135,7 +135,7 @@ void main() {
     );
   });
 
-  group('grantedByEvents', () {
+  group('grantedBy', () {
     CollaborationSettings withGrants({
       required bool isCollaborative,
       Map<String, List<UserId>> grants = const {},
@@ -145,11 +145,11 @@ void main() {
       isCollaborative: isCollaborative,
       roles: roles,
       blockedUserIds: blocked,
-      grantedByEvents: grants,
+      grantedBy: grants,
     );
 
     test(
-      'event members can read even when the document is not collaborative',
+      'people granted through another document can read even when the document is not collaborative',
       () {
         final next = nextAccessIds(
           ownerId: owner,
@@ -166,7 +166,7 @@ void main() {
       },
     );
 
-    test('leaving the event removes access', () {
+    test('removing the grant removes access', () {
       final next = nextAccessIds(
         ownerId: owner,
         accessIds: [owner, viewer],
@@ -181,7 +181,7 @@ void main() {
       expect(next, [owner]);
     });
 
-    test('a user with both a role and an event grant appears once', () {
+    test('a user with both a role and a grant appears once', () {
       final next = nextAccessIds(
         ownerId: owner,
         accessIds: [owner],
@@ -197,7 +197,7 @@ void main() {
       expect(next, [owner, viewer]);
     });
 
-    test('blocked users get no access through events either', () {
+    test('blocked users get no access through a grant either', () {
       final next = nextAccessIds(
         ownerId: owner,
         accessIds: [owner],

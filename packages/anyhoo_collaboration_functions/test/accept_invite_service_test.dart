@@ -88,18 +88,15 @@ void main() {
     },
   );
 
-  test(
-    'refuses when the document has no collaboration settings',
-    () async {
-      seed();
-      store.documents.remove('recipes/r1/collaboration/info');
-      final response = await AcceptInviteService(
-        store: store,
-      ).handleAcceptInvite(acceptance());
-      expect(response.statusCode, 400);
-      expect(await response.readAsString(), 'The document is not shared');
-    },
-  );
+  test('refuses when the document has no collaboration settings', () async {
+    seed();
+    store.documents.remove('recipes/r1/collaboration/info');
+    final response = await AcceptInviteService(
+      store: store,
+    ).handleAcceptInvite(acceptance());
+    expect(response.statusCode, 400);
+    expect(await response.readAsString(), 'The document is not shared');
+  });
 
   for (final c in [
     (
