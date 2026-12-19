@@ -199,7 +199,7 @@ For the fake environment, widgetbook and tests use `InMemoryInviteCodeRepository
 | Path | Written by | Notes |
 |---|---|---|
 | `{collection}/{id}` | owner creates; functions change `accessIds` | `ownerId`, `accessIds`, `title`, `description?`, `ownerName` |
-| `{collection}/{id}/collaboration/info` | owner (not `roles`); functions (`roles`) | `isCollaborative`, `roles`, `blockedUserIds`, `grantedByEvents?` |
+| `{collection}/{id}/collaboration/info` | owner (not `roles`); functions (`roles`) | `isCollaborative`, `roles`, `blockedUserIds`, `grantedBy?` |
 | `inviteCodes/{code}` | owner | readable by signed-in users for the preview |
 | `inviteAcceptances/{code}-{userId}` | the joiner creates; the function completes | the joiner may delete one that has no `itemId` yet |
 
@@ -229,6 +229,50 @@ match /inviteAcceptances/{id} {
 }
 ```
 
+## Access through another document (`grantedBy`)
+
+Sometimes people should read a document because they belong to *another* document that includes it: members of an event
+reading the recipes on its menu, members of a club reading what is on its shelf. `CollaborationSettings.grantedBy` records that:
+a map from the id of the granting document to the people it grants access to.
+
+```
+recipes/soup/collaboration/info
+{ isCollaborative: false, roles: {}, grantedBy: { "event-1": ["carol", "dave"] } }
+```
+
+- Read-only: nobody listed gets edit rights. Edit rights come from `roles`.
+- It counts even when `isCollaborative` is false.
+- Only a Cloud Function writes it, so the access can be taken away again when the link ends.
+  Security rules must stop clients writing it: it must be empty on create and unchanged on update.
+- `SyncCollaborationAccessService` already turns it into `accessIds` (blocked users are skipped, duplicates removed).
+  The app supplies the part that fills it: a function that runs when the granting document changes and, for each document
+  it includes, sets `grantedBy[grantingId]` to the right people, or removes that entry.
+  Only grant when the owner of the included document is among those people, otherwise anyone who can edit the granting
+  document could read a stranger's document by adding its id.
+- Apps that do not need this ignore it. It defaults to empty.
+
+The field used to be called `grantedByEvents`. `CollaborationSettings` still reads that name and writes `grantedBy`.
+After renaming the field in the rules, copy old values once:
+
+```js
+// node migrate_granted_by.js [--dry-run]  (admin access; or the emulator host)
+import { initializeApp } from "firebase-admin/app";
+import { getFirestore, FieldValue } from "firebase-admin/firestore";
+
+initializeApp();
+const db = getFirestore();
+const dryRun = process.argv.includes("--dry-run");
+
+for (const doc of await db.collectionGroup("collaboration").get()) {
+  if (doc.id !== "info" || doc.get("grantedByEvents") === undefined) continue;
+  console.log(doc.ref.path);
+  if (dryRun) continue;
+  await doc.ref.update({ grantedBy: doc.get("grantedByEvents"), grantedByEvents: FieldValue.delete() });
+}
+```
+
+Do the rules change first, so a client can never write `grantedBy`, then deploy the code, then run the script.
+
 ## Migrating an app
 
 Do these in order; each step leaves the app working.
@@ -237,7 +281,7 @@ Do these in order; each step leaves the app working.
 |---|---|---|
 | glimpseandnudge, listwhatever | Same as the template. | Swap the model imports; wire `AcceptInviteService` and `SyncCollaborationAccessService` through `DocumentStore`; swap the Flutter feature's repositories, cubits and link builder for the package; keep the pages. |
 | shucked | The models are the same; its accept-invite logic is in the TypeScript triggers and there are no Dart collaboration functions. | Swap the models and the Flutter side. Leave the TypeScript as it is, or move it to the Dart function later. |
-| snapandsavor | A superset: has `grantedByEvents` and nullable `description`. | As above. Keep `sync_event_recipe_access_service.dart` in the app: it is about events and recipes, and writes `grantedByEvents`. Change `getLink(user:)` to `getLink(profile:)` and `currentUser:` to `currentProfile:`. |
+| snapandsavor | A superset: has `grantedByEvents` (now `grantedBy`) and nullable `description`. | As above, plus rename `grantedByEvents` to `grantedBy` in its rules (4 places), rules tests and event service, and migrate the stored field (see [Access through another document](#access-through-another-document-grantedby)). Keep `sync_event_recipe_access_service.dart` in the app: it fills `grantedBy` from event membership. Change `getLink(user:)` to `getLink(profile:)` and `currentUser:` to `currentProfile:`. |
 | clubstack | Same design, different names (`Share*`, `isShared`, `/share/info`). | See [clubstack-migration.md](clubstack-migration.md). It needs a rename and a data migration. |
 
 For each app, keep the old code until its existing tests (cubit tests, the emulator test for accept invite) pass against the package, then delete it.
