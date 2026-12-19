@@ -19,6 +19,7 @@ workspace:
   - packages/anyhoo_router
   - packages/anyhoo_search_bar
   - packages/anyhoo_shimmer
+  - packages/anyhoo_telemetry
   - packages/screenshot_kit
   - packages/anyhoo_widget_extension_methods
   - packages/widgetbook_wrappers
