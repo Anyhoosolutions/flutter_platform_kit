@@ -1,0 +1,18 @@
+name: anyhoo_collaboration_functions
+description: "Cloud Functions logic for collaboration (Dart), accepting an invite and keeping accessIds in sync."
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+
+dependencies:
+  anyhoo_collaboration_models:
+    path: ../anyhoo_collaboration_models
+  shelf: ^1.4.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
