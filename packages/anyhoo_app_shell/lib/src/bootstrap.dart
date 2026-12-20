@@ -12,7 +12,7 @@ import 'package:flutter/material.dart';
 ///
 /// 1. Flutter binding, then [AppShellSpec.runWithErrorReporting] if given.
 /// 2. Translations ([AppShellSpec.initLocale]) and launch arguments.
-/// 3. [AppEnvironment.initializeInfrastructure], then logging.
+/// 3. [AppEnvironment.initializeInfrastructure].
 /// 4. Repositories, auth and remote config from [environment].
 /// 5. The saved theme, read before `runApp` so the first frame uses it.
 /// 6. `runApp` with [AnyhooAppShell].
@@ -58,7 +58,6 @@ Future<void> _start<
 
   await environment.initializeInfrastructure(arguments);
 
-  final (loggingCubit, _) = spec.logging.build();
   final repositories = await environment.repositories();
   final authCubit = await environment.getAuthCubit();
   final remoteConfigCubit = await environment.createRemoteConfigCubit();
@@ -79,7 +78,6 @@ Future<void> _start<
     authCubit: authCubit,
     arguments: arguments,
     repositories: repositories,
-    loggingCubit: loggingCubit,
     remoteConfigCubit: remoteConfigCubit,
     themeSettingsCubit: themeSettingsCubit,
   );

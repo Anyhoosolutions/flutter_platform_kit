@@ -33,7 +33,6 @@ class AnyhooAppShell<
     required this.authCubit,
     required this.arguments,
     required this.repositories,
-    required this.loggingCubit,
     required this.remoteConfigCubit,
     required this.themeSettingsCubit,
   });
@@ -43,7 +42,6 @@ class AnyhooAppShell<
   final AnyhooAuthCubit<AppUser> authCubit;
   final Arguments arguments;
   final AppRepositories repositories;
-  final LoggingCubit loggingCubit;
   final RemoteConfigCubit<AppRemoteConfigValues> remoteConfigCubit;
   final ThemeSettingsCubit<ThemeVariant> themeSettingsCubit;
 
@@ -101,7 +99,7 @@ class _AnyhooAppShellState<
             child: MultiBlocProvider(
               providers: [
                 BlocProvider<AnyhooAuthCubit<AppUser>>.value(value: widget.authCubit),
-                BlocProvider<LoggingCubit>.value(value: widget.loggingCubit),
+                BlocProvider<LoggingCubit>.value(value: widget.spec.loggingCubit),
                 BlocProvider<RemoteConfigCubit<AppRemoteConfigValues>>.value(value: widget.remoteConfigCubit),
                 BlocProvider<ThemeSettingsCubit<ThemeVariant>>.value(value: widget.themeSettingsCubit),
                 ...?spec.blocProviders?.call(widget.authCubit),

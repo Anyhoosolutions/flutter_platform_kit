@@ -7,6 +7,7 @@ import 'package:anyhoo_remote_config/anyhoo_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:logging/logging.dart';
 
 enum _Variant { navy, forest }
 
@@ -118,6 +119,7 @@ void main() {
   });
 
   Widget buildShell({bool isStaging = false}) {
+    final loggingCubit = LoggingCubit(maxLogs: 1);
     return AnyhooAppShell<_User, _Config, _Repositories, _Variant, _TestRouter>(
       spec: AppShellSpec(
         title: 'Test app',
@@ -128,6 +130,14 @@ void main() {
         ),
         darkTheme: (variant) => ThemeData.dark(),
         userIdOf: (user) => user.id,
+        loggingCubit: loggingCubit,
+        loggingConfiguration: LoggingConfiguration(
+          logLevel: Level.OFF,
+          loggersAtInfo: const [],
+          loggersAtWarning: const [],
+          loggersAtSevere: const [],
+          loggingCubit: loggingCubit,
+        ),
         routerBuilder: (auth) {
           events.add('router built');
           return _TestRouter((context) {
@@ -154,7 +164,6 @@ void main() {
       authCubit: authCubit,
       arguments: Arguments(),
       repositories: repositories,
-      loggingCubit: LoggingCubit(maxLogs: 1),
       remoteConfigCubit: RemoteConfigCubit<_Config>(
         service: FakeAnyhooRemoteConfigService(),
         initialValues: const _Config(),
