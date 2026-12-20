@@ -67,8 +67,8 @@ Future<void> _start<
   final themeSettingsCubit = ThemeSettingsCubit<ThemeVariant>(
     themeSettingsRepository ??
         await SharedPreferencesThemeSettingsRepository.create<ThemeVariant>(
-          variants: spec.themeVariants,
-          fallback: spec.fallbackThemeVariant,
+          variants: spec.theme.variants,
+          fallback: spec.theme.fallbackVariant,
         ),
   );
 

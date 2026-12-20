@@ -73,8 +73,8 @@ class _AnyhooAppShellState<
     final materialApp = BlocBuilder<ThemeSettingsCubit<ThemeVariant>, ThemeSettingsState<ThemeVariant>>(
       builder: (context, themeSettings) => MaterialApp.router(
         title: widget.isStaging ? '${spec.title} (Staging)' : spec.title,
-        theme: spec.lightTheme(themeSettings.variant),
-        darkTheme: spec.darkTheme(themeSettings.variant),
+        theme: spec.theme.lightTheme(themeSettings.variant),
+        darkTheme: spec.theme.darkTheme(themeSettings.variant),
         themeMode: themeSettings.mode,
         locale: spec.localeOf?.call(context),
         routerConfig: _router,

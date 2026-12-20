@@ -123,12 +123,14 @@ void main() {
     return AnyhooAppShell<_User, _Config, _Repositories, _Variant, _TestRouter>(
       spec: AppShellSpec(
         title: 'Test app',
-        themeVariants: _Variant.values,
-        fallbackThemeVariant: _Variant.navy,
-        lightTheme: (variant) => ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: variant == _Variant.navy ? Colors.indigo : Colors.green),
+        theme: ThemeInfo(
+          variants: _Variant.values,
+          fallbackVariant: _Variant.navy,
+          lightTheme: (variant) => ThemeData(
+            colorScheme: ColorScheme.fromSeed(seedColor: variant == _Variant.navy ? Colors.indigo : Colors.green),
+          ),
+          darkTheme: (variant) => ThemeData.dark(),
         ),
-        darkTheme: (variant) => ThemeData.dark(),
         userIdOf: (user) => user.id,
         loggingCubit: loggingCubit,
         loggingConfiguration: LoggingConfiguration(
