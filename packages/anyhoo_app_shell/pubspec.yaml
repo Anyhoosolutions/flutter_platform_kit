@@ -1,0 +1,24 @@
+name: anyhoo_app_shell
+resolution: workspace
+description: "App bootstrap and root App widget shared by Anyhoo apps: startup order, logging, theme settings and the auth-keyed provider tree."
+version: 0.0.1
+homepage: https://github.com/anyhoosolutions/flutter_platform_kit/tree/main/packages/anyhoo_app_shell
+publish_to: none
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.4 " # Or the corresponding Flutter version
+
+dependencies:
+  bloc: ^9.1.0
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.5.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
