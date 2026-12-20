@@ -36,10 +36,12 @@ Future<void> main() => bootstrapApp(
   environment: ProductionConfig(),
   spec: AppSpec(
     title: 'Glimpse and Nudge',
-    themeVariants: AppThemeVariant.values,
-    fallbackThemeVariant: AppThemeVariant.fallback,
-    lightTheme: AppTheme.lightFor,
-    darkTheme: AppTheme.darkFor,
+    theme: ThemeInfo(
+      variants: AppThemeVariant.values,
+      fallbackVariant: AppThemeVariant.fallback,
+      lightTheme: AppTheme.lightFor,
+      darkTheme: AppTheme.darkFor,
+    ),
     userIdOf: (user) => user.id,
     // The app's own router, with its routes, codec and auth guard.
     routerBuilder: (authCubit) => createAppRouter(authCubit: authCubit),
