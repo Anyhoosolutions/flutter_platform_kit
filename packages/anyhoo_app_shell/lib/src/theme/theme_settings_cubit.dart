@@ -6,12 +6,15 @@ import 'package:flutter/material.dart';
 /// Holds the chosen theme and light/dark mode, and saves every change.
 ///
 /// Starts from the saved values, so the first frame already uses the right theme.
-class ThemeSettingsCubit<V extends Enum> extends Cubit<ThemeSettingsState<V>> {
+///
+/// [ThemeVariant] is the app's own enum listing its themes (its palettes), for
+/// example `enum AppThemeVariant { ocean, forest }`.
+class ThemeSettingsCubit<ThemeVariant extends Enum> extends Cubit<ThemeSettingsState<ThemeVariant>> {
   ThemeSettingsCubit(this._repository) : super(_repository.load());
 
-  final ThemeSettingsRepository<V> _repository;
+  final ThemeSettingsRepository<ThemeVariant> _repository;
 
-  Future<void> setVariant(V variant) async {
+  Future<void> setVariant(ThemeVariant variant) async {
     if (variant == state.variant) return;
     emit(state.copyWith(variant: variant));
     await _repository.saveVariant(variant);

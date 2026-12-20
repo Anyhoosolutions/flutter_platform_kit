@@ -2,19 +2,22 @@ import 'package:flutter/material.dart';
 
 /// The chosen theme variant and light/dark mode.
 ///
-/// [V] is the app's own enum of themes (its palettes).
+/// [ThemeVariant] is the app's own enum listing its themes (its palettes), for
+/// example `enum AppThemeVariant { ocean, forest }`. Any enum works; the
+/// package only needs its values and their names, never what they mean.
 @immutable
-class ThemeSettingsState<V extends Enum> {
+class ThemeSettingsState<ThemeVariant extends Enum> {
   const ThemeSettingsState({required this.variant, this.mode = ThemeMode.system});
 
-  final V variant;
+  final ThemeVariant variant;
   final ThemeMode mode;
 
-  ThemeSettingsState<V> copyWith({V? variant, ThemeMode? mode}) =>
-      ThemeSettingsState<V>(variant: variant ?? this.variant, mode: mode ?? this.mode);
+  ThemeSettingsState<ThemeVariant> copyWith({ThemeVariant? variant, ThemeMode? mode}) =>
+      ThemeSettingsState<ThemeVariant>(variant: variant ?? this.variant, mode: mode ?? this.mode);
 
   @override
-  bool operator ==(Object other) => other is ThemeSettingsState<V> && other.variant == variant && other.mode == mode;
+  bool operator ==(Object other) =>
+      other is ThemeSettingsState<ThemeVariant> && other.variant == variant && other.mode == mode;
 
   @override
   int get hashCode => Object.hash(variant, mode);
