@@ -11,7 +11,7 @@ in the package that depends on an app's `sealed AppRoute`.
 `bootstrapApp` starts the app in the order the apps already used:
 
 1. Flutter binding, then your error reporting wrapper, if any (for Sentry, `SentryFlutter.init(appRunner: ...)`).
-2. Translations (`initLocale`) and the launch arguments.
+2. Translations (`locale.init`) and the launch arguments.
 3. `AppEnvironment.initializeInfrastructure`.
 4. Repositories, auth cubit and remote config cubit from the `AppEnvironment`.
 5. The saved theme, read before `runApp` so the first frame already uses it.
@@ -47,8 +47,7 @@ Future<void> main() {
     environment: ProductionConfig(),
     spec: AppSpec(
       title: 'Glimpse and Nudge',
-      loggingCubit: loggingCubit,
-      loggingConfiguration: loggingConfiguration,
+      logging: LoggingInfo(cubit: loggingCubit, configuration: loggingConfiguration),
       theme: ThemeInfo(
         variants: AppThemeVariant.values,
         fallbackVariant: AppThemeVariant.fallback,
@@ -58,16 +57,20 @@ Future<void> main() {
       userIdOf: (user) => user.id,
       // The app's own router, with its routes, codec and auth guard.
       routerBuilder: (authCubit) => createAppRouter(authCubit: authCubit),
-      repositoryProviders: (repositories) => [
-        RepositoryProvider<TodosRepository>(create: (_) => repositories.todosRepository),
-      ],
-      blocProviders: (authCubit) => [
-        BlocProvider<TodosCubit>(create: (context) => TodosCubit(repository: context.read())..loadAll()),
-      ],
+      providers: ProvidersInfo(
+        repositories: (repositories) => [
+          RepositoryProvider<TodosRepository>(create: (_) => repositories.todosRepository),
+        ],
+        blocs: (authCubit) => [
+          BlocProvider<TodosCubit>(create: (context) => TodosCubit(repository: context.read())..loadAll()),
+        ],
+      ),
       // Translations are generated inside each app (slang), so the shell takes them as callbacks.
-      initLocale: LocaleSettings.useDeviceLocale,
-      wrapRoot: (child) => TranslationProvider(child: child),
-      localeOf: (context) => TranslationProvider.of(context).flutterLocale,
+      locale: LocaleInfo(
+        init: LocaleSettings.useDeviceLocale,
+        wrapRoot: (child) => TranslationProvider(child: child),
+        localeOf: (context) => TranslationProvider.of(context).flutterLocale,
+      ),
       // Needs the router, so it stays in the app. Wraps the whole tree, outside the providers.
       wrapApp: (context, router, app) => ShareIntentListener(router: router, child: app),
       runWithErrorReporting: (appRunner) => SentryFlutter.init((o) => o.dsn = dsn, appRunner: appRunner),
@@ -83,8 +86,8 @@ Future<void> main() {
   `runWithErrorReporting` is a callback so the shell does not pick one. A small `anyhoo_sentry` package can
   provide that callback later.
 - **Share intents.** Not every app uses `receive_sharing_intent`. Use `wrapApp`.
-- **Translations.** Slang generates its code inside each app, so a package cannot import it. `initLocale`,
-  `wrapRoot` and `localeOf` are callbacks.
+- **Translations.** Slang generates its code inside each app, so a package cannot import it. `LocaleInfo`
+  takes `init`, `wrapRoot` and `localeOf` as callbacks.
 
 ## Theme settings
 
