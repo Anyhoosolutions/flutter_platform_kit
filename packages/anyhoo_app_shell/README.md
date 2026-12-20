@@ -12,7 +12,7 @@ in the package that depends on an app's `sealed AppRoute`.
 
 1. Flutter binding, then your error reporting wrapper, if any (for Sentry, `SentryFlutter.init(appRunner: ...)`).
 2. Translations (`initLocale`) and the launch arguments.
-3. `AppEnvironment.initializeInfrastructure`, then logging.
+3. `AppEnvironment.initializeInfrastructure`.
 4. Repositories, auth cubit and remote config cubit from the `AppEnvironment`.
 5. The saved theme, read before `runApp` so the first frame already uses it.
 6. `runApp(AnyhooAppShell)`.
@@ -32,34 +32,48 @@ typedef AppSpec = AppShellSpec<User, AppRemoteConfig, AppRepositories, AppThemeV
 
 // AppRepositories implements SignedInUserBinder. Each EnvironmentConfig implements AppEnv.
 
-Future<void> main() => bootstrapApp(
-  environment: ProductionConfig(),
-  spec: AppSpec(
-    title: 'Glimpse and Nudge',
-    theme: ThemeInfo(
-      variants: AppThemeVariant.values,
-      fallbackVariant: AppThemeVariant.fallback,
-      lightTheme: AppTheme.lightFor,
-      darkTheme: AppTheme.darkFor,
+Future<void> main() {
+  // Constructing the LoggingConfiguration installs logging, so create it before bootstrapApp.
+  final loggingCubit = LoggingCubit(maxLogs: 10);
+  final loggingConfiguration = LoggingConfiguration(
+    logLevel: kDebugMode ? Level.ALL : Level.WARNING,
+    loggersAtInfo: const [],
+    loggersAtWarning: const ['Kaisel'],
+    loggersAtSevere: const [],
+    loggingCubit: loggingCubit,
+  );
+
+  return bootstrapApp(
+    environment: ProductionConfig(),
+    spec: AppSpec(
+      title: 'Glimpse and Nudge',
+      loggingCubit: loggingCubit,
+      loggingConfiguration: loggingConfiguration,
+      theme: ThemeInfo(
+        variants: AppThemeVariant.values,
+        fallbackVariant: AppThemeVariant.fallback,
+        lightTheme: AppTheme.lightFor,
+        darkTheme: AppTheme.darkFor,
+      ),
+      userIdOf: (user) => user.id,
+      // The app's own router, with its routes, codec and auth guard.
+      routerBuilder: (authCubit) => createAppRouter(authCubit: authCubit),
+      repositoryProviders: (repositories) => [
+        RepositoryProvider<TodosRepository>(create: (_) => repositories.todosRepository),
+      ],
+      blocProviders: (authCubit) => [
+        BlocProvider<TodosCubit>(create: (context) => TodosCubit(repository: context.read())..loadAll()),
+      ],
+      // Translations are generated inside each app (slang), so the shell takes them as callbacks.
+      initLocale: LocaleSettings.useDeviceLocale,
+      wrapRoot: (child) => TranslationProvider(child: child),
+      localeOf: (context) => TranslationProvider.of(context).flutterLocale,
+      // Needs the router, so it stays in the app. Wraps the whole tree, outside the providers.
+      wrapApp: (context, router, app) => ShareIntentListener(router: router, child: app),
+      runWithErrorReporting: (appRunner) => SentryFlutter.init((o) => o.dsn = dsn, appRunner: appRunner),
     ),
-    userIdOf: (user) => user.id,
-    // The app's own router, with its routes, codec and auth guard.
-    routerBuilder: (authCubit) => createAppRouter(authCubit: authCubit),
-    repositoryProviders: (repositories) => [
-      RepositoryProvider<TodosRepository>(create: (_) => repositories.todosRepository),
-    ],
-    blocProviders: (authCubit) => [
-      BlocProvider<TodosCubit>(create: (context) => TodosCubit(repository: context.read())..loadAll()),
-    ],
-    // Translations are generated inside each app (slang), so the shell takes them as callbacks.
-    initLocale: LocaleSettings.useDeviceLocale,
-    wrapRoot: (child) => TranslationProvider(child: child),
-    localeOf: (context) => TranslationProvider.of(context).flutterLocale,
-    // Needs the router, so it stays in the app. Wraps the whole tree, outside the providers.
-    wrapApp: (context, router, app) => ShareIntentListener(router: router, child: app),
-    runWithErrorReporting: (appRunner) => SentryFlutter.init((o) => o.dsn = dsn, appRunner: appRunner),
-  ),
-);
+  );
+}
 ```
 
 ## What is not in here (on purpose)
