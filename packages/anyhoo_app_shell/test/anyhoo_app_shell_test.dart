@@ -14,6 +14,7 @@ enum _Variant { navy, forest }
 class _User implements AnyhooUser {
   _User(this.id);
 
+  @override
   final String id;
 
   @override
@@ -131,7 +132,6 @@ void main() {
           ),
           darkTheme: (variant) => ThemeData.dark(),
         ),
-        userIdOf: (user) => user.id,
         logging: LoggingInfo(
           cubit: loggingCubit,
           configuration: LoggingConfiguration(

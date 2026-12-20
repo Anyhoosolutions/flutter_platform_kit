@@ -38,9 +38,6 @@ class const AppShellSpec<
   /// Creates the app's router. Called once, when the app widget is first created.
   required final AppRouterConfig Function(AnyhooAuthCubit<AppUser> authCubit) routerBuilder,
 
-  /// The id of [user], which the shell hands to the repository bundle as the signed-in user.
-  required final String Function(AppUser user) userIdOf,
-
   /// The logging the app has set up.
   required final LoggingInfo logging,
 

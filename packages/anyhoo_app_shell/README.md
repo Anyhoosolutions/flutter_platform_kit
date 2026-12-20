@@ -54,7 +54,6 @@ Future<void> main() {
         lightTheme: AppTheme.lightFor,
         darkTheme: AppTheme.darkFor,
       ),
-      userIdOf: (user) => user.id,
       // The app's own router, with its routes, codec and auth guard.
       routerBuilder: (authCubit) => createAppRouter(authCubit: authCubit),
       providers: ProvidersInfo(

@@ -86,7 +86,7 @@ class _AnyhooAppShellState<
       child: BlocBuilder<AnyhooAuthCubit<AppUser>, AnyhooAuthState<AppUser>>(
         builder: (context, authState) {
           final user = authState.user;
-          final userId = user == null ? null : spec.userIdOf(user);
+          final userId = user?.id;
           widget.repositories.bindSignedInUser(userId);
           return MultiRepositoryProvider(
             // A new key makes every provider below start again for the new user.
