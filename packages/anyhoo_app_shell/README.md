@@ -1,0 +1,103 @@
+# anyhoo_app_shell
+
+The startup code and root `App` widget that every Anyhoo app used to copy: `bootstrap.dart`, `app.dart`
+and the theme settings cubit. Each app now describes what is its own and the shell does the rest.
+
+The router stays in the app. The shell never names a route type, a codec or a page, so there is nothing
+in the package that depends on an app's `sealed AppRoute`.
+
+## What it does
+
+`bootstrapApp` starts the app in the order the apps already used:
+
+1. Flutter binding, then your error reporting wrapper, if any (for Sentry, `SentryFlutter.init(appRunner: ...)`).
+2. Translations (`locale.init`) and the launch arguments.
+3. `AppEnvironment.initializeInfrastructure`.
+4. Repositories, auth cubit and remote config cubit from the `AppEnvironment`.
+5. The saved theme, read before `runApp` so the first frame already uses it.
+6. `runApp(AnyhooAppShell)`.
+
+`AnyhooAppShell` provides the auth, logging, remote config and theme settings cubits, the repository bundle and
+`Arguments`. It rebuilds your repository and bloc providers whenever the signed-in user changes (keyed on the
+user id), so nothing from one user leaks to the next, and it tells the repository bundle who is signed in
+(`SignedInUserBinder.bindSignedInUser`) before it does. Then it builds a `MaterialApp.router` that follows the
+theme settings.
+
+## Using it
+
+```dart
+// app_shell_types.dart: hide the five type arguments once.
+typedef AppEnv = AppEnvironment<User, AppRemoteConfig, AppRepositories>;
+typedef AppSpec = AppShellSpec<User, AppRemoteConfig, AppRepositories, AppThemeVariant, KaiselRouterConfig<AppRoute>>;
+
+// AppRepositories implements SignedInUserBinder. Each EnvironmentConfig implements AppEnv.
+
+Future<void> main() {
+  // Constructing the LoggingConfiguration installs logging, so create it before bootstrapApp.
+  final loggingCubit = LoggingCubit(maxLogs: 10);
+  final loggingConfiguration = LoggingConfiguration(
+    logLevel: kDebugMode ? Level.ALL : Level.WARNING,
+    loggersAtInfo: const [],
+    loggersAtWarning: const ['Kaisel'],
+    loggersAtSevere: const [],
+    loggingCubit: loggingCubit,
+  );
+
+  return bootstrapApp(
+    environment: ProductionConfig(),
+    spec: AppSpec(
+      title: 'Glimpse and Nudge',
+      logging: LoggingInfo(cubit: loggingCubit, configuration: loggingConfiguration),
+      theme: ThemeInfo(
+        variants: AppThemeVariant.values,
+        fallbackVariant: AppThemeVariant.fallback,
+        lightTheme: AppTheme.lightFor,
+        darkTheme: AppTheme.darkFor,
+      ),
+      userIdOf: (user) => user.id,
+      // The app's own router, with its routes, codec and auth guard.
+      routerBuilder: (authCubit) => createAppRouter(authCubit: authCubit),
+      providers: ProvidersInfo(
+        repositories: (repositories) => [
+          RepositoryProvider<TodosRepository>(create: (_) => repositories.todosRepository),
+        ],
+        blocs: (authCubit) => [
+          BlocProvider<TodosCubit>(create: (context) => TodosCubit(repository: context.read())..loadAll()),
+        ],
+      ),
+      // Translations are generated inside each app (slang), so the shell takes them as callbacks.
+      locale: LocaleInfo(
+        init: LocaleSettings.useDeviceLocale,
+        wrapRoot: (child) => TranslationProvider(child: child),
+        localeOf: (context) => TranslationProvider.of(context).flutterLocale,
+      ),
+      // Needs the router, so it stays in the app. Wraps the whole tree, outside the providers.
+      wrapApp: (context, router, app) => ShareIntentListener(router: router, child: app),
+      runWithErrorReporting: (appRunner) => SentryFlutter.init((o) => o.dsn = dsn, appRunner: appRunner),
+    ),
+  );
+}
+```
+
+## What is not in here (on purpose)
+
+- **The router, codec and routes.** Pass in the whole router with `routerBuilder`.
+- **Sentry.** `sentry_flutter` is on different major versions across the apps, and one app uses Crashlytics.
+  `runWithErrorReporting` is a callback so the shell does not pick one. A small `anyhoo_sentry` package can
+  provide that callback later.
+- **Share intents.** Not every app uses `receive_sharing_intent`. Use `wrapApp`.
+- **Translations.** Slang generates its code inside each app, so a package cannot import it. `LocaleInfo`
+  takes `init`, `wrapRoot` and `localeOf` as callbacks.
+
+## Theme settings
+
+`ThemeSettingsCubit<V>`, `ThemeSettingsState<V>` and `ThemeSettingsRepository<V>` are the per-app copies
+(93-96% identical in five apps) made generic over the app's enum of themes `V`. The variant is saved by its
+enum name, as before, so existing users keep their theme. An app can keep its old names with
+`typedef ThemeSettingsCubit = shell.ThemeSettingsCubit<AppThemeVariant>`.
+
+## Behavior that differs from the app copies
+
+- `BlocProvider.value` is used for the auth cubit at the top, not `BlocProvider(create: ...)`, so the shell does
+  not close a cubit it does not own.
+- The share-intent listener is outside the auth-keyed providers (as before), because `wrapApp` wraps the whole tree.
