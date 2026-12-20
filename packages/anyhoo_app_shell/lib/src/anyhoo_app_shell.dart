@@ -76,7 +76,7 @@ class _AnyhooAppShellState<
         theme: spec.theme.lightTheme(themeSettings.variant),
         darkTheme: spec.theme.darkTheme(themeSettings.variant),
         themeMode: themeSettings.mode,
-        locale: spec.localeOf?.call(context),
+        locale: spec.locale.localeOf?.call(context),
         routerConfig: _router,
       ),
     );
@@ -94,15 +94,15 @@ class _AnyhooAppShellState<
             providers: [
               RepositoryProvider<AppRepositories>.value(value: widget.repositories),
               RepositoryProvider<Arguments>.value(value: widget.arguments),
-              ...?spec.repositoryProviders?.call(widget.repositories),
+              ...?spec.providers.repositories?.call(widget.repositories),
             ],
             child: MultiBlocProvider(
               providers: [
                 BlocProvider<AnyhooAuthCubit<AppUser>>.value(value: widget.authCubit),
-                BlocProvider<LoggingCubit>.value(value: widget.spec.loggingCubit),
+                BlocProvider<LoggingCubit>.value(value: widget.spec.logging.cubit),
                 BlocProvider<RemoteConfigCubit<AppRemoteConfigValues>>.value(value: widget.remoteConfigCubit),
                 BlocProvider<ThemeSettingsCubit<ThemeVariant>>.value(value: widget.themeSettingsCubit),
-                ...?spec.blocProviders?.call(widget.authCubit),
+                ...?spec.providers.blocs?.call(widget.authCubit),
               ],
               child: materialApp,
             ),

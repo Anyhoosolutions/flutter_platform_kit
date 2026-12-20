@@ -132,13 +132,15 @@ void main() {
           darkTheme: (variant) => ThemeData.dark(),
         ),
         userIdOf: (user) => user.id,
-        loggingCubit: loggingCubit,
-        loggingConfiguration: LoggingConfiguration(
-          logLevel: Level.OFF,
-          loggersAtInfo: const [],
-          loggersAtWarning: const [],
-          loggersAtSevere: const [],
-          loggingCubit: loggingCubit,
+        logging: LoggingInfo(
+          cubit: loggingCubit,
+          configuration: LoggingConfiguration(
+            logLevel: Level.OFF,
+            loggersAtInfo: const [],
+            loggersAtWarning: const [],
+            loggersAtSevere: const [],
+            loggingCubit: loggingCubit,
+          ),
         ),
         routerBuilder: (auth) {
           events.add('router built');
@@ -154,9 +156,11 @@ void main() {
             return Text('user: ${userId ?? 'nobody'}', textDirection: TextDirection.ltr);
           });
         },
-        repositoryProviders: (repositories) => [
-          RepositoryProvider<_PerUserThing>(create: (_) => _PerUserThing(() => perUserThingsCreated++)..created()),
-        ],
+        providers: ProvidersInfo(
+          repositories: (repositories) => [
+            RepositoryProvider<_PerUserThing>(create: (_) => _PerUserThing(() => perUserThingsCreated++)..created()),
+          ],
+        ),
         wrapApp: (context, router, app) {
           events.add('wrapped');
           return KeyedSubtree(key: const Key('wrapper'), child: app);

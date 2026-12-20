@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 /// Starts an app, in the order every Anyhoo app uses:
 ///
 /// 1. Flutter binding, then [AppShellSpec.runWithErrorReporting] if given.
-/// 2. Translations ([AppShellSpec.initLocale]) and launch arguments.
+/// 2. Translations ([LocaleInfo.init]) and launch arguments.
 /// 3. [AppEnvironment.initializeInfrastructure].
 /// 4. Repositories, auth and remote config from [environment].
 /// 5. The saved theme, read before `runApp` so the first frame uses it.
@@ -52,7 +52,7 @@ Future<void> _start<
   AppShellSpec<AppUser, AppRemoteConfigValues, AppRepositories, ThemeVariant, AppRouterConfig> spec,
   ThemeSettingsRepository<ThemeVariant>? themeSettingsRepository,
 ) async {
-  await spec.initLocale?.call();
+  await spec.locale.init?.call();
 
   final arguments = await ArgumentsParser.getArguments();
 
@@ -81,5 +81,5 @@ Future<void> _start<
     remoteConfigCubit: remoteConfigCubit,
     themeSettingsCubit: themeSettingsCubit,
   );
-  runApp(spec.wrapRoot?.call(app) ?? app);
+  runApp(spec.locale.wrapRoot?.call(app) ?? app);
 }
