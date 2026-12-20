@@ -19,15 +19,15 @@ import 'package:flutter/material.dart';
 ///
 /// Pass [themeSettingsRepository] to replace the on-device storage of the theme, for tests.
 Future<void> bootstrapApp<
-  U extends AnyhooUser,
-  C extends AnyhooRemoteConfigValues<C>,
-  R extends SignedInUserBinder,
-  V extends Enum,
-  RC extends RouterConfig<Object>
+  AppUser extends AnyhooUser,
+  AppRemoteConfigValues extends AnyhooRemoteConfigValues<AppRemoteConfigValues>,
+  AppRepositories extends SignedInUserBinder,
+  ThemeVariant extends Enum,
+  AppRouterConfig extends RouterConfig<Object>
 >({
-  required AppEnvironment<U, C, R> environment,
-  required AppShellSpec<U, C, R, V, RC> spec,
-  ThemeSettingsRepository<V>? themeSettingsRepository,
+  required AppEnvironment<AppUser, AppRemoteConfigValues, AppRepositories> environment,
+  required AppShellSpec<AppUser, AppRemoteConfigValues, AppRepositories, ThemeVariant, AppRouterConfig> spec,
+  ThemeSettingsRepository<ThemeVariant>? themeSettingsRepository,
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -42,15 +42,15 @@ Future<void> bootstrapApp<
 }
 
 Future<void> _start<
-  U extends AnyhooUser,
-  C extends AnyhooRemoteConfigValues<C>,
-  R extends SignedInUserBinder,
-  V extends Enum,
-  RC extends RouterConfig<Object>
+  AppUser extends AnyhooUser,
+  AppRemoteConfigValues extends AnyhooRemoteConfigValues<AppRemoteConfigValues>,
+  AppRepositories extends SignedInUserBinder,
+  ThemeVariant extends Enum,
+  AppRouterConfig extends RouterConfig<Object>
 >(
-  AppEnvironment<U, C, R> environment,
-  AppShellSpec<U, C, R, V, RC> spec,
-  ThemeSettingsRepository<V>? themeSettingsRepository,
+  AppEnvironment<AppUser, AppRemoteConfigValues, AppRepositories> environment,
+  AppShellSpec<AppUser, AppRemoteConfigValues, AppRepositories, ThemeVariant, AppRouterConfig> spec,
+  ThemeSettingsRepository<ThemeVariant>? themeSettingsRepository,
 ) async {
   await spec.initLocale?.call();
 
@@ -65,15 +65,15 @@ Future<void> _start<
   await spec.onServicesReady?.call(repositories, remoteConfigCubit);
 
   // Read the saved theme before runApp so the first frame uses it.
-  final themeSettingsCubit = ThemeSettingsCubit<V>(
+  final themeSettingsCubit = ThemeSettingsCubit<ThemeVariant>(
     themeSettingsRepository ??
-        await SharedPreferencesThemeSettingsRepository.create<V>(
+        await SharedPreferencesThemeSettingsRepository.create<ThemeVariant>(
           variants: spec.themeVariants,
           fallback: spec.fallbackThemeVariant,
         ),
   );
 
-  final app = AnyhooAppShell<U, C, R, V, RC>(
+  final app = AnyhooAppShell<AppUser, AppRemoteConfigValues, AppRepositories, ThemeVariant, AppRouterConfig>(
     spec: spec,
     isStaging: environment.isStaging,
     authCubit: authCubit,

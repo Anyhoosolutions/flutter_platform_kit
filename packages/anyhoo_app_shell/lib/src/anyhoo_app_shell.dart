@@ -19,11 +19,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 ///
 /// Normally created by `bootstrapApp`. Create it directly in tests and goldens.
 class AnyhooAppShell<
-  U extends AnyhooUser,
-  C extends AnyhooRemoteConfigValues<C>,
-  R extends SignedInUserBinder,
-  V extends Enum,
-  RC extends RouterConfig<Object>
+  AppUser extends AnyhooUser,
+  AppRemoteConfigValues extends AnyhooRemoteConfigValues<AppRemoteConfigValues>,
+  AppRepositories extends SignedInUserBinder,
+  ThemeVariant extends Enum,
+  AppRouterConfig extends RouterConfig<Object>
 >
     extends StatefulWidget {
   const AnyhooAppShell({
@@ -38,28 +38,29 @@ class AnyhooAppShell<
     required this.themeSettingsCubit,
   });
 
-  final AppShellSpec<U, C, R, V, RC> spec;
+  final AppShellSpec<AppUser, AppRemoteConfigValues, AppRepositories, ThemeVariant, AppRouterConfig> spec;
   final bool isStaging;
-  final AnyhooAuthCubit<U> authCubit;
+  final AnyhooAuthCubit<AppUser> authCubit;
   final Arguments arguments;
-  final R repositories;
+  final AppRepositories repositories;
   final LoggingCubit loggingCubit;
-  final RemoteConfigCubit<C> remoteConfigCubit;
-  final ThemeSettingsCubit<V> themeSettingsCubit;
+  final RemoteConfigCubit<AppRemoteConfigValues> remoteConfigCubit;
+  final ThemeSettingsCubit<ThemeVariant> themeSettingsCubit;
 
   @override
-  State<AnyhooAppShell<U, C, R, V, RC>> createState() => _AnyhooAppShellState<U, C, R, V, RC>();
+  State<AnyhooAppShell<AppUser, AppRemoteConfigValues, AppRepositories, ThemeVariant, AppRouterConfig>> createState() =>
+      _AnyhooAppShellState<AppUser, AppRemoteConfigValues, AppRepositories, ThemeVariant, AppRouterConfig>();
 }
 
 class _AnyhooAppShellState<
-  U extends AnyhooUser,
-  C extends AnyhooRemoteConfigValues<C>,
-  R extends SignedInUserBinder,
-  V extends Enum,
-  RC extends RouterConfig<Object>
+  AppUser extends AnyhooUser,
+  AppRemoteConfigValues extends AnyhooRemoteConfigValues<AppRemoteConfigValues>,
+  AppRepositories extends SignedInUserBinder,
+  ThemeVariant extends Enum,
+  AppRouterConfig extends RouterConfig<Object>
 >
-    extends State<AnyhooAppShell<U, C, R, V, RC>> {
-  late final RC _router;
+    extends State<AnyhooAppShell<AppUser, AppRemoteConfigValues, AppRepositories, ThemeVariant, AppRouterConfig>> {
+  late final AppRouterConfig _router;
 
   @override
   void initState() {
@@ -71,7 +72,7 @@ class _AnyhooAppShellState<
   Widget build(BuildContext context) {
     final spec = widget.spec;
 
-    final materialApp = BlocBuilder<ThemeSettingsCubit<V>, ThemeSettingsState<V>>(
+    final materialApp = BlocBuilder<ThemeSettingsCubit<ThemeVariant>, ThemeSettingsState<ThemeVariant>>(
       builder: (context, themeSettings) => MaterialApp.router(
         title: widget.isStaging ? '${spec.title} (Staging)' : spec.title,
         theme: spec.lightTheme(themeSettings.variant),
@@ -82,9 +83,9 @@ class _AnyhooAppShellState<
       ),
     );
 
-    final app = BlocProvider<AnyhooAuthCubit<U>>.value(
+    final app = BlocProvider<AnyhooAuthCubit<AppUser>>.value(
       value: widget.authCubit,
-      child: BlocBuilder<AnyhooAuthCubit<U>, AnyhooAuthState<U>>(
+      child: BlocBuilder<AnyhooAuthCubit<AppUser>, AnyhooAuthState<AppUser>>(
         builder: (context, authState) {
           final user = authState.user;
           final userId = user == null ? null : spec.userIdOf(user);
@@ -93,16 +94,16 @@ class _AnyhooAppShellState<
             // A new key makes every provider below start again for the new user.
             key: ValueKey(userId),
             providers: [
-              RepositoryProvider<R>.value(value: widget.repositories),
+              RepositoryProvider<AppRepositories>.value(value: widget.repositories),
               RepositoryProvider<Arguments>.value(value: widget.arguments),
               ...?spec.repositoryProviders?.call(widget.repositories),
             ],
             child: MultiBlocProvider(
               providers: [
-                BlocProvider<AnyhooAuthCubit<U>>.value(value: widget.authCubit),
+                BlocProvider<AnyhooAuthCubit<AppUser>>.value(value: widget.authCubit),
                 BlocProvider<LoggingCubit>.value(value: widget.loggingCubit),
-                BlocProvider<RemoteConfigCubit<C>>.value(value: widget.remoteConfigCubit),
-                BlocProvider<ThemeSettingsCubit<V>>.value(value: widget.themeSettingsCubit),
+                BlocProvider<RemoteConfigCubit<AppRemoteConfigValues>>.value(value: widget.remoteConfigCubit),
+                BlocProvider<ThemeSettingsCubit<ThemeVariant>>.value(value: widget.themeSettingsCubit),
                 ...?spec.blocProviders?.call(widget.authCubit),
               ],
               child: materialApp,
