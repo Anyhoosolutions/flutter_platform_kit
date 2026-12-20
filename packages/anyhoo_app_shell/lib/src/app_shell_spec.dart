@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:anyhoo_app_shell/src/app_environment.dart';
-import 'package:anyhoo_app_shell/src/logging_options.dart';
 import 'package:anyhoo_auth/anyhoo_auth.dart';
+import 'package:anyhoo_logging/anyhoo_logging.dart';
 import 'package:anyhoo_models/anyhoo_models.dart';
 import 'package:anyhoo_remote_config/anyhoo_remote_config.dart';
 import 'package:flutter/material.dart';
@@ -35,13 +35,14 @@ class AppShellSpec<
     required this.darkTheme,
     required this.routerBuilder,
     required this.userIdOf,
+    required this.loggingCubit,
+    required this.loggingConfiguration,
     this.repositoryProviders,
     this.blocProviders,
     this.wrapApp,
     this.initLocale,
     this.wrapRoot,
     this.localeOf,
-    this.logging = const LoggingOptions(),
     this.runWithErrorReporting,
     this.onServicesReady,
   });
@@ -88,7 +89,13 @@ class AppShellSpec<
   /// The locale the `MaterialApp` should use, for example `TranslationProvider.of(context).flutterLocale`.
   final Locale? Function(BuildContext context)? localeOf;
 
-  final LoggingOptions logging;
+  /// The cubit that keeps the in-app log records. The shell provides it to the widget tree.
+  /// Pass the same cubit as [loggingConfiguration].
+  final LoggingCubit loggingCubit;
+
+  /// Constructing a [LoggingConfiguration] installs logging, so create it before calling
+  /// `bootstrapApp`, with [loggingCubit] as its `loggingCubit`. The shell only keeps it here.
+  final LoggingConfiguration loggingConfiguration;
 
   /// Runs [appRunner] inside error reporting. For Sentry, call `SentryFlutter.init(..., appRunner: appRunner)`.
   /// Leave null to run without error reporting.
