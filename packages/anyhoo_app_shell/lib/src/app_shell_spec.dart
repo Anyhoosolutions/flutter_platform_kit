@@ -15,17 +15,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// The shell never names a route type.
 ///
 /// Type parameters, which an app can hide behind a `typedef`:
-/// - [U] the app's user type
-/// - [C] the app's remote config values
-/// - [R] the app's repository bundle
-/// - [V] the app's enum of themes
-/// - [RC] the app's router config type
+/// - [AppUser] the app's user type
+/// - [AppRemoteConfigValues] the app's remote config values
+/// - [AppRepositories] the app's repository bundle
+/// - [ThemeVariant] the app's enum of themes
+/// - [AppRouterConfig] the app's router config type
 class AppShellSpec<
-  U extends AnyhooUser,
-  C extends AnyhooRemoteConfigValues<C>,
-  R extends SignedInUserBinder,
-  V extends Enum,
-  RC extends RouterConfig<Object>
+  AppUser extends AnyhooUser,
+  AppRemoteConfigValues extends AnyhooRemoteConfigValues<AppRemoteConfigValues>,
+  AppRepositories extends SignedInUserBinder,
+  ThemeVariant extends Enum,
+  AppRouterConfig extends RouterConfig<Object>
 > {
   const AppShellSpec({
     required this.title,
@@ -50,33 +50,33 @@ class AppShellSpec<
   final String title;
 
   /// Every theme the user can pick, usually `AppThemeVariant.values`.
-  final List<V> themeVariants;
+  final List<ThemeVariant> themeVariants;
 
   /// Used when no theme is saved, or the saved one no longer exists.
-  final V fallbackThemeVariant;
+  final ThemeVariant fallbackThemeVariant;
 
-  final ThemeData Function(V variant) lightTheme;
-  final ThemeData Function(V variant) darkTheme;
+  final ThemeData Function(ThemeVariant variant) lightTheme;
+  final ThemeData Function(ThemeVariant variant) darkTheme;
 
   /// Creates the app's router. Called once, when the app widget is first created.
-  final RC Function(AnyhooAuthCubit<U> authCubit) routerBuilder;
+  final AppRouterConfig Function(AnyhooAuthCubit<AppUser> authCubit) routerBuilder;
 
   /// The id of [user], which the shell hands to the repository bundle as the signed-in user.
-  final String Function(U user) userIdOf;
+  final String Function(AppUser user) userIdOf;
 
   /// Repository providers for the app's repositories. They are rebuilt for each
   /// signed-in user, so anything cached in them is dropped on sign-out.
-  /// The shell itself provides the repository bundle `R` and `Arguments`.
-  final List<RepositoryProvider<dynamic>> Function(R repositories)? repositoryProviders;
+  /// The shell itself provides the repository bundle and `Arguments`.
+  final List<RepositoryProvider<dynamic>> Function(AppRepositories repositories)? repositoryProviders;
 
   /// Bloc providers for app-wide cubits, below [repositoryProviders] so they can read repositories.
   /// The shell itself provides the auth, logging, remote config and theme settings cubits.
-  final List<BlocProvider<dynamic>> Function(AnyhooAuthCubit<U> authCubit)? blocProviders;
+  final List<BlocProvider<dynamic>> Function(AnyhooAuthCubit<AppUser> authCubit)? blocProviders;
 
   /// Wraps the whole app tree, outside the providers, so it is not rebuilt when
   /// the signed-in user changes. Use it for things that need the router, such as
   /// listening for share intents. [router] is what [routerBuilder] returned.
-  final Widget Function(BuildContext context, RC router, Widget app)? wrapApp;
+  final Widget Function(BuildContext context, AppRouterConfig router, Widget app)? wrapApp;
 
   /// Sets up translations before the first frame, for example `LocaleSettings.useDeviceLocale`.
   /// This is a callback because the translations are generated inside each app.
@@ -95,5 +95,9 @@ class AppShellSpec<
   final Future<void> Function(Future<void> Function() appRunner)? runWithErrorReporting;
 
   /// Called once the repositories and remote config exist, before the first frame.
-  final FutureOr<void> Function(R repositories, RemoteConfigCubit<C> remoteConfigCubit)? onServicesReady;
+  final FutureOr<void> Function(
+    AppRepositories repositories,
+    RemoteConfigCubit<AppRemoteConfigValues> remoteConfigCubit,
+  )?
+  onServicesReady;
 }

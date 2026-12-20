@@ -17,13 +17,13 @@ abstract interface class SignedInUserBinder {
 /// What differs between running with fake data, against the emulators and
 /// against real Firebase. Each app implements this once per environment.
 ///
-/// - [U] is the app's user type.
-/// - [C] is the app's remote config values.
-/// - [R] is the app's repository bundle (its `AppRepositories`).
+/// - [AppUser] is the app's user type.
+/// - [AppRemoteConfigValues] is the app's remote config values.
+/// - [AppRepositories] is the app's repository bundle.
 abstract interface class AppEnvironment<
-  U extends AnyhooUser,
-  C extends AnyhooRemoteConfigValues<C>,
-  R extends SignedInUserBinder
+  AppUser extends AnyhooUser,
+  AppRemoteConfigValues extends AnyhooRemoteConfigValues<AppRemoteConfigValues>,
+  AppRepositories extends SignedInUserBinder
 > {
   /// Names the flavor, for example `prod` or `staging`. Error reporting uses it as the environment name.
   String get flavorName;
@@ -36,11 +36,11 @@ abstract interface class AppEnvironment<
   Future<void> initializeInfrastructure(Arguments arguments);
 
   /// Called after [initializeInfrastructure].
-  Future<R> repositories();
+  Future<AppRepositories> repositories();
 
   /// Called after [repositories].
-  Future<AnyhooAuthCubit<U>> getAuthCubit();
+  Future<AnyhooAuthCubit<AppUser>> getAuthCubit();
 
   /// Called after [initializeInfrastructure]. Firebase must already be ready in production.
-  Future<RemoteConfigCubit<C>> createRemoteConfigCubit();
+  Future<RemoteConfigCubit<AppRemoteConfigValues>> createRemoteConfigCubit();
 }
