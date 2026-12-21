@@ -78,6 +78,7 @@ class _AnyhooAppShellState<
         themeMode: themeSettings.mode,
         locale: spec.locale.localeOf?.call(context),
         routerConfig: _router,
+        builder: spec.materialAppBuilder,
       ),
     );
 
