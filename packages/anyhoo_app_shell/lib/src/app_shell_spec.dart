@@ -47,6 +47,10 @@ class const AppShellSpec<
   /// The app's translations.
   final LocaleInfo locale = const LocaleInfo(),
 
+  /// Passed to `MaterialApp.builder`, so it runs inside the theme, localizations and router. Use it to wrap every
+  /// page, for example in an overlay or a `SafeArea`. The child is the current page, null before the first route.
+  final Widget Function(BuildContext context, Widget? child)? materialAppBuilder,
+
   /// Wraps the whole app tree, outside the providers, so it is not rebuilt when
   /// the signed-in user changes. Use it for things that need the router, such as
   /// listening for share intents. [router] is what [routerBuilder] returned.
