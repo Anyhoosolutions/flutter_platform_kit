@@ -1,0 +1,93 @@
+# anyhoo_firestore_rules
+
+Firestore rules have no `import`, so every app repeats its helper functions. This package keeps the shared helpers as
+**fragments** (plain `.rules` text) and a build step that pastes them into the app's `firestore.rules`.
+
+The generated `firestore.rules` stays committed, so `firebase deploy` and the emulator work as before.
+
+## Using it in an app
+
+1. Depend on the package at the same `ref` as the other kit packages (dev dependency, it is a build tool):
+
+   ```yaml
+   dev_dependencies:
+     anyhoo_firestore_rules:
+       git:
+         url: https://github.com/Anyhoosolutions/flutter_platform_kit.git
+         path: packages/anyhoo_firestore_rules
+         ref: <ref>
+   ```
+
+2. Move the app's current `firestore.rules` to `rules/app.rules` and replace the helpers that a fragment provides with
+   an include marker:
+
+   ```
+   rules_version = '2';
+
+   service cloud.firestore {
+     match /databases/{database}/documents {
+
+       // @include auth
+       // @include access_ids
+
+       function isListEditor(listId) { ... }   // the app's own helpers stay
+
+       match /lists/{listId} {
+         allow get: if hasAccess(resource);
+       }
+     }
+   }
+   ```
+
+3. Generate the rules file and commit both:
+
+   ```
+   dart run anyhoo_firestore_rules:build            # rules/app.rules -> firestore.rules
+   dart run anyhoo_firestore_rules:build --check    # exit 1 if firestore.rules is out of date
+   ```
+
+   Options: `--input <file>` (default `rules/app.rules`) and `--output <file>` (default `firestore.rules`).
+
+Never edit `firestore.rules` by hand, the next build overwrites it. Review the `firestore.rules` diff in every PR that
+changes `rules/app.rules` or bumps the package `ref`.
+
+### Marker syntax
+
+- `// @include <fragment>` alone on a line (indentation and a trailing `// comment` are fine). The fragment text replaces
+  the line and is indented to match.
+- Each fragment can be included once. An unknown name fails the build and lists the available ones.
+- A fragment can start with `// Needs: auth, access_ids`. The build fails if those are not included as well.
+  The line is not copied to the output.
+
+## Fragments
+
+| Fragment | Needs | Provides |
+|---|---|---|
+| `auth` | | `isAuthenticated()`, `isOwner(userId)` |
+| `access_ids` | `auth` | `hasAccess(doc)` (the signed-in user is in `doc.data.accessIds`), `accessIdsUnchanged()` |
+| `collaboration` | `auth`, `access_ids` | `canManageCollaboration(ownerId)`, `collaborationRolesUnchanged()`, `grantedByUnchanged()`, and the `inviteCodes` and `inviteAcceptances` match blocks |
+
+Fragments mostly hold *functions*. Firestore allows a request when any matching rule allows it, so a shared `match`
+block can widen access by accident. Only `collaboration` has `match` blocks, and an app opts in by including it. Rules
+for each collection (and the `collaboration/info` document under it) stay in the app.
+See [anyhoo_collaboration](../../docs/anyhoo_collaboration/README.md) for how `accessIds` is kept up to date.
+
+## CI guard
+
+Fail the build when someone edits `rules/app.rules` without regenerating:
+
+```yaml
+- run: dart pub get
+- run: dart run anyhoo_firestore_rules:build --check
+```
+
+## Tests
+
+The fragments are tested here once, not in every app: `npm test` in this package builds a fixture that includes every
+fragment and runs vitest against the Firestore emulator (needs `firebase-tools`, Java and Dart). `dart test` covers the
+build step. App tests keep covering the app's own collections.
+
+## Adding or changing a fragment
+
+Change `fragments/<name>.rules`, add a test in `rules-tests/tests/`, and explain in the PR what changes for apps that
+include it. Do not change what a helper allows without saying so: a mistake here can open data in every app.

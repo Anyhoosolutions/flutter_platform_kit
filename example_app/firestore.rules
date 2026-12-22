@@ -1,16 +1,18 @@
+// GENERATED FILE, DO NOT EDIT.
+// Source: rules/app.rules. Regenerate with: dart run anyhoo_firestore_rules:build
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-  // Helper function to check if user is authenticated
+    // --- begin @include auth ---
     function isAuthenticated() {
       return request.auth != null;
     }
 
-  // Helper function to check if the user owns the document
     function isOwner(userId) {
       return isAuthenticated() && request.auth.uid == userId;
     }
+    // --- end @include auth ---
 
   // Helper function to check if the current user is a member of the group
     function isGroupMember(groupId) {

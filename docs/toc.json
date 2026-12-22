@@ -77,6 +77,12 @@
 					"subpages": []
 				},
 				{
+					"filepath": "anyhoo_firestore_rules/README.md",
+					"name": "Anyhoo Firestore Rules",
+					"title": "Anyhoo Firestore Rules",
+					"subpages": []
+				},
+				{
 					"filepath": "anyhoo_form_builder_widgets/README.md",
 					"name": "Anyhoo Form Builder Widgets",
 					"title": "Anyhoo Form Builder Widgets",
