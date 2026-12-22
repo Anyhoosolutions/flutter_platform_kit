@@ -279,4 +279,34 @@ void main() {
 
     expect(find.byKey(const Key('onboarding_skip_all')), findsNothing);
   });
+
+  testWidgets('centres the step content vertically between the top and the dots', (tester) async {
+    await _pump(
+      tester,
+      steps: [OnboardingInfoStep(title: 'Welcome', body: 'Some words')],
+      onFinish: (_) => true,
+    );
+
+    final title = tester.getCenter(find.text('Welcome')).dy;
+    final dots = tester.getTopLeft(find.byKey(const Key('onboarding_dots'))).dy;
+    // The content area runs from the top padding (24) to 16 above the dots.
+    final middle = (24 + dots - 16) / 2;
+    expect(title, closeTo(middle, 60));
+    expect(title, greaterThan(150));
+  });
+
+  testWidgets('content taller than the screen still scrolls', (tester) async {
+    tester.view.physicalSize = const Size(400, 300);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await _pump(
+      tester,
+      steps: [OnboardingInfoStep(title: 'Welcome', body: List.filled(60, 'Some words').join(' '))],
+      onFinish: (_) => true,
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(SingleChildScrollView), findsOneWidget);
+  });
 }
