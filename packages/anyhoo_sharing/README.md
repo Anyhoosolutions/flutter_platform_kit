@@ -15,23 +15,28 @@ wrapApp: (context, router, app) => ShareIntentListener(
   child: app,
 ),
 
-// 2. Build the request from the first shared item.
-final request = sharedContentFrom(files.first); // null when there is nothing to send
+// 2. A share can hold several items. Each text or link item becomes a request.
+final contents = sharedContentsFrom(files);
+// contents.skipped has the images, videos, files and empty items that cannot be saved. Tell the user.
 
-// 3. Save it. The client never throws: failures come back as a SharedSaveResult.
+// 3. Save them. The client never throws: failures come back as a SharedSaveResult, one for each request.
 final client = SharedContentClient(
   endpoint: cloudFunctionUri(functionName: 'parse-and-save-shared-content', ...), // from anyhoo_firebase
   idToken: () async => FirebaseServices.auth.currentUser?.getIdToken(),
 );
-final result = await client.save(request!);
-if (!result.ok) showError(result.body);
+final results = await client.saveAll(contents.requests);
 ```
 
 - `ShareIntentListener`: calls `onShared` for a share that arrives while the app is running and for the share the app
   was opened with. The same share twice within two seconds is reported once. Does nothing on the web and desktop.
-- `sharedContentFrom(file)`: the first link becomes `url`, the other text becomes `rawText`.
-- `SharedContentClient`: POSTs the request as JSON with `Authorization: Bearer <ID token>`. It maps the answers to
+- `sharedContentsFrom(files)`: one request for each text or link item, plus the items it could not use (`skipped`).
+  Nothing is dropped quietly: show the user what was skipped.
+- `sharedContentFrom(file)`: one item. The first link becomes `url`, the other text becomes `rawText`. Images, videos
+  and files give null, because their path is a local file and not text.
+- `SharedContentClient`: `save` POSTs one request as JSON with `Authorization: Bearer <ID token>`. It maps the answers to
   messages (quota errors, gateway timeouts, no connection, signed out). Status code 0 means no answer came.
+  `saveAll` saves several one after the other, so the function's quota is not hit all at once, and one failure does
+  not stop the rest.
 - `SharedMediaFile` and `SharedMediaType` are re-exported, so an app does not need `receive_sharing_intent` itself.
 
 ## Native setup
