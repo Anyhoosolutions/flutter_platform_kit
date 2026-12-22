@@ -248,6 +248,7 @@ class SecretsConfig {
     this.serviceAccountPath,
     this.decrypt = false,
     this.configFile = defaultSecretsConfigFile,
+    this.ageKeyFile,
   });
 
   /// Where the decrypted Firebase deploy service account lands, relative to
@@ -260,6 +261,11 @@ class SecretsConfig {
 
   /// Which files to decrypt (`|file|dir|tags|` lines), relative to the repo root.
   final String configFile;
+
+  /// Where this project's age private key lives when it is not in the repo,
+  /// e.g. `~/.config/anyhoo/myproject-age-key.txt`. `~` and paths relative to
+  /// the main checkout work. Used when deploying from a worktree.
+  final String? ageKeyFile;
 }
 
 const String defaultSecretsConfigFile = 'scripts/secrets-config.txt';
@@ -369,6 +375,7 @@ class DeployConfig {
         decrypt: secretsReader.boolean('decrypt', fallback: true),
         configFile: secretsReader.string('config_file',
             fallback: defaultSecretsConfigFile)!,
+        ageKeyFile: secretsReader.string('age_key_file'),
       );
       secretsReader.finish();
     }

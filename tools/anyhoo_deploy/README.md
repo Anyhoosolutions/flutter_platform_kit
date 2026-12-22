@@ -19,6 +19,53 @@ dart pub global activate --source git \
 
 Pin a tag or commit in CI (`--git-ref`) rather than following `main`.
 
+## Deploying from a worktree
+
+On a developer machine `build`, `deploy` and `release` deploy a **commit**, from
+a separate git worktree, not the folder you are standing in:
+
+```
+anyhoo_deploy release -t backend -f prod                 # HEAD of the current branch
+anyhoo_deploy release -t backend -f prod --commit 1a2b3c4 # any hash, branch or tag
+anyhoo_deploy release -t backend --in-place               # this directory, as it is
+```
+
+Why: with the emulators running, `build_runner watch` holds the lock on
+`.dart_tool`, so a deploy's own `build_runner build` waits for it forever. A
+worktree has its own `.dart_tool`, so you can keep the emulators (and their
+data) running while you deploy. It also means uncommitted work never ships by
+accident.
+
+- The worktree lives in `<repo parent>/.anyhoo-worktrees/<repo>` and is reused
+  (ignored files such as `.dart_tool` and `build/` stay, so it is fast after
+  the first time). Change it with `--worktree-dir`.
+- `--commit` takes a hash, branch or tag. A stacked branch's tip includes the
+  branches below it. **Under GitButler `HEAD` is the workspace merge of every
+  applied branch, so `--commit` is required;** pass the branch you want, and
+  nothing from the other applied branches is included.
+- `deploy` only uploads what an earlier `build` made, so it uses the existing
+  worktree as it is, and rejects `--commit`.
+- CI, `plan` and `--dry-run` use the current directory (`--in-place`).
+- Uncommitted changes are reported and left out. Only commits are deployed.
+- Files that are git-ignored and not produced by the decrypt step are not in
+  the worktree. Put anything the deploy needs in `secrets-config.txt`.
+
+### The age key
+
+The worktree has only committed files, so `anyhoo_deploy` finds the project's
+key and exports `SOPS_AGE_KEY_FILE` for the decrypt step. In order:
+
+1. `age-key.txt` in the checkout (what the decrypt script reads itself)
+2. `SOPS_AGE_KEY` or `SOPS_AGE_KEY_FILE` in your environment
+3. `secrets.age_key_file` in `.anyhoo/deploy.yaml` (`~` and paths relative to
+   the main checkout work)
+4. `age-key.txt` in the main checkout, git-ignored
+5. `~/.config/anyhoo/<project>-age-key.txt`, `<project>` being the main
+   checkout's folder name
+
+Every project has its own key, so there is deliberately no shared default
+file. If nothing is found you get a warning that lists the places searched.
+
 ## Commands
 
 | Command | What it does |

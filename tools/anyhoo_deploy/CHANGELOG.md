@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.10.0
+
+- `build`, `deploy` and `release` now deploy from a **separate git worktree**
+  by default (`<repo parent>/.anyhoo-worktrees/<repo>`), checked out at one
+  commit. A deploy no longer collides with a running Firebase emulator, whose
+  `build_runner watch` holds the lock on `.dart_tool` in the main checkout,
+  and it never includes uncommitted changes. The worktree is reused, so
+  `.dart_tool` and `build/` stay cached.
+  - `--commit <hash|branch|tag>` picks the commit (default `HEAD`). Under
+    GitButler `HEAD` is the workspace merge, so `--commit` is required there;
+    a branch tip includes the branches it is stacked on and nothing from other
+    applied branches.
+  - `--in-place` deploys the current directory as before. CI (`CI=true`),
+    `plan` and `--dry-run` always do.
+  - `--worktree-dir` chooses another folder. `deploy` (upload only) uses the
+    existing worktree where `build` ran.
+- Age key lookup for the worktree, which has only committed files: `age-key.txt`
+  in the checkout, `SOPS_AGE_KEY` / `SOPS_AGE_KEY_FILE`, `secrets.age_key_file`
+  (new, optional), `age-key.txt` in the main checkout, then
+  `~/.config/anyhoo/<project>-age-key.txt`. Each project has its own key, so
+  there is no shared default. A warning lists what was searched if none exists.
+
 ## 0.9.0
 
 - New `macosTestflight` target (config section `macos_testflight`): `flutter
