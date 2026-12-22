@@ -5,6 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'mock_classes.dart';
 
 class User implements AnyhooUser {
+  @override
   final String id;
   final String email;
   final String name;

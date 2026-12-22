@@ -141,7 +141,15 @@ class AcceptInviteService {
       store.getDocument('inviteCodes/$code', InviteCode.fromJson);
 
   Future<CollaborativeDocument> getDocument(String collection, String id) =>
-      store.getDocument('$collection/$id', CollaborativeDocumentImpl.fromJson);
+      // The collection and id come from the path. Apps do not have to store them in the document.
+      store.getDocument(
+        '$collection/$id',
+        (json) => CollaborativeDocumentImpl.fromJson({
+          ...json,
+          'collection': collection,
+          'id': id,
+        }),
+      );
 
   Future<CollaborationSettings?> getCollaborationSettings(
     String collection,

@@ -50,6 +50,7 @@ class TestUserConverter implements AnyhooUserConverter<TestUser> {
 }
 
 class TestUser implements AnyhooUser {
+  @override
   final String id;
   final String email;
   final String? extra;

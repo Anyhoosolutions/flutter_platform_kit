@@ -57,6 +57,10 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          # Pinned: a newer stable can fail `pub get` (flutter_test pins test_api, which pulls
+          # test and analyzer past what freezed 3.x and theme_tailor 3.x allow). Bump together
+          # with the packages' `environment.flutter` constraint.
+          flutter-version: "3.47.9"
           channel: "stable"
 
       - name: Show Flutter version

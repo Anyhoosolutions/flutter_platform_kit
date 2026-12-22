@@ -88,6 +88,19 @@ void main() {
     },
   );
 
+  test('works when the document does not store its id or collection', () async {
+    seed();
+    store.documents['recipes/r1']!
+      ..remove('id')
+      ..remove('collection');
+    final response = await AcceptInviteService(
+      store: store,
+    ).handleAcceptInvite(acceptance());
+
+    expect(response.statusCode, 200);
+    expect(store.documents['recipes/r1']!['accessIds'], [owner, joiner]);
+  });
+
   test('refuses when the document has no collaboration settings', () async {
     seed();
     store.documents.remove('recipes/r1/collaboration/info');
