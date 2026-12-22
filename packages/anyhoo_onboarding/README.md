@@ -81,6 +81,27 @@ return switch (redirect) {
 
 For `OnboardingLeave`, pass the `from` of the page being left.
 
+### Signed out
+
+`decideSignedOutRedirect` is the other half: call it when nobody is signed in. It returns `SignedOutStay` (the user
+is on the login page, or `location` is one of the app's `publicPaths`) or `SignedOutGoToLogin(from)`, where `from`
+is the location the user was heading to if `safeRedirectTarget` accepts it.
+
+```dart
+if (!signedIn) {
+  return switch (decideSignedOutRedirect(
+    topIsLogin: top is LoginRoute,
+    location: incoming ?? liveLocation(),
+    publicPaths: {'/login', '/about'},
+  )) {
+    SignedOutGoToLogin(:final from) => [LoginRoute(from: from)],
+    SignedOutStay() => proposed,
+  };
+}
+```
+
+Role checks and other app rules stay in the app's guard. The router implementation (kaisel, go_router) stays there too.
+
 ## `OnboardingGate`
 
 For onboarding in place, inside the app shell, instead of on a route. The app computes `shouldShow` from its own
