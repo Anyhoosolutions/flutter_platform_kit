@@ -88,6 +88,8 @@ DebugPage(
 );
 ```
 
+`RemoteConfigDebugSection<AppRemoteConfig>` lists every Remote Config key and value (tap to copy, a "Changed" badge on values that differ from `defaults`); pass the how-to text as `footer`.
+
 `TelemetryDebugSection` comes from `anyhoo_telemetry`: buttons to send a test event, a test error (Sentry and
 Crashlytics non-fatal) and a confirmed forced crash. Everything it sends is named `debug_test` or
 `TelemetryTestError`, so it can be filtered out of the dashboards.
