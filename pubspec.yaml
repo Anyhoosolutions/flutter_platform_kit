@@ -12,6 +12,7 @@ workspace:
   - packages/anyhoo_collaboration_functions
   - packages/anyhoo_collaboration_models
   - packages/anyhoo_core
+  - packages/anyhoo_cubit_helpers
   - packages/anyhoo_design_system
   - packages/anyhoo_extension_methods
   - packages/anyhoo_firebase
