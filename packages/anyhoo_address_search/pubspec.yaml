@@ -1,0 +1,32 @@
+name: anyhoo_address_search
+resolution: workspace
+description: "Address search for Flutter apps: repository for the searchAddresses function, cubit and a bottom sheet."
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.4 "
+
+dependencies:
+  anyhoo_address_search_models:
+    path: ../anyhoo_address_search_models
+  anyhoo_cubit_helpers:
+    path: ../anyhoo_cubit_helpers
+  anyhoo_design_system:
+    path: ../anyhoo_design_system
+  anyhoo_models:
+    path: ../anyhoo_models
+  bloc: ^9.1.0
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  http: ^1.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
