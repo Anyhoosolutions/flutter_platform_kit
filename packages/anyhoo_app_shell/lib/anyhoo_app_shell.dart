@@ -12,6 +12,7 @@ export 'src/providers_info.dart';
 export 'src/routing/incoming_url_tracker.dart';
 export 'src/routing/page_transitions.dart';
 export 'src/routing/stream_refresh_listenable.dart';
+export 'src/staging_banner.dart';
 export 'src/theme/theme_info.dart';
 export 'src/theme/theme_settings_cubit.dart';
 export 'src/theme/theme_settings_repository.dart';

@@ -1,0 +1,35 @@
+import 'package:anyhoo_app_shell/anyhoo_app_shell.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  Widget host(Widget child) => Directionality(textDirection: TextDirection.ltr, child: child);
+
+  testWidgets('shows a STAGING ribbon over the child by default', (tester) async {
+    await tester.pumpWidget(host(const StagingBanner(child: Text('page'))));
+
+    final banner = tester.widget<Banner>(find.byType(Banner));
+    expect(banner.message, 'STAGING');
+    expect(banner.location, BannerLocation.topStart);
+    expect(banner.color, Colors.orange.shade800);
+    expect(find.text('page'), findsOneWidget);
+  });
+
+  testWidgets('message, location and color can be changed', (tester) async {
+    await tester.pumpWidget(
+      host(
+        const StagingBanner(
+          message: 'TEST',
+          location: BannerLocation.bottomEnd,
+          color: Colors.purple,
+          child: Text('page'),
+        ),
+      ),
+    );
+
+    final banner = tester.widget<Banner>(find.byType(Banner));
+    expect(banner.message, 'TEST');
+    expect(banner.location, BannerLocation.bottomEnd);
+    expect(banner.color, Colors.purple);
+  });
+}

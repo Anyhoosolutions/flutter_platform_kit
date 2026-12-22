@@ -1,5 +1,9 @@
 ## 0.0.2
 
+* Add `StagingBanner`: the corner ribbon that marks a staging build. Message, location and colour can be changed.
+
+## 0.0.2
+
 * Router helpers that do not depend on any router: `StreamRefreshListenable` (re-run guards when auth changes), `IncomingUrlTracker` (keep the launch URL until the auth guard has used it) and the `InstantPage` / `SlidePage` / `opaqueShellBody` page transitions.
 
 ## 0.0.2
