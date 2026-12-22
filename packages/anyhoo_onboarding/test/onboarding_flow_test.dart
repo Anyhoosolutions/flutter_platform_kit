@@ -258,4 +258,25 @@ void main() {
 
     expect(find.text('Kom igång'), findsOneWidget);
   });
+
+  testWidgets('onSkip shows a button that leaves the whole flow', (tester) async {
+    var skipped = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: OnboardingFlow(steps: [nameStep], onFinish: (_) => null, onSkip: () => skipped++),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('onboarding_skip_all')));
+
+    expect(skipped, 1);
+  });
+
+  testWidgets('there is no skip-all button without onSkip', (tester) async {
+    await _pump(tester, steps: [nameStep], onFinish: (_) => null);
+
+    expect(find.byKey(const Key('onboarding_skip_all')), findsNothing);
+  });
 }

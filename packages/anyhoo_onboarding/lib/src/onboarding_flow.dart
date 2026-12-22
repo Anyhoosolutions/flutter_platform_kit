@@ -18,6 +18,7 @@ class OnboardingFlow extends StatefulWidget {
     this.initialValues = const {},
     this.isSaving = false,
     this.hasError = false,
+    this.onSkip,
     this.labels = const OnboardingLabels(),
   });
 
@@ -32,6 +33,11 @@ class OnboardingFlow extends StatefulWidget {
 
   final bool isSaving;
   final bool hasError;
+
+  /// Shows a "skip for now" button that leaves the whole flow, for a flow the user may do later. Not the same as
+  /// [OnboardingStep.skippable], which skips one step. Nothing is added to the result map.
+  final VoidCallback? onSkip;
+
   final OnboardingLabels labels;
 
   @override
@@ -105,6 +111,15 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (widget.onSkip case final onSkip?)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    key: const Key('onboarding_skip_all'),
+                    onPressed: _saving ? null : onSkip,
+                    child: Text(labels.skipAll),
+                  ),
+                ),
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
