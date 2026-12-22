@@ -119,6 +119,6 @@ The auth guard itself stays in the app, because it is typed to the app's route c
 
 ## Staging banner
 
-`StagingBanner(child: ...)` draws a corner ribbon that says STAGING (orange, top left). Wrap it around the page body when
-`AppEnvironment.isStaging` is true. `message`, `location` and `color` can be changed. The shell does not add it for you,
-because where it fits depends on the app's layout: around the body keeps it clear of the top bar.
+On a staging build (`AppEnvironment.isStaging`), the shell draws a `StagingBanner` over every page: an orange corner
+ribbon that says STAGING, at the bottom left so it stays clear of the top bar and the add button. Apps do not need to
+add it. It is also exported, with `message`, `location` and `color`, for use on its own.

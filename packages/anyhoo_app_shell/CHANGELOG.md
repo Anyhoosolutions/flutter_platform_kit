@@ -1,6 +1,6 @@
 ## 0.0.2
 
-* Add `StagingBanner`: the corner ribbon that marks a staging build. Message, location and colour can be changed.
+* Add `StagingBanner`, the corner ribbon that marks a staging build. `AnyhooAppShell` now shows it over every page when `isStaging` is true, at the bottom left. Message, location and colour can be changed.
 
 ## 0.0.2
 
