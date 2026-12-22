@@ -31,6 +31,8 @@ typedef AppEnv = AppEnvironment<User, AppRemoteConfig, AppRepositories>;
 typedef AppSpec = AppShellSpec<User, AppRemoteConfig, AppRepositories, AppThemeVariant, KaiselRouterConfig<AppRoute>>;
 
 // AppRepositories implements SignedInUserBinder. Each EnvironmentConfig implements AppEnv.
+// To skip repeating flavorName and isStaging, extend FlavoredAppEnvironment instead: the app's FlavorProfile
+// implements AppFlavor (name, isStaging) and EnvironmentConfig only declares `flavorProfile`.
 
 Future<void> main() {
   // Constructing the LoggingConfiguration installs logging, so create it before bootstrapApp.

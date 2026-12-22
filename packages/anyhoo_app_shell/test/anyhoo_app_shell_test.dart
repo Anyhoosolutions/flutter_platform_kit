@@ -85,7 +85,45 @@ class _Delegate extends RouterDelegate<Object> with ChangeNotifier {
   Future<bool> popRoute() async => false;
 }
 
+class _Flavor implements AppFlavor {
+  const _Flavor(this.name, {this.isStaging = false});
+
+  @override
+  final String name;
+
+  @override
+  final bool isStaging;
+}
+
+class _FlavoredEnv extends FlavoredAppEnvironment<_User, _Config, _Repositories> {
+  _FlavoredEnv(this.flavorProfile);
+
+  @override
+  final AppFlavor flavorProfile;
+
+  @override
+  Future<void> initializeInfrastructure(Arguments arguments) async {}
+
+  @override
+  Future<_Repositories> repositories() async => _Repositories();
+
+  @override
+  Future<AnyhooAuthCubit<_User>> getAuthCubit() => throw UnimplementedError();
+
+  @override
+  Future<RemoteConfigCubit<_Config>> createRemoteConfigCubit() => throw UnimplementedError();
+}
+
 void main() {
+  test('FlavoredAppEnvironment answers flavorName and isStaging from the flavor profile', () {
+    final staging = _FlavoredEnv(const _Flavor('staging', isStaging: true));
+    expect(staging.flavorName, 'staging');
+    expect(staging.isStaging, isTrue);
+    final prod = _FlavoredEnv(const _Flavor('prod'));
+    expect(prod.flavorName, 'prod');
+    expect(prod.isStaging, isFalse);
+  });
+
   late AnyhooMockAuthService authService;
   late AnyhooAuthCubit<_User> authCubit;
   late _Repositories repositories;
