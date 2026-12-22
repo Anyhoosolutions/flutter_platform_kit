@@ -1,3 +1,4 @@
+import 'package:anyhoo_firebase/src/config/web_auth_domain.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 
@@ -66,17 +67,33 @@ class EmulatorFirebaseOptions {
 /// The options are functions so only the one used is read: a generated `currentPlatform` throws on a platform the
 /// app was not configured for, and the emulator run never needs the real ones.
 ///
-/// - [useEmulator]: [emulator], for every flavor.
+/// - [useEmulator]: [emulator], for every flavor, as it is.
 /// - [flavorName] is `staging` and [staging] is given: [staging].
 /// - otherwise [prod].
+///
+/// On the web the `authDomain` of [staging] and [prod] is then set with [webAuthDomain], so Google sign-in works on
+/// both `<project>.web.app` and `<project>.firebaseapp.com` without editing the generated `firebase_options.dart`.
+/// [extraHosts] are custom domains that Firebase Hosting serves. [isWeb] and [host] default to `kIsWeb` and
+/// `Uri.base.host`; pass them in tests.
 FirebaseOptions resolveFirebaseOptions({
   required String flavorName,
   required bool useEmulator,
   required FirebaseOptions Function() emulator,
   required FirebaseOptions Function() prod,
   FirebaseOptions Function()? staging,
+  Set<String> extraHosts = const {},
+  bool? isWeb,
+  String? host,
 }) {
   if (useEmulator) return emulator();
-  if (flavorName == 'staging' && staging != null) return staging();
-  return prod();
+  final options = flavorName == 'staging' && staging != null ? staging() : prod();
+  if (!(isWeb ?? kIsWeb)) return options;
+  return options.copyWith(
+    authDomain: webAuthDomain(
+      projectId: options.projectId,
+      extraHosts: extraHosts,
+      host: host,
+      fallbackDomain: options.authDomain,
+    ),
+  );
 }

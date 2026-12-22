@@ -3,7 +3,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-FirebaseOptions _options(String id) => FirebaseOptions(apiKey: 'k', appId: 'a', messagingSenderId: 's', projectId: id);
+FirebaseOptions _options(String id, {String? authDomain}) =>
+    FirebaseOptions(apiKey: 'k', appId: 'a', messagingSenderId: 's', projectId: id, authDomain: authDomain);
 
 void main() {
   const emulator = EmulatorFirebaseOptions('demo-myapp');
@@ -75,6 +76,61 @@ void main() {
         prod: () => throw StateError('not configured'),
       );
       expect(options.projectId, 'emulator');
+    });
+
+    group('on the web', () {
+      FirebaseOptions web(String flavor, String host, {bool useEmulator = false, Set<String> extra = const {}}) =>
+          resolveFirebaseOptions(
+            flavorName: flavor,
+            useEmulator: useEmulator,
+            emulator: () => _options('emulator', authDomain: 'emulator.firebaseapp.com'),
+            prod: () => _options('prod-1', authDomain: 'prod-1.firebaseapp.com'),
+            staging: () => _options('stage-1', authDomain: 'stage-1.firebaseapp.com'),
+            extraHosts: extra,
+            isWeb: true,
+            host: host,
+          );
+
+      test('prod keeps the web.app host the page is on', () {
+        expect(web('prod', 'prod-1.web.app').authDomain, 'prod-1.web.app');
+        expect(web('prod', 'prod-1.firebaseapp.com').authDomain, 'prod-1.firebaseapp.com');
+      });
+
+      test('staging follows the host too', () {
+        expect(web('staging', 'stage-1.web.app').authDomain, 'stage-1.web.app');
+      });
+
+      test('other hosts get the authDomain of the options', () {
+        expect(web('prod', 'localhost').authDomain, 'prod-1.firebaseapp.com');
+        expect(web('prod', 'app.example.com').authDomain, 'prod-1.firebaseapp.com');
+        expect(web('staging', 'prod-1.web.app').authDomain, 'stage-1.firebaseapp.com');
+      });
+
+      test('a custom host in extraHosts is kept', () {
+        expect(web('prod', 'app.example.com', extra: {'app.example.com'}).authDomain, 'app.example.com');
+      });
+
+      test('the other fields are left alone', () {
+        final options = web('prod', 'prod-1.web.app');
+        expect(options.projectId, 'prod-1');
+        expect(options.apiKey, 'k');
+      });
+
+      test('the emulator options are not changed', () {
+        expect(web('prod', 'prod-1.web.app', useEmulator: true).authDomain, 'emulator.firebaseapp.com');
+      });
+    });
+
+    test('off the web the options are returned as they are', () {
+      final options = resolveFirebaseOptions(
+        flavorName: 'prod',
+        useEmulator: false,
+        emulator: () => _options('emulator'),
+        prod: () => _options('prod-1', authDomain: 'prod-1.firebaseapp.com'),
+        isWeb: false,
+        host: 'prod-1.web.app',
+      );
+      expect(options.authDomain, 'prod-1.firebaseapp.com');
     });
   });
 }

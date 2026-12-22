@@ -1,7 +1,7 @@
 ## 0.0.23
 
 * Add `EmulatorFirebaseOptions(projectId)` (placeholder options for the emulator, one `demo-` project id per app) and `resolveFirebaseOptions` (emulator, staging or prod options for the active flavor)
-* Add `webAuthDomain`: the `authDomain` for web options, so Google sign-in works on both `*.web.app` and `*.firebaseapp.com`
+* Add `webAuthDomain`, and `resolveFirebaseOptions` uses it on the web to set `authDomain` of the staging and prod options, so Google sign-in works on both `*.web.app` and `*.firebaseapp.com` without editing the generated `firebase_options.dart`
 * Add `FirebaseServices`: the Auth, Firestore and Storage instances of the `FirebaseInitializer`, falling back to `.instance` in tests
 
 ## 0.0.22

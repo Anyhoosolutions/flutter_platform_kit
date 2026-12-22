@@ -14,10 +14,22 @@
 ///   Firebase Hosting serves it (it then provides `/__/auth/handler`) and the OAuth client allows
 ///   `https://<domain>/__/auth/handler`; that is what sign-in by redirect needs.
 ///
-/// [host] defaults to the host of the page, `Uri.base.host`. Pass it in tests.
-String webAuthDomain({required String projectId, Set<String> extraHosts = const {}, String? host}) {
-  final fallback = '$projectId.firebaseapp.com';
+/// [host] defaults to the host of the page, `Uri.base.host`. Pass it in tests. [fallbackDomain] replaces
+/// `<projectId>.firebaseapp.com` as the fallback (and as a known host) for a project whose Auth domain is named
+/// differently.
+String webAuthDomain({
+  required String projectId,
+  Set<String> extraHosts = const {},
+  String? host,
+  String? fallbackDomain,
+}) {
+  final fallback = fallbackDomain ?? '$projectId.firebaseapp.com';
   final current = (host ?? Uri.base.host).toLowerCase();
-  final known = {'$projectId.web.app', fallback, ...extraHosts.map((h) => h.toLowerCase())};
+  final known = {
+    '$projectId.web.app',
+    '$projectId.firebaseapp.com',
+    fallback,
+    ...extraHosts.map((h) => h.toLowerCase()),
+  };
   return known.contains(current) ? current : fallback;
 }

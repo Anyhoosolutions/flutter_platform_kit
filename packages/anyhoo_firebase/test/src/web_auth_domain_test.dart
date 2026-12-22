@@ -26,6 +26,17 @@ void main() {
     expect(domain('other.example.com', extra: {'app.example.com'}), 'app-1.firebaseapp.com');
   });
 
+  test('a project with a differently named Auth domain uses it as fallback', () {
+    expect(
+      webAuthDomain(projectId: 'app-1', host: 'localhost', fallbackDomain: 'old-name.firebaseapp.com'),
+      'old-name.firebaseapp.com',
+    );
+    expect(
+      webAuthDomain(projectId: 'app-1', host: 'old-name.firebaseapp.com', fallbackDomain: 'old-name.firebaseapp.com'),
+      'old-name.firebaseapp.com',
+    );
+  });
+
   test('defaults to the host of the page', () {
     // In a VM test Uri.base is a file URI with no host.
     expect(webAuthDomain(projectId: 'app-1'), 'app-1.firebaseapp.com');
