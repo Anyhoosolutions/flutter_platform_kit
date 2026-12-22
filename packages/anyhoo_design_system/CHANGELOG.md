@@ -1,3 +1,8 @@
+## 0.0.5
+
+* Added `PaletteSpec`: build a full `AppColors` from about twenty colours with
+  `toAppColors()`. Moved from the copy each app kept in `theme/palette_spec.dart`.
+
 ## 0.0.4
 
 * `AnyhooTopBar` left-aligns its title and subtitle by default. Pass

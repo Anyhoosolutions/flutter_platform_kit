@@ -4,6 +4,7 @@ export 'src/theme/app_theme.dart';
 export 'src/theme/colors/app_colors.dart';
 export 'src/theme/colors/controls_colors.dart';
 export 'src/theme/colors/default_app_colors.dart';
+export 'src/theme/colors/palette_spec.dart';
 export 'src/tokens/app_fonts.dart';
 export 'src/tokens/anyhoo_typography.dart';
 export 'src/tokens/design_tokens.dart';
