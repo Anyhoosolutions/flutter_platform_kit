@@ -116,3 +116,9 @@ live here. None of them import kaisel or go_router.
   slide-in for pushed screens, and an opaque background so the page underneath does not show through).
 
 The auth guard itself stays in the app, because it is typed to the app's route classes.
+
+## Staging banner
+
+On a staging build (`AppEnvironment.isStaging`), the shell draws a `StagingBanner` over every page: an orange corner
+ribbon that says STAGING, at the bottom left so it stays clear of the top bar and the add button. Apps do not need to
+add it. It is also exported, with `message`, `location` and `color`, for use on its own.

@@ -273,6 +273,16 @@ void main() {
     expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).title, 'Test app (Staging)');
   });
 
+  testWidgets('shows the staging banner over the pages only in staging', (tester) async {
+    await tester.pumpWidget(buildShell());
+    await tester.pumpAndSettle();
+    expect(find.byType(StagingBanner), findsNothing);
+
+    await tester.pumpWidget(buildShell(isStaging: true));
+    await tester.pumpAndSettle();
+    expect(find.byType(StagingBanner), findsOneWidget);
+  });
+
   testWidgets('follows the saved theme and mode', (tester) async {
     await tester.pumpWidget(buildShell());
     await tester.pumpAndSettle();

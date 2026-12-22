@@ -1,5 +1,6 @@
 import 'package:anyhoo_app_shell/src/app_environment.dart';
 import 'package:anyhoo_app_shell/src/app_shell_spec.dart';
+import 'package:anyhoo_app_shell/src/staging_banner.dart';
 import 'package:anyhoo_app_shell/src/theme/theme_settings_cubit.dart';
 import 'package:anyhoo_app_shell/src/theme/theme_settings_state.dart';
 import 'package:anyhoo_auth/anyhoo_auth.dart';
@@ -15,7 +16,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// Provides the auth, logging, remote config and theme settings cubits, and
 /// rebuilds the repository and bloc providers whenever the signed-in user
 /// changes, so nothing from one user leaks to the next. Then it builds a
-/// `MaterialApp.router` that follows the saved theme.
+/// `MaterialApp.router` that follows the saved theme. A staging build gets a [StagingBanner] over every page.
 ///
 /// Normally created by `bootstrapApp`. Create it directly in tests and goldens.
 class AnyhooAppShell<
@@ -78,7 +79,10 @@ class _AnyhooAppShellState<
         themeMode: themeSettings.mode,
         locale: spec.locale.localeOf?.call(context),
         routerConfig: _router,
-        builder: spec.materialAppBuilder,
+        builder: (context, child) {
+          final page = spec.materialAppBuilder?.call(context, child) ?? child ?? const SizedBox.shrink();
+          return widget.isStaging ? StagingBanner(child: page) : page;
+        },
       ),
     );
 
