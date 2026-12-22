@@ -18,6 +18,8 @@ dependencies:
     path: ../anyhoo_design_system
   anyhoo_models:
     path: ../anyhoo_models
+  anyhoo_remote_config:
+    path: ../anyhoo_remote_config
   bloc: ^9.1.0
   flutter:
     sdk: flutter
