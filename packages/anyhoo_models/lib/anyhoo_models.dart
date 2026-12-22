@@ -2,3 +2,4 @@
 library;
 
 export 'src/anyhoo_user.dart';
+export 'src/app_version.dart';

@@ -11,3 +11,6 @@ through a small `DocumentStore` interface, so the logic is testable with `InMemo
   Rewrites `accessIds` on the parent document. `nextAccessIds` is the pure function behind it.
 
 See `docs/anyhoo_collaboration/README.md` for wiring it into an app's `functions/bin/server.dart`.
+
+`DocumentStore`, `InMemoryDocumentStore` and `FirestoreDocumentStore` now live in `anyhoo_functions_core`. This package
+re-exports them, so existing imports keep working; new code can import `anyhoo_functions_core` directly.
