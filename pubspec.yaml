@@ -6,6 +6,7 @@ environment:
   sdk: ^3.9.0
 
 workspace:
+  - packages/anyhoo_address_search
   - packages/anyhoo_address_search_functions
   - packages/anyhoo_address_search_models
   - packages/anyhoo_app_shell
