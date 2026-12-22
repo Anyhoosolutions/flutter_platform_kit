@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:anyhoo_models/anyhoo_models.dart';
+import 'package:anyhoo_address_search_models/anyhoo_address_search_models.dart';
 import 'package:anyhoo_quota_functions/anyhoo_quota_functions.dart';
 import 'package:firebase_functions/logger.dart';
 import 'package:shelf/shelf.dart';

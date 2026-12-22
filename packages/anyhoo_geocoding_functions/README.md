@@ -2,7 +2,7 @@
 
 Address search for Cloud Functions written in Dart. It wraps [Geoapify](https://www.geoapify.com/) and
 **charges the `geocoding` quota before every provider call**, so an app that uses this package cannot
-forget the check. The `GeocodingResult` and `AddressSearchResponse` types live in `anyhoo_models`, so
+forget the check. The `GeocodingResult` and `AddressSearchResponse` types live in `anyhoo_address_search_models`, so
 the client and the backend share them.
 
 ## Wire format

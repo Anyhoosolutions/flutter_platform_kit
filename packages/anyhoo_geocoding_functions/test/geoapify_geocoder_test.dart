@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:anyhoo_geocoding_functions/anyhoo_geocoding_functions.dart';
-import 'package:anyhoo_models/anyhoo_models.dart';
+import 'package:anyhoo_address_search_models/anyhoo_address_search_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

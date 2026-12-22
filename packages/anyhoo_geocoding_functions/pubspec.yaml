@@ -8,8 +8,8 @@ environment:
   sdk: ">=3.12.0 <4.0.0"
 
 dependencies:
-  anyhoo_models:
-    path: ../anyhoo_models
+  anyhoo_address_search_models:
+    path: ../anyhoo_address_search_models
   anyhoo_quota_functions:
     path: ../anyhoo_quota_functions
   # Ranges, not pins: Cloud Functions apps get their versions from firebase_functions.
