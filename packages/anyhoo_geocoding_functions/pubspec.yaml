@@ -1,0 +1,25 @@
+name: anyhoo_geocoding_functions
+description: "Address search for Cloud Functions written in Dart: Geoapify geocoder, quota-charged searchAddresses handler, emulator fake."
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+
+dependencies:
+  anyhoo_models:
+    path: ../anyhoo_models
+  anyhoo_quota_functions:
+    path: ../anyhoo_quota_functions
+  # Ranges, not pins: Cloud Functions apps get their versions from firebase_functions.
+  firebase_functions: ">=0.6.0 <1.0.0"
+  http: ^1.5.0
+  shelf: ^1.4.2
+
+dev_dependencies:
+  anyhoo_functions_core:
+    path: ../anyhoo_functions_core
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
