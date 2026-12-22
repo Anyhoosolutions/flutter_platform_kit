@@ -121,22 +121,30 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                   ),
                 ),
               Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (step is OnboardingInfoStep && step.image != null) ...[
-                        step.image!,
-                        const SizedBox(height: 24),
-                      ],
-                      Text(step.title, style: theme.textTheme.headlineSmall, textAlign: TextAlign.center),
-                      if (_body(step) case final body?) ...[
-                        const SizedBox(height: 12),
-                        Text(body, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
-                      ],
-                      if (step is OnboardingFormStep) ...[const SizedBox(height: 24), _form(step)],
-                    ],
+                child: LayoutBuilder(
+                  // A scroll view has unbounded height, so centring needs a minimum height to centre in.
+                  builder: (context, constraints) => SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (step is OnboardingInfoStep && step.image != null) ...[
+                              step.image!,
+                              const SizedBox(height: 24),
+                            ],
+                            Text(step.title, style: theme.textTheme.headlineSmall, textAlign: TextAlign.center),
+                            if (_body(step) case final body?) ...[
+                              const SizedBox(height: 12),
+                              Text(body, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
+                            ],
+                            if (step is OnboardingFormStep) ...[const SizedBox(height: 24), _form(step)],
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
