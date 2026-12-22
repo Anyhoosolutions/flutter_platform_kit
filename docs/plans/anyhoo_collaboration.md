@@ -1,6 +1,6 @@
 # Plan: `anyhoo_collaboration`
 
-Depends on `anyhoo_functions_core` (the invite and access-sync functions) and `firestore_rules_fragments`. The Flutter
+Depends on `firestore_rules_fragments`. The invite and access-sync functions already exist in `anyhoo_collaboration_functions`. The Flutter
 side can be done first, with the functions and rules following; say in the PR what is missing.
 
 ## Why
@@ -36,7 +36,7 @@ A Flutter package `packages/anyhoo_collaboration`, with models using freezed and
   as `anyhoo_settings`: no slang in the package) and callbacks for navigation and "share link" actions.
 - The app keeps a thin page that wires its document and strings.
 
-The server side lives in `anyhoo_functions_core` and `anyhoo_firestore_rules` (a `collaboration` fragment), not here.
+The server side lives in `anyhoo_collaboration_functions` and `anyhoo_firestore_rules` (a `collaboration` fragment), not here.
 
 ## Steps
 

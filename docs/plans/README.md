@@ -10,7 +10,7 @@ apps (glimpseandnudge as the baseline) on 2026-12-19. Re-check them before relyi
 | [anyhoo_onboarding](anyhoo_onboarding.md) | First-run flow, route guard, in-place gate | small now, grows with apps | low | first |
 | [anyhoo_palette](anyhoo_palette.md) | `palette_spec` and the loadable/state-switcher widgets | ~230 lines x5 | very low | 1 |
 | [anyhoo_settings](anyhoo_settings.md) | Profile page + cubit, theme section, about page | ~1,000 lines x4-5 | low-medium | 2 |
-| [anyhoo_functions_core](anyhoo_functions_core.md) | Quota, request auth, invite and access-sync functions | ~700 lines x4-5 | medium | 3 |
+| [anyhoo_functions_core](anyhoo_functions_core.md) | `DocumentStore`, app version, internal auth (core); quota and request auth (`anyhoo_quota_functions`) | ~500 lines x4-5 | medium | 3 |
 | [firestore_rules_fragments](firestore_rules_fragments.md) | Shared rule helpers, built into each app's `firestore.rules` | ~20-60 lines x6, plus tested rules | medium | 4 |
 | [anyhoo_collaboration](anyhoo_collaboration.md) | Models, repository, cubit, view for shared documents | ~600 lines x3 plus models x4 | medium-high | 5 |
 | [app_shell_additions](app_shell_additions.md) | Auth guard helper, Firebase init, config base classes | small per app | low | alongside any |
