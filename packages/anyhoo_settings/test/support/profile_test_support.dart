@@ -2,7 +2,6 @@ import 'package:anyhoo_auth/anyhoo_auth.dart';
 import 'package:anyhoo_models/anyhoo_models.dart';
 import 'package:anyhoo_settings/anyhoo_settings.dart';
 import 'package:bloc_test/bloc_test.dart';
-import 'package:mocktail/mocktail.dart';
 
 class TestUser implements AnyhooUser {
   const TestUser({
