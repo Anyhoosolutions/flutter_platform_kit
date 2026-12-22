@@ -260,7 +260,9 @@ class RunCommand extends BaseCommand {
               ? testflightLookup.hasCredentials
               : serviceAccount != null && File(serviceAccount).existsSync());
       final request = await resolve(withBuildNumber: canResolve);
-      final plan = buildPlan(config, request).only(_phases);
+      final plan = buildPlan(config, request)
+          .only(_phases)
+          .withCheckout(await _describeCheckout());
       if (json) {
         stdout
             .writeln(const JsonEncoder.withIndent('  ').convert(plan.toJson()));
@@ -282,6 +284,16 @@ class RunCommand extends BaseCommand {
     }
 
     final emit = json ? jsonReporter() : textReporter();
+    emit(DeployEvent(DeployEventType.log,
+        message: checkout == null
+            ? 'Deploying the current directory as it is: $root'
+            : 'Deploying commit ${checkout.shortCommit} from the worktree '
+                '$root (your current directory is not touched).',
+        data: {
+          'deployFrom': checkout == null ? 'in-place' : 'worktree',
+          'root': root,
+          if (checkout != null) 'commit': checkout.commit,
+        }));
     final executor = Executor(
       root: root,
       git: git,
@@ -344,11 +356,30 @@ class RunCommand extends BaseCommand {
   /// Whether this run deploys from a separate worktree: the default for
   /// `build`, `deploy` and `release` on a developer machine. CI already has a
   /// clean checkout, and `plan` / `--dry-run` only read.
-  bool get _wantsWorktree {
-    if (kind == RunKind.plan || _dryRun) return false;
+  bool get _worktreeMode {
     if (argResults!['in-place'] as bool) return false;
     final env = Platform.environment;
     return env['CI'] != 'true' && env['GITHUB_ACTIONS'] != 'true';
+  }
+
+  bool get _wantsWorktree => kind != RunKind.plan && !_dryRun && _worktreeMode;
+
+  /// Where this run would deploy, without creating anything: for `plan` and
+  /// `--dry-run`.
+  Future<DeployCheckoutPlan> _describeCheckout() async {
+    if (!_worktreeMode) return DeployCheckoutPlan.inPlace(root);
+    try {
+      return await describeDeployCheckout(
+        root: root,
+        git: ProcessGitClient(workingDirectory: root),
+        gitIn: (dir) => ProcessGitClient(workingDirectory: dir),
+        ref: argResults!['commit'] as String?,
+        worktreeDir: argResults!['worktree-dir'] as String?,
+        useExisting: kind == RunKind.deploy,
+      );
+    } on GitException catch (e) {
+      throw UsageException('$e', usage);
+    }
   }
 
   /// Sets up the deploy worktree and points [root] at it. Null when deploying
@@ -356,10 +387,10 @@ class RunCommand extends BaseCommand {
   Future<DeployCheckout?> _prepareCheckout() async {
     final commit = argResults!['commit'] as String?;
     if (!_wantsWorktree) {
-      if (commit != null) {
+      if (commit != null && !_worktreeMode) {
         throw UsageException(
             '--commit needs a deploy worktree, which is not used here '
-            '(--in-place, CI, plan and --dry-run deploy the current directory).',
+            '(--in-place and CI deploy the current directory).',
             usage);
       }
       return null;
@@ -388,8 +419,6 @@ class RunCommand extends BaseCommand {
     for (final w in checkout.warnings) {
       stderr.writeln('Note: $w');
     }
-    stderr.writeln('Deploying commit ${checkout.shortCommit} from the worktree '
-        '${checkout.root} (your current directory is not touched).');
     root = checkout.root;
     return checkout;
   }

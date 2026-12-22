@@ -46,6 +46,8 @@ accident.
 - `deploy` only uploads what an earlier `build` made, so it uses the existing
   worktree as it is, and rejects `--commit`.
 - CI, `plan` and `--dry-run` use the current directory (`--in-place`).
+- The plan (`Deploys:` line, `deployFrom` in `--json`) and the first line of a
+  run say which worktree and commit will be deployed. A dry run creates nothing.
 - Uncommitted changes are reported and left out. Only commits are deployed.
 - Files that are git-ignored and not produced by the decrypt step are not in
   the worktree. Put anything the deploy needs in `secrets-config.txt`.

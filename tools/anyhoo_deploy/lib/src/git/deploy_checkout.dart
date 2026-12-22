@@ -41,6 +41,61 @@ class DeployCheckout {
   String get shortCommit => commit.length > 7 ? commit.substring(0, 7) : commit;
 }
 
+/// Where a deploy will run, for the plan and the log: the deploy worktree and
+/// the commit in it, or the current directory.
+class DeployCheckoutPlan {
+  const DeployCheckoutPlan.inPlace(this.root)
+      : worktree = false,
+        commit = null,
+        exists = true,
+        note = null;
+
+  const DeployCheckoutPlan.worktree({
+    required this.root,
+    required this.commit,
+    required this.exists,
+    this.note,
+  }) : worktree = true;
+
+  /// True when the deploy runs in a separate worktree.
+  final bool worktree;
+
+  /// The folder the deploy runs in (the worktree, or the current directory).
+  final String root;
+
+  /// Commit that will be deployed; null when it cannot be known yet (see
+  /// [note]) or when deploying in place.
+  final String? commit;
+
+  /// Whether the worktree is already there. Otherwise the first deploy
+  /// creates it.
+  final bool exists;
+
+  /// Why [commit] is unknown, or another thing to be aware of.
+  final String? note;
+
+  String? get shortCommit => commit == null
+      ? null
+      : (commit!.length > 7 ? commit!.substring(0, 7) : commit);
+
+  /// One line for people.
+  String describe() {
+    if (!worktree) return 'the current directory, as it is ($root)';
+    final what =
+        commit == null ? 'a commit still to be chosen' : 'commit $shortCommit';
+    return 'worktree $root at $what'
+        '${exists ? '' : ' (created on first use)'}';
+  }
+
+  Map<String, Object?> toJson() => {
+        'mode': worktree ? 'worktree' : 'in-place',
+        'root': root,
+        if (worktree) 'commit': commit,
+        if (worktree) 'exists': exists,
+        if (note != null) 'note': note,
+      };
+}
+
 /// Where deploy worktrees live by default: `<repo parent>/.anyhoo-worktrees/<repo>`.
 /// Next to the repo (not in it), so `git status` stays clean and the folder is
 /// the same no matter which worktree the deploy was started from.
@@ -50,6 +105,78 @@ String defaultDeployWorktreeDir(String mainRepo) =>
 /// Reports whether [branch] is a GitButler workspace branch, whose HEAD is a
 /// merge of every applied branch, so it is not something to deploy.
 bool isGitButlerWorkspace(String branch) => branch.startsWith('gitbutler/');
+
+/// Works out where [prepareDeployCheckout] would deploy, changing nothing.
+/// Used by `plan` and `--dry-run`, which must not create a worktree.
+Future<DeployCheckoutPlan> describeDeployCheckout({
+  required String root,
+  required GitClient git,
+  required GitClient Function(String directory) gitIn,
+  String? ref,
+  String? worktreeDir,
+
+  /// For `deploy`, which uses the worktree as `build` left it: report the
+  /// commit that is checked out there.
+  bool useExisting = false,
+}) async {
+  final where = await _locate(root, git, worktreeDir);
+  final path = p.normalize(p.join(where.dir, where.subPath));
+  final exists = await _isRegisteredWorktree(git, where.dir);
+  if (await _samePath(where.topLevel, where.dir)) {
+    final head = (await git.run(['rev-parse', 'HEAD'])).trim();
+    return DeployCheckoutPlan.worktree(root: root, commit: head, exists: true);
+  }
+  if (useExisting && exists) {
+    final head = (await gitIn(where.dir).run(['rev-parse', 'HEAD'])).trim();
+    return DeployCheckoutPlan.worktree(root: path, commit: head, exists: true);
+  }
+  String? commit;
+  String? note;
+  if (ref == null) {
+    final branch = (await git.run(['branch', '--show-current'])).trim();
+    if (isGitButlerWorkspace(branch)) {
+      note = 'HEAD is the GitButler workspace: pass --commit <hash|branch> '
+          'to deploy.';
+    } else {
+      commit = await _tryResolve(git, 'HEAD');
+    }
+  } else {
+    commit = await _tryResolve(git, ref);
+    if (commit == null) note = '"$ref" is not a commit in this repository.';
+  }
+  return DeployCheckoutPlan.worktree(
+      root: path, commit: commit, exists: exists, note: note);
+}
+
+Future<String?> _tryResolve(GitClient git, String ref) async {
+  try {
+    return (await git.run(['rev-parse', '--verify', '$ref^{commit}'])).trim();
+  } on GitException {
+    return null;
+  }
+}
+
+typedef _Location = ({
+  String topLevel,
+  String mainRepo,
+  String dir,
+  String subPath,
+});
+
+Future<_Location> _locate(
+    String root, GitClient git, String? worktreeDir) async {
+  final topLevel =
+      await _realPath((await git.run(['rev-parse', '--show-toplevel'])).trim());
+  final commonDir = await _realPath((await git
+          .run(['rev-parse', '--path-format=absolute', '--git-common-dir']))
+      .trim());
+  final mainRepo =
+      p.basename(commonDir) == '.git' ? p.dirname(commonDir) : topLevel;
+  final dir = p
+      .normalize(p.absolute(worktreeDir ?? defaultDeployWorktreeDir(mainRepo)));
+  final subPath = p.relative(await _realPath(root), from: topLevel);
+  return (topLevel: topLevel, mainRepo: mainRepo, dir: dir, subPath: subPath);
+}
 
 /// Prepares a separate checkout of one commit to deploy from.
 ///
@@ -72,16 +199,11 @@ Future<DeployCheckout> prepareDeployCheckout({
   String? worktreeDir,
   bool create = true,
 }) async {
-  final topLevel =
-      await _realPath((await git.run(['rev-parse', '--show-toplevel'])).trim());
-  final commonDir = await _realPath((await git
-          .run(['rev-parse', '--path-format=absolute', '--git-common-dir']))
-      .trim());
-  final mainRepo =
-      p.basename(commonDir) == '.git' ? p.dirname(commonDir) : topLevel;
-  final dir = p
-      .normalize(p.absolute(worktreeDir ?? defaultDeployWorktreeDir(mainRepo)));
-  final subPath = p.relative(await _realPath(root), from: topLevel);
+  final where = await _locate(root, git, worktreeDir);
+  final topLevel = where.topLevel;
+  final mainRepo = where.mainRepo;
+  final dir = where.dir;
+  final subPath = where.subPath;
 
   // Already running inside the deploy worktree: nothing to set up.
   if (await _samePath(topLevel, dir)) {
