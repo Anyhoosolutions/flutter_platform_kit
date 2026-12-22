@@ -15,6 +15,7 @@ workspace:
   - packages/anyhoo_design_system
   - packages/anyhoo_extension_methods
   - packages/anyhoo_firebase
+  - packages/anyhoo_firestore_rules
   - packages/anyhoo_form_builder_widgets
   - packages/anyhoo_image_selector
   - packages/anyhoo_logging

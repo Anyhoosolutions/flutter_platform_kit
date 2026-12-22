@@ -1,0 +1,10 @@
+// Needs: auth
+// A document carries `accessIds`, the ids of everyone who may read it.
+// Only Cloud Functions change that field (see anyhoo_collaboration_functions).
+function hasAccess(doc) {
+  return isAuthenticated() && request.auth.uid in doc.data.accessIds;
+}
+
+function accessIdsUnchanged() {
+  return request.resource.data.accessIds == resource.data.accessIds;
+}
