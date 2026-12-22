@@ -1,7 +1,10 @@
 /// The only Firestore surface the collaboration functions need.
 ///
-/// Each project's `FirestoreService` already has methods like these, so the
-/// adapter in the project is a few lines (see `docs/anyhoo_collaboration/README.md`).
+/// Paths are Firestore document paths (`recipes/r1/collaboration/info`), and the
+/// services rely on that nesting, so this is not a way to swap databases. It is the
+/// seam that lets the services run against [InMemoryDocumentStore] in tests.
+/// In a Cloud Function use `FirestoreDocumentStore` from
+/// `package:anyhoo_collaboration_functions/firestore.dart`.
 abstract interface class DocumentStore {
   /// Reads and converts a document. Throws when it does not exist.
   Future<T> getDocument<T>(

@@ -391,6 +391,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.0"
+  ffi_leak_tracker:
+    dependency: transitive
+    description:
+      name: ffi_leak_tracker
+      sha256: "4093d4ef9ca06ffe2786e73bfb25e22aa92112b9bb4ec941f11e3e6b61489a97"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.2"
   file:
     dependency: transitive
     description:
@@ -707,6 +715,62 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.5.0"
+  google_cloud:
+    dependency: transitive
+    description:
+      name: google_cloud
+      sha256: b385e20726ef5315d302c5933bfb728103116c5be2d3d17094b01a82da538c1f
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.5.0"
+  google_cloud_firestore:
+    dependency: transitive
+    description:
+      name: google_cloud_firestore
+      sha256: "9e47a14c05d64fc275dc40ccf976e0a6f72ae5f93bbc2bfd8595bfc685542057"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.6.0"
+  google_cloud_firestore_v1:
+    dependency: transitive
+    description:
+      name: google_cloud_firestore_v1
+      sha256: "9b974d44e8bb60d39ad28083c56fa2974fc7a106d9540231eadad5da04b015b8"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.5.5"
+  google_cloud_longrunning:
+    dependency: transitive
+    description:
+      name: google_cloud_longrunning
+      sha256: "19063c3e548777d27f6c28600e4ba3a663d96a240d66d05d1ff89d1367c06f42"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.5.5"
+  google_cloud_protobuf:
+    dependency: transitive
+    description:
+      name: google_cloud_protobuf
+      sha256: "5c09f29ac930089e0347e4e0212845b810025e7602b7f62d8708614dc4897947"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.5.5"
+  google_cloud_rpc:
+    dependency: transitive
+    description:
+      name: google_cloud_rpc
+      sha256: "397b41228b008f9ce6f5651f27e349bbad863ea9ef3f182aa20122fe98471c79"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.6.0"
+  google_cloud_type:
+    dependency: transitive
+    description:
+      name: google_cloud_type
+      sha256: fcc69119b062d59b4908f9348d3dd6389351e4be693715f74577606d35fadd32
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.5.5"
   google_identity_services_web:
     dependency: transitive
     description:
@@ -803,6 +867,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.3"
+  googleapis_auth:
+    dependency: transitive
+    description:
+      name: googleapis_auth
+      sha256: "2456534364fe2be73edb694a550daed1d29e9b88ebba2dae05e196c96db1e691"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.4.0"
   graphs:
     dependency: transitive
     description:
@@ -835,6 +907,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.6.0"
+  http2:
+    dependency: transitive
+    description:
+      name: http2
+      sha256: b53a9c7593fa2303ee84b9bf56a333994878b12f21853a211664163606cbc823
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.2.1"
   http_multi_server:
     dependency: transitive
     description:
@@ -951,10 +1031,10 @@ packages:
     dependency: transitive
     description:
       name: jni
-      sha256: f038e58b4dc2c9037f50e233175086337e0b305e356d28211bf55f21c504cbd3
+      sha256: d8a582a3d24d7445b96497f9b0a02c6b12d58f3d8100135c35f5b0d4a6e8fdc6
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.3"
+    version: "1.3.0"
   jni_flutter:
     dependency: transitive
     description:
@@ -1131,6 +1211,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.0"
+  package_info_plus:
+    dependency: transitive
+    description:
+      name: package_info_plus
+      sha256: "73ef2cd5c11a7548f9b7f6fc2a4f6113de2e64aa2a70de63feede95548822908"
+      url: "https://pub.dev"
+    source: hosted
+    version: "10.2.2"
+  package_info_plus_platform_interface:
+    dependency: transitive
+    description:
+      name: package_info_plus_platform_interface
+      sha256: db762cb2f4f25ee60fb6359773861b0f199e00b90d237bd85a76a1e806b46ef4
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.1.0"
   path:
     dependency: transitive
     description:
@@ -1323,6 +1419,78 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.0"
+  sentry:
+    dependency: transitive
+    description:
+      name: sentry
+      sha256: df62acaf0e380f79d3a6ded2b7d181cd99d8b9066acf89ce67f65daeb8fc1934
+      url: "https://pub.dev"
+    source: hosted
+    version: "10.9.0"
+  sentry_flutter:
+    dependency: transitive
+    description:
+      name: sentry_flutter
+      sha256: "499de825a0a997db93eefa76e49b7c24c1704ad9bf298b616d991f403ef690aa"
+      url: "https://pub.dev"
+    source: hosted
+    version: "10.9.0"
+  shared_preferences:
+    dependency: transitive
+    description:
+      name: shared_preferences
+      sha256: "1e85e0dccf5b4a016077fea7dfbb4a7cb39c759ac1596fcf60c06deadb7da91f"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.5.6"
+  shared_preferences_android:
+    dependency: transitive
+    description:
+      name: shared_preferences_android
+      sha256: "137dedccacb394b8f470d6c9b435ffc3d33faaa6ce2949c4f54a61007d64396d"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.5.5"
+  shared_preferences_foundation:
+    dependency: transitive
+    description:
+      name: shared_preferences_foundation
+      sha256: "2ec3934efa51e46117f23031cc141b8fc878e8525b94ec1ea4f7f586cf1b47ea"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.5.7"
+  shared_preferences_linux:
+    dependency: transitive
+    description:
+      name: shared_preferences_linux
+      sha256: "580abfd40f415611503cae30adf626e6656dfb2f0cee8f465ece7b6defb40f2f"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.4.1"
+  shared_preferences_platform_interface:
+    dependency: transitive
+    description:
+      name: shared_preferences_platform_interface
+      sha256: "649dc798a33931919ea356c4305c2d1f81619ea6e92244070b520187b5140ef9"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.4.2"
+  shared_preferences_web:
+    dependency: transitive
+    description:
+      name: shared_preferences_web
+      sha256: c49bd060261c9a3f0ff445892695d6212ff603ef3115edbb448509d407600019
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.4.3"
+  shared_preferences_windows:
+    dependency: transitive
+    description:
+      name: shared_preferences_windows
+      sha256: "94ef0f72b2d71bc3e700e025db3710911bd51a71cefb65cc609dd0d9a982e3c1"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.4.1"
   shelf:
     dependency: transitive
     description:
@@ -1712,6 +1880,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.24.0"
+  win32:
+    dependency: transitive
+    description:
+      name: win32
+      sha256: a0b93865d5644f11cf6a8c3f6db909f1ec168958b5805f6cc684adea957cd63d
+      url: "https://pub.dev"
+    source: hosted
+    version: "6.4.0"
   wkt_parser:
     dependency: transitive
     description:
