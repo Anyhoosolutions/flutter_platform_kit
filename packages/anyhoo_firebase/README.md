@@ -32,6 +32,9 @@ The host comes from `--dart-define=EMULATOR_HOST=...` (default `localhost`) and 
 - `resolveFirebaseOptions(flavorName:, useEmulator:, emulator:, staging:, prod:)` picks the options for the active
   flavor. Each option is a function, so only the one used is read (a generated `currentPlatform` throws on a platform
   the app was not configured for). The generated `firebase_options*.dart` files stay in the app.
+- `webAuthDomain(projectId: ...)` for the `authDomain` of the generated web options: the page's host if it is
+  `<project>.web.app` or `<project>.firebaseapp.com` (or in `extraHosts`), otherwise `<project>.firebaseapp.com`. A
+  custom domain must be under Authentication > Settings > Authorized domains.
 - `FirebaseServices.use(initializer)`, then `FirebaseServices.auth`, `.firestore` and `.storage` instead of
   `.instance`, so a second Firebase app for the emulator project id is respected. Without `use` (unit tests) they fall
   back to `.instance`.
