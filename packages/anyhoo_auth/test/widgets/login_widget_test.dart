@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 class _User implements AnyhooUser {
   _User(this.id, this.email);
 
+  @override
   final String id;
   final String email;
 
