@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// Test fixture: every fragment, used by a minimal "docs" collection so each helper can be exercised.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // @include auth
+    // @include access_ids
+    // @include collaboration
+
+    match /docs/{id} {
+      allow get: if hasAccess(resource);
+      allow create: if isOwner(request.resource.data.ownerId)
+        && request.resource.data.accessIds == [request.auth.uid];
+      allow update: if hasAccess(resource) && accessIdsUnchanged();
+
+      match /collaboration/info {
+        allow read, create: if canManageCollaboration(get(/databases/$(database)/documents/docs/$(id)).data.ownerId);
+        allow update: if canManageCollaboration(get(/databases/$(database)/documents/docs/$(id)).data.ownerId)
+          && collaborationRolesUnchanged()
+          && grantedByUnchanged();
+      }
+    }
+
+    match /me/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+  }
+}

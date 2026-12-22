@@ -1,0 +1,4 @@
+node_modules/
+rules-tests/.generated/
+firestore-debug.log
+ui-debug.log

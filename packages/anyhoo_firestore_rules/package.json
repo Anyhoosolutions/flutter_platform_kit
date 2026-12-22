@@ -1,0 +1,14 @@
+{
+  "name": "anyhoo-firestore-rules-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:rules": "dart run anyhoo_firestore_rules:build --input rules-tests/fixtures/app.rules --output rules-tests/.generated/firestore.rules",
+    "test": "npm run build:rules && firebase emulators:exec --only firestore --project demo-fragments \"vitest run\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "firebase": "^12.0.0",
+    "vitest": "^3.0.0"
+  }
+}

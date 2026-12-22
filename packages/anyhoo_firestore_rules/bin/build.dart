@@ -63,6 +63,7 @@ Future<void> main(List<String> args) async {
     }
     return;
   }
+  target.parent.createSync(recursive: true);
   target.writeAsStringSync(generated);
   stdout.writeln('Wrote $output from $input.');
 }
