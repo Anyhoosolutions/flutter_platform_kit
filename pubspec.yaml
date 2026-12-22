@@ -24,6 +24,7 @@ workspace:
   - packages/anyhoo_remote_config
   - packages/anyhoo_router
   - packages/anyhoo_search_bar
+  - packages/anyhoo_settings
   - packages/anyhoo_shimmer
   - packages/anyhoo_telemetry
   - packages/screenshot_kit
