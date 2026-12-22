@@ -18,6 +18,7 @@ workspace:
   - packages/anyhoo_firebase
   - packages/anyhoo_firestore_rules
   - packages/anyhoo_form_builder_widgets
+  - packages/anyhoo_functions_core
   - packages/anyhoo_image_selector
   - packages/anyhoo_logging
   - packages/anyhoo_map

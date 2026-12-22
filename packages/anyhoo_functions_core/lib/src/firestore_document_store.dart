@@ -1,4 +1,4 @@
-import 'package:anyhoo_collaboration_functions/src/document_store.dart';
+import 'package:anyhoo_functions_core/src/document_store.dart';
 import 'package:google_cloud_firestore/google_cloud_firestore.dart';
 
 /// A [DocumentStore] over Firestore, for Cloud Functions written in Dart.
@@ -34,6 +34,10 @@ class FirestoreDocumentStore implements DocumentStore {
   @override
   Future<void> updateDocument(String path, Map<String, dynamic> data) =>
       _firestore.doc(path).update(data);
+
+  @override
+  Future<void> createDocument(String path, Map<String, dynamic> data) =>
+      _firestore.doc(path).create(data);
 
   @override
   Future<void> setDocument(String path, Map<String, dynamic> data) =>

@@ -1,5 +1,5 @@
-import 'package:anyhoo_collaboration_functions/src/document_store.dart';
 import 'package:anyhoo_collaboration_models/anyhoo_collaboration_models.dart';
+import 'package:anyhoo_functions_core/anyhoo_functions_core.dart';
 import 'package:shelf/shelf.dart';
 
 /// Handles an invite that targets something other than a collaborative document,

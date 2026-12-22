@@ -1,6 +1,6 @@
-import 'package:anyhoo_collaboration_functions/src/document_store.dart';
+import 'package:anyhoo_functions_core/src/document_store.dart';
 
-/// A [DocumentStore] that keeps documents in a map. For tests, in this package and in apps.
+/// A [DocumentStore] that keeps documents in a map. For tests, in apps.
 class InMemoryDocumentStore implements DocumentStore {
   /// Document data by full path, such as `recipes/r1`.
   final Map<String, Map<String, dynamic>> documents = {};
@@ -30,6 +30,14 @@ class InMemoryDocumentStore implements DocumentStore {
       throw Exception('Document not found: $path');
     }
     documents[path] = {...existing, ...data};
+  }
+
+  @override
+  Future<void> createDocument(String path, Map<String, dynamic> data) async {
+    if (documents.containsKey(path)) {
+      throw Exception('Document already exists: $path');
+    }
+    documents[path] = Map<String, dynamic>.from(data);
   }
 
   @override
