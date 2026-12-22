@@ -11,3 +11,4 @@ export 'src/about/about_page.dart';
 export 'src/about/about_strings.dart';
 export 'src/about/build_info.dart';
 export 'src/about/debug_page.dart';
+export 'src/theme/theme_settings_section.dart';

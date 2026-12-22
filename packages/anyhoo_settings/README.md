@@ -1,7 +1,7 @@
 # anyhoo_settings
 
-Pages that nearly every Anyhoo app has: **profile**, and (coming in this package) a standard **about** page and a
-gated **debug** page. No dependency on any app, router or translation library: the app passes in strings and maps its
+Pages that nearly every Anyhoo app has: **profile**, a standard **about** page, a gated **debug** page and a
+**theme** settings section. The settings page itself stays in each app: it is a short list composing sections. No dependency on any app, router or translation library: the app passes in strings and maps its
 own user type.
 
 ## Profile
@@ -57,3 +57,49 @@ BlocProvider(
   ),
 );
 ```
+
+## About and debug
+
+`AboutPage` shows the version, build date, a licenses button and your own `extraSections` (links, contact). Map
+your version model once: `BuildInfo(version:, buildDate:, commitHash:, branch:)`.
+
+The debug page is reached from About and hidden from most people:
+
+| Situation | Debug entry |
+| --- | --- |
+| Debug build (`alwaysShowDebug: kDebugMode`) | always shown |
+| `debugAvailable: true` (your remote flag allows this user) | shown after 7 taps on the version, for this visit |
+| otherwise | tapping the version does nothing |
+
+```dart
+AboutPage(
+  strings: aboutStrings(t),
+  build: BuildInfo(version: v.version, buildDate: v.buildDate, commitHash: v.commitHash, branch: v.branch),
+  debugAvailable: remoteConfig.debugToolsEnabled,
+  alwaysShowDebug: kDebugMode,
+  onOpenDebug: () => context.push('/about/debug'),
+);
+
+DebugPage(
+  strings: debugStrings(t),
+  build: build,
+  loadBackend: () => fetchBackendBuildInfo(), // null if the build has no backend address
+  extraSections: [TelemetryDebugSection(tester: tester, strings: telemetryStrings(t))],
+);
+```
+
+`TelemetryDebugSection` comes from `anyhoo_telemetry`: buttons to send a test event, a test error (Sentry and
+Crashlytics non-fatal) and a confirmed forced crash. Everything it sends is named `debug_test` or
+`TelemetryTestError`, so it can be filtered out of the dashboards.
+
+## Theme settings
+
+```dart
+ThemeSettingsSection<AppThemeVariant>(
+  strings: themeStrings(t),
+  variants: AppThemeVariant.values,
+  variantLabel: (variant) => switch (variant) { ... },
+);
+```
+
+Needs a `ThemeSettingsCubit<AppThemeVariant>` from `anyhoo_app_shell` above it.

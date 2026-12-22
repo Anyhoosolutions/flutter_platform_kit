@@ -10,6 +10,8 @@ environment:
   flutter: ">=3.47.4 " # Or the corresponding Flutter version
 
 dependencies:
+  anyhoo_app_shell:
+    path: ../anyhoo_app_shell
   anyhoo_auth:
     path: ../anyhoo_auth
   anyhoo_design_system:
