@@ -1,3 +1,7 @@
+## 0.0.24
+
+* Add `cloudFunctionUri`: the URL of an HTTP Cloud Function on the functions emulator or from the deployed Gen2 URL, with a clear error when the deployed URL is not configured
+
 ## 0.0.23
 
 * Add `EmulatorFirebaseOptions(projectId)` (placeholder options for the emulator, one `demo-` project id per app) and `resolveFirebaseOptions` (emulator, staging or prod options for the active flavor)
