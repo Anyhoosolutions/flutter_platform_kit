@@ -6,6 +6,7 @@ environment:
   sdk: ^3.9.0
 
 workspace:
+  - packages/anyhoo_app_shell
   - packages/anyhoo_auth
   - packages/anyhoo_collaboration_functions
   - packages/anyhoo_collaboration_models
@@ -21,6 +22,7 @@ workspace:
   - packages/anyhoo_router
   - packages/anyhoo_search_bar
   - packages/anyhoo_shimmer
+  - packages/anyhoo_telemetry
   - packages/screenshot_kit
   - packages/anyhoo_widget_extension_methods
   - packages/widgetbook_wrappers
