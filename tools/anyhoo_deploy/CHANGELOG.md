@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.1
+
+- Says where it deploys: `plan` / `--dry-run` print a `Deploys:` line (the
+  worktree path and commit, "created on first use" if it is new, or the current
+  directory with `--in-place`) and add a `deployFrom` object to the JSON plan.
+  A real run starts with a `log` event carrying the same path, so it lands in
+  the deploy log. Dry runs create nothing and now accept `--commit`; under
+  GitButler without it the plan notes that `--commit` is needed.
+
 ## 0.10.0
 
 - `build`, `deploy` and `release` now deploy from a **separate git worktree**
@@ -16,12 +25,6 @@
     `plan` and `--dry-run` always do.
   - `--worktree-dir` chooses another folder. `deploy` (upload only) uses the
     existing worktree where `build` ran.
-- Says where it deploys: `plan` / `--dry-run` print a `Deploys:` line (the
-  worktree path and commit, "created on first use" if it is new, or the current
-  directory with `--in-place`) and add a `deployFrom` object to the JSON plan.
-  A real run starts with a `log` event carrying the same path, so it lands in
-  the deploy log. Dry runs create nothing and now accept `--commit`; under
-  GitButler without it the plan notes that `--commit` is needed.
 - Age key lookup for the worktree, which has only committed files: `age-key.txt`
   in the checkout, `SOPS_AGE_KEY` / `SOPS_AGE_KEY_FILE`, `secrets.age_key_file`
   (new, optional), `age-key.txt` in the main checkout, then
