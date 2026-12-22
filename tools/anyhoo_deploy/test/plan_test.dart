@@ -240,6 +240,37 @@ flavors:
         () => plan(DeployTarget.ios, flavor: 'staging'), throwsArgumentError);
   });
 
+  test('render and json say where the deploy will run', () {
+    final base = plan(DeployTarget.web);
+    expect(base.render(), isNot(contains('Deploys:')));
+    expect(base.toJson(), isNot(contains('deployFrom')));
+
+    final inWorktree = base.withCheckout(const DeployCheckoutPlan.worktree(
+        root: '/w/.anyhoo-worktrees/app',
+        commit: 'abcdef0123456',
+        exists: false));
+    expect(
+        inWorktree.render(),
+        contains('Deploys:  worktree /w/.anyhoo-worktrees/app at commit '
+            'abcdef0 (created on first use)'));
+    expect(inWorktree.toJson()['deployFrom'], {
+      'mode': 'worktree',
+      'root': '/w/.anyhoo-worktrees/app',
+      'commit': 'abcdef0123456',
+      'exists': false,
+    });
+    // Survives `only`, which `build` and `deploy` use.
+    expect(inWorktree.only({PlanPhase.build}).toJson(), contains('deployFrom'));
+
+    final needsCommit = base.withCheckout(const DeployCheckoutPlan.worktree(
+        root: '/w', commit: null, exists: false, note: 'pass --commit'));
+    expect(needsCommit.render(), contains('Note:     pass --commit'));
+
+    final inPlace =
+        base.withCheckout(const DeployCheckoutPlan.inPlace('/repo'));
+    expect(inPlace.render(), contains('Deploys:  the current directory'));
+  });
+
   test('render flags a dirty tree and warnings; json carries the tool version',
       () {
     final p = plan(DeployTarget.android,

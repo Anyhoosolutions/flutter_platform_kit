@@ -130,6 +130,70 @@ void main() {
       expect(c.root, wtDir);
     });
 
+    test('describing a deploy creates nothing and says where it will run',
+        () async {
+      final first = await commit('a.txt', 'one');
+      final d = await describeDeployCheckout(
+        root: repo,
+        git: git,
+        gitIn: (d) => ProcessGitClient(workingDirectory: d),
+        worktreeDir: wtDir,
+      );
+      expect(Directory(wtDir).existsSync(), isFalse);
+      expect(d.worktree, isTrue);
+      expect(d.root, wtDir);
+      expect(d.commit, first);
+      expect(d.exists, isFalse);
+      expect(d.describe(), contains(wtDir));
+      expect(d.describe(), contains('created on first use'));
+      expect(d.toJson(), containsPair('mode', 'worktree'));
+
+      await prepare();
+      final after = await describeDeployCheckout(
+        root: repo,
+        git: git,
+        gitIn: (d) => ProcessGitClient(workingDirectory: d),
+        worktreeDir: wtDir,
+      );
+      expect(after.exists, isTrue);
+      expect(after.describe(), isNot(contains('created on first use')));
+    });
+
+    test('describing under GitButler explains that --commit is needed',
+        () async {
+      await commit('a.txt', 'one');
+      await g(['checkout', '-q', '-b', 'gitbutler/workspace']);
+      final d = await describeDeployCheckout(
+        root: repo,
+        git: git,
+        gitIn: (d) => ProcessGitClient(workingDirectory: d),
+        worktreeDir: wtDir,
+      );
+      expect(d.commit, isNull);
+      expect(d.note, contains('--commit'));
+      expect(Directory(wtDir).existsSync(), isFalse);
+    });
+
+    test('describing `deploy` reports the commit the worktree has', () async {
+      final first = await commit('a.txt', 'one');
+      await prepare();
+      await commit('a.txt', 'two');
+      final d = await describeDeployCheckout(
+        root: repo,
+        git: git,
+        gitIn: (d) => ProcessGitClient(workingDirectory: d),
+        worktreeDir: wtDir,
+        useExisting: true,
+      );
+      expect(d.commit, first);
+    });
+
+    test('in place is described as the current directory', () {
+      const d = DeployCheckoutPlan.inPlace('/repo');
+      expect(d.describe(), contains('/repo'));
+      expect(d.toJson(), {'mode': 'in-place', 'root': '/repo'});
+    });
+
     test('running inside the deploy worktree changes nothing', () async {
       final first = await commit('a.txt', 'one');
       await prepare();

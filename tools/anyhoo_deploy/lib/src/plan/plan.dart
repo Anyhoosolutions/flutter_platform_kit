@@ -1,5 +1,6 @@
 import '../config/deploy_config.dart';
 import '../config/target.dart';
+import '../git/deploy_checkout.dart';
 import '../git/git_client.dart';
 import '../release/tag_trigger.dart';
 import '../run/build_environment.dart';
@@ -145,17 +146,26 @@ class DeployRequest {
 }
 
 class DeployPlan {
-  const DeployPlan({required this.request, required this.steps});
+  const DeployPlan({required this.request, required this.steps, this.checkout});
 
   final DeployRequest request;
   final List<PlanStep> steps;
+
+  /// Where the deploy will run (a worktree at a commit, or the current
+  /// directory). Null when not worked out.
+  final DeployCheckoutPlan? checkout;
 
   Iterable<PlanStep> phase(PlanPhase p) => steps.where((s) => s.phase == p);
 
   /// Plan restricted to some phases, e.g. only build for `anyhoo_deploy build`.
   DeployPlan only(Set<PlanPhase> phases) => DeployPlan(
       request: request,
+      checkout: checkout,
       steps: steps.where((s) => phases.contains(s.phase)).toList());
+
+  /// Same plan, with where it will run.
+  DeployPlan withCheckout(DeployCheckoutPlan? checkout) =>
+      DeployPlan(request: request, steps: steps, checkout: checkout);
 
   Map<String, Object?> toJson() => {
         'tool': 'anyhoo_deploy',
@@ -167,6 +177,7 @@ class DeployPlan {
         'commit': request.git.commit,
         'branch': request.git.branch,
         'dirty': request.git.dirty,
+        if (checkout != null) 'deployFrom': checkout!.toJson(),
         'steps': [for (final s in steps) s.toJson()],
       };
 
@@ -182,8 +193,10 @@ class DeployPlan {
       ..writeln('Version:  ${r.versionLabel}'
           '${_buildSourceNote(r.buildNumber)}')
       ..writeln('Commit:   ${r.git.shortCommit} on ${r.git.branch}'
-          '${r.git.dirty ? '  ** uncommitted changes **' : ''}')
-      ..writeln();
+          '${r.git.dirty ? '  ** uncommitted changes **' : ''}');
+    if (checkout != null) b.writeln('Deploys:  ${checkout!.describe()}');
+    if (checkout?.note != null) b.writeln('Note:     ${checkout!.note}');
+    b.writeln();
     final warning = r.buildNumber?.warning;
     if (warning != null) b.writeln('Warning:  $warning\n');
     for (var i = 0; i < steps.length; i++) {
