@@ -20,6 +20,7 @@ workspace:
   - packages/anyhoo_image_selector
   - packages/anyhoo_logging
   - packages/anyhoo_map
+  - packages/anyhoo_onboarding
   - packages/anyhoo_remote_config
   - packages/anyhoo_router
   - packages/anyhoo_search_bar
