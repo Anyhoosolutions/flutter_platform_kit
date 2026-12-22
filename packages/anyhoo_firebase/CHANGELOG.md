@@ -1,3 +1,8 @@
+## 0.0.23
+
+* Add `EmulatorFirebaseOptions(projectId)` (placeholder options for the emulator, one `demo-` project id per app) and `resolveFirebaseOptions` (emulator, staging or prod options for the active flavor)
+* Add `FirebaseServices`: the Auth, Firestore and Storage instances of the `FirebaseInitializer`, falling back to `.instance` in tests
+
 ## 0.0.22
 
 * Add `initializeFirebase` and `standardEmulatorConfig`: the Firebase start-up every app copied (emulator config from `EMULATOR_HOST` / `EMULATOR_PROJECT_ID`, then `FirebaseInitializer.initialize`). Call it from `AppEnvironment.initializeInfrastructure`; options and emulator ports stay in the app

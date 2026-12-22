@@ -25,6 +25,17 @@ The host comes from `--dart-define=EMULATOR_HOST=...` (default `localhost`) and 
 `--dart-define=EMULATOR_PROJECT_ID=...`. With `arguments.useFakeData` nothing starts. Telemetry
 (`Telemetry.attachFirebase`) is a separate call in the app, so this package does not depend on it.
 
+### Options and instances
+
+- `EmulatorFirebaseOptions('demo-myapp').currentPlatform` gives placeholder options for the emulator. Use one `demo-`
+  project id per app.
+- `resolveFirebaseOptions(flavorName:, useEmulator:, emulator:, staging:, prod:)` picks the options for the active
+  flavor. Each option is a function, so only the one used is read (a generated `currentPlatform` throws on a platform
+  the app was not configured for). The generated `firebase_options*.dart` files stay in the app.
+- `FirebaseServices.use(initializer)`, then `FirebaseServices.auth`, `.firestore` and `.storage` instead of
+  `.instance`, so a second Firebase app for the emulator project id is respected. Without `use` (unit tests) they fall
+  back to `.instance`.
+
 ### Emulator project id
 
 `EmulatorConfig.emulatorProjectId` is optional. When the emulator is enabled and this is set, `FirebaseInitializer.initialize` keeps the `FirebaseOptions` you passed in and replaces only `projectId`. Auth, Firestore, and Storage still use the default app. When it is null or blank, the project id from `FirebaseOptions` is unchanged.
