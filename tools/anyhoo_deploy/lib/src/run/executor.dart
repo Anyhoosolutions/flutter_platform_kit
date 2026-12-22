@@ -59,6 +59,7 @@ class Executor {
     required this.runner,
     required this.emit,
     this.processEnvironment = const {},
+    this.extraEnvironment = const {},
     this.decryptScript,
     this.notesOverride,
     this.force = false,
@@ -72,6 +73,9 @@ class Executor {
 
   /// The process environment (used for GITHUB_STEP_SUMMARY).
   final Map<String, String> processEnvironment;
+
+  /// Added to every step's environment (e.g. `SOPS_AGE_KEY_FILE`).
+  final Map<String, String> extraEnvironment;
 
   /// Absolute path of the kit's decrypt script (for [decryptScriptToken]).
   final String? decryptScript;
@@ -166,6 +170,7 @@ class Executor {
   }
 
   Map<String, String> _environmentFor(PlanStep step) => {
+        ...extraEnvironment,
         for (final e in step.environment.entries)
           // Relative to the repo root in the plan; commands run elsewhere.
           e.key: e.key == 'GOOGLE_APPLICATION_CREDENTIALS'

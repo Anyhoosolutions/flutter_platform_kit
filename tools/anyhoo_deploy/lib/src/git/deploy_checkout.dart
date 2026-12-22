@@ -1,0 +1,265 @@
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+
+import 'git_client.dart';
+
+/// Raised when a deploy checkout cannot be prepared. The message is meant for
+/// the person at the terminal.
+class DeployCheckoutException implements Exception {
+  DeployCheckoutException(this.message);
+  final String message;
+  @override
+  String toString() => message;
+}
+
+/// The directory a deploy runs in.
+class DeployCheckout {
+  const DeployCheckout({
+    required this.root,
+    required this.commit,
+    required this.worktree,
+    required this.mainRepo,
+    this.warnings = const [],
+  });
+
+  /// Repository root to deploy from (the worktree's, or the original).
+  final String root;
+
+  /// The commit being deployed.
+  final String commit;
+
+  /// True when [root] is the separate deploy worktree.
+  final bool worktree;
+
+  /// The main checkout (the same folder from any worktree). Its name is the
+  /// project name used to find the age key.
+  final String mainRepo;
+
+  final List<String> warnings;
+
+  String get shortCommit => commit.length > 7 ? commit.substring(0, 7) : commit;
+}
+
+/// Where deploy worktrees live by default: `<repo parent>/.anyhoo-worktrees/<repo>`.
+/// Next to the repo (not in it), so `git status` stays clean and the folder is
+/// the same no matter which worktree the deploy was started from.
+String defaultDeployWorktreeDir(String mainRepo) =>
+    p.join(p.dirname(mainRepo), '.anyhoo-worktrees', p.basename(mainRepo));
+
+/// Reports whether [branch] is a GitButler workspace branch, whose HEAD is a
+/// merge of every applied branch, so it is not something to deploy.
+bool isGitButlerWorkspace(String branch) => branch.startsWith('gitbutler/');
+
+/// Prepares a separate checkout of one commit to deploy from.
+///
+/// A deploy can then run while the main checkout keeps its running emulators
+/// and `build_runner watch` (they lock `.dart_tool`), and a deploy never picks
+/// up uncommitted changes. The deploy worktree is reused between deploys, so
+/// ignored files such as `.dart_tool` and `build/` stay cached.
+///
+/// [ref] is anything git can resolve to a commit (hash, branch, tag). Without
+/// it the current `HEAD` is used, except under GitButler, where `HEAD` is the
+/// workspace merge commit and a ref must be given.
+///
+/// With [create] false the worktree must already exist and is used as it is
+/// (for `deploy`, which uploads what an earlier `build` made there).
+Future<DeployCheckout> prepareDeployCheckout({
+  required String root,
+  required GitClient git,
+  required GitClient Function(String directory) gitIn,
+  String? ref,
+  String? worktreeDir,
+  bool create = true,
+}) async {
+  final topLevel =
+      await _realPath((await git.run(['rev-parse', '--show-toplevel'])).trim());
+  final commonDir = await _realPath((await git
+          .run(['rev-parse', '--path-format=absolute', '--git-common-dir']))
+      .trim());
+  final mainRepo =
+      p.basename(commonDir) == '.git' ? p.dirname(commonDir) : topLevel;
+  final dir = p
+      .normalize(p.absolute(worktreeDir ?? defaultDeployWorktreeDir(mainRepo)));
+  final subPath = p.relative(await _realPath(root), from: topLevel);
+
+  // Already running inside the deploy worktree: nothing to set up.
+  if (await _samePath(topLevel, dir)) {
+    final head = (await git.run(['rev-parse', 'HEAD'])).trim();
+    return DeployCheckout(
+        root: root, commit: head, worktree: true, mainRepo: mainRepo);
+  }
+
+  if (!create) {
+    if (!Directory(dir).existsSync()) {
+      throw DeployCheckoutException(
+          'No deploy worktree at $dir. Run `build` first, or `release`, or '
+          'pass --in-place to deploy the current directory.');
+    }
+    final wt = gitIn(dir);
+    final head = (await wt.run(['rev-parse', 'HEAD'])).trim();
+    return DeployCheckout(
+        root: p.normalize(p.join(dir, subPath)),
+        commit: head,
+        worktree: true,
+        mainRepo: mainRepo);
+  }
+
+  final warnings = <String>[];
+  String target;
+  if (ref == null) {
+    final branch = (await git.run(['branch', '--show-current'])).trim();
+    if (isGitButlerWorkspace(branch)) {
+      throw DeployCheckoutException(
+          'HEAD is the GitButler workspace ($branch), a merge of every applied '
+          'branch, so it is not a commit to deploy.\n'
+          'Pass the commit or branch to deploy: --commit <hash|branch>. '
+          'A branch tip includes the branches it is stacked on, and nothing '
+          'from unrelated applied branches.');
+    }
+    target = 'HEAD';
+    final status = (await git.run(['status', '--porcelain'])).trim();
+    if (status.isNotEmpty) {
+      warnings.add('Uncommitted changes are not part of this deploy: only '
+          'commits are. Commit them first, or pass --in-place.');
+    }
+  } else {
+    target = ref;
+  }
+
+  final String commit;
+  try {
+    commit =
+        (await git.run(['rev-parse', '--verify', '$target^{commit}'])).trim();
+  } on GitException {
+    throw DeployCheckoutException(
+        '"$target" is not a commit in this repository.');
+  }
+
+  final registered = await _isRegisteredWorktree(git, dir);
+  if (!registered) {
+    if (FileSystemEntity.typeSync(dir) != FileSystemEntityType.notFound) {
+      throw DeployCheckoutException(
+          '$dir exists but is not a git worktree of this repository. Move it '
+          'away or choose another folder with --worktree-dir.');
+    }
+    Directory(p.dirname(dir)).createSync(recursive: true);
+    await git.run(['worktree', 'add', '--detach', dir, commit]);
+  } else {
+    final wt = gitIn(dir);
+    // Scratch checkout: tracked edits and untracked, non-ignored files from an
+    // earlier run must not leak into this deploy. Ignored files (caches,
+    // decrypted secrets) are kept.
+    await wt.run(['checkout', '--detach', '--force', commit]);
+    await wt.run(['clean', '-fd']);
+  }
+
+  return DeployCheckout(
+    root: p.normalize(p.join(dir, subPath)),
+    commit: commit,
+    worktree: true,
+    mainRepo: mainRepo,
+    warnings: warnings,
+  );
+}
+
+Future<bool> _isRegisteredWorktree(GitClient git, String dir) async {
+  final listing = await git.run(['worktree', 'list', '--porcelain']);
+  for (final line in listing.split('\n')) {
+    if (!line.startsWith('worktree ')) continue;
+    if (await _samePath(line.substring('worktree '.length).trim(), dir)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+Future<bool> _samePath(String a, String b) async =>
+    await _realPath(a) == await _realPath(b);
+
+/// Resolves symlinks when the path exists (macOS `/var` vs `/private/var`).
+Future<String> _realPath(String path) async {
+  try {
+    return await Directory(path).resolveSymbolicLinks();
+  } on FileSystemException {
+    return p.normalize(path);
+  }
+}
+
+/// Where a project's age key was found, and what was searched.
+class AgeKeyResolution {
+  const AgeKeyResolution(
+      {this.keyFile, this.provided = false, this.searched = const []});
+
+  /// File to export as `SOPS_AGE_KEY_FILE`, when one was located.
+  final String? keyFile;
+
+  /// The key is already available to the decrypt script (an `age-key.txt` in
+  /// the checkout, or `SOPS_AGE_KEY` / `SOPS_AGE_KEY_FILE` in the environment).
+  final bool provided;
+
+  /// Locations looked at, for the message when nothing was found.
+  final List<String> searched;
+
+  bool get found => provided || keyFile != null;
+}
+
+/// Finds the age key for one project, so a deploy worktree (which only has
+/// committed files) can still decrypt the secrets.
+///
+/// Every project has its own key, so the shared fallback is named after the
+/// project: `~/.config/anyhoo/<project>-age-key.txt`. Order:
+///
+/// 1. `age-key.txt` in the checkout (the decrypt script reads this itself)
+/// 2. `SOPS_AGE_KEY` or `SOPS_AGE_KEY_FILE` in the environment
+/// 3. `secrets.age_key_file` from the deploy config (`~` and paths relative to
+///    the main checkout work)
+/// 4. `age-key.txt` in the main checkout (git-ignored, never committed)
+/// 5. `~/.config/anyhoo/<project>-age-key.txt`
+///
+/// [project] is the main checkout's folder name, the same from any worktree.
+AgeKeyResolution resolveAgeKey({
+  required String root,
+  required String mainRepo,
+  required String project,
+  required Map<String, String> environment,
+  String? configured,
+  String? home,
+}) {
+  final searched = <String>[];
+  if (File(p.join(root, 'age-key.txt')).existsSync()) {
+    return const AgeKeyResolution(provided: true);
+  }
+  searched.add(p.join(root, 'age-key.txt'));
+
+  final key = environment['SOPS_AGE_KEY'];
+  final keyFile = environment['SOPS_AGE_KEY_FILE'];
+  if ((key != null && key.isNotEmpty) ||
+      (keyFile != null && keyFile.isNotEmpty)) {
+    return const AgeKeyResolution(provided: true);
+  }
+  searched.add(r'$SOPS_AGE_KEY or $SOPS_AGE_KEY_FILE');
+
+  final candidates = <String>[];
+  if (configured != null && configured.isNotEmpty) {
+    candidates.add(_expand(configured, mainRepo, home));
+  }
+  candidates.add(p.join(mainRepo, 'age-key.txt'));
+  if (home != null) {
+    candidates.add(p.join(home, '.config', 'anyhoo', '$project-age-key.txt'));
+  }
+  for (final c in candidates) {
+    if (File(c).existsSync()) {
+      return AgeKeyResolution(keyFile: c, searched: searched);
+    }
+    searched.add(c);
+  }
+  return AgeKeyResolution(searched: searched);
+}
+
+String _expand(String path, String mainRepo, String? home) {
+  if (path == '~' || path.startsWith('~/')) {
+    return p.join(home ?? '', path.length > 2 ? path.substring(2) : '');
+  }
+  return p.isAbsolute(path) ? path : p.join(mainRepo, path);
+}

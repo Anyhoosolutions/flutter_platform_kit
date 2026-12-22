@@ -4,6 +4,7 @@ library;
 export 'src/config/config_issue.dart';
 export 'src/config/deploy_config.dart';
 export 'src/config/target.dart';
+export 'src/git/deploy_checkout.dart';
 export 'src/git/git_client.dart';
 export 'src/plan/plan.dart';
 export 'src/release/release_notes.dart';

@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import '../config/config_issue.dart';
 import '../config/deploy_config.dart';
 import '../config/target.dart';
+import '../git/deploy_checkout.dart';
 import '../git/git_client.dart';
 import '../plan/plan.dart';
 import '../release/release_notes.dart';
@@ -50,7 +51,11 @@ abstract class BaseCommand extends Command<int> {
           defaultsTo: defaultConfigPath);
   }
 
-  String get root => argResults!['root'] as String;
+  String? _rootOverride;
+
+  /// The repository root, or the deploy worktree once one is prepared.
+  String get root => _rootOverride ?? argResults!['root'] as String;
+  set root(String value) => _rootOverride = value;
   String get configFile => p.join(root, argResults!['config'] as String);
 
   DeployConfig loadConfig({bool allowPlaceholders = false}) =>
@@ -142,6 +147,18 @@ class RunCommand extends BaseCommand {
       ..addFlag('force',
           negatable: false,
           help: 'Publish Remote Config even if it was changed in the console.')
+      ..addOption('commit',
+          help: 'Commit, branch or tag to deploy from the worktree '
+              '(default: HEAD; required under GitButler, where HEAD is the '
+              'workspace merge). A branch tip includes the branches it is '
+              'stacked on.')
+      ..addOption('worktree-dir',
+          help: 'Folder for the deploy worktree '
+              '(default: <repo parent>/.anyhoo-worktrees/<repo>).')
+      ..addFlag('in-place',
+          negatable: false,
+          help: 'Deploy the current directory, uncommitted changes and all, '
+              'instead of a clean worktree. Always the case in CI.')
       ..addFlag('firebase-force',
           negatable: false,
           help: 'Pass --force to the backend `firebase deploy` (lets it delete '
@@ -188,11 +205,16 @@ class RunCommand extends BaseCommand {
 
   @override
   Future<int> run() async {
-    final config = loadConfig();
     final target = parseTarget(argResults!['target'] as String);
     final flavorName = argResults!['flavor'] as String?;
     final json = argResults!['json'] as bool;
     final environment = BuildEnvironment.fromMap(Platform.environment);
+    // Before the config is read: it comes from the commit being deployed.
+    final checkout = await _prepareCheckout();
+    final config = loadConfig();
+    final ageKey = checkout == null
+        ? const AgeKeyResolution(provided: true)
+        : _findAgeKey(checkout, config);
     final git = ProcessGitClient(workingDirectory: root);
 
     TagTrigger? tag;
@@ -266,6 +288,9 @@ class RunCommand extends BaseCommand {
       runner: SystemProcessRunner(),
       emit: emit,
       processEnvironment: Platform.environment,
+      extraEnvironment: {
+        if (ageKey.keyFile != null) 'SOPS_AGE_KEY_FILE': ageKey.keyFile!,
+      },
       decryptScript: findDecryptScript(),
       notesOverride: _notesOverride(),
       force: argResults!['force'] as bool,
@@ -314,6 +339,80 @@ class RunCommand extends BaseCommand {
       _writeManifest(request, result);
     }
     return result.success ? 0 : 1;
+  }
+
+  /// Whether this run deploys from a separate worktree: the default for
+  /// `build`, `deploy` and `release` on a developer machine. CI already has a
+  /// clean checkout, and `plan` / `--dry-run` only read.
+  bool get _wantsWorktree {
+    if (kind == RunKind.plan || _dryRun) return false;
+    if (argResults!['in-place'] as bool) return false;
+    final env = Platform.environment;
+    return env['CI'] != 'true' && env['GITHUB_ACTIONS'] != 'true';
+  }
+
+  /// Sets up the deploy worktree and points [root] at it. Null when deploying
+  /// the current directory.
+  Future<DeployCheckout?> _prepareCheckout() async {
+    final commit = argResults!['commit'] as String?;
+    if (!_wantsWorktree) {
+      if (commit != null) {
+        throw UsageException(
+            '--commit needs a deploy worktree, which is not used here '
+            '(--in-place, CI, plan and --dry-run deploy the current directory).',
+            usage);
+      }
+      return null;
+    }
+    if (kind == RunKind.deploy && commit != null) {
+      throw UsageException(
+          '`deploy` uploads what `build` made in the worktree; the commit was '
+          'chosen then. Pass --commit to `build` or use `release`.',
+          usage);
+    }
+    final DeployCheckout checkout;
+    try {
+      checkout = await prepareDeployCheckout(
+        root: root,
+        git: ProcessGitClient(workingDirectory: root),
+        gitIn: (dir) => ProcessGitClient(workingDirectory: dir),
+        ref: commit,
+        worktreeDir: argResults!['worktree-dir'] as String?,
+        create: kind != RunKind.deploy,
+      );
+    } on DeployCheckoutException catch (e) {
+      throw UsageException(e.message, usage);
+    } on GitException catch (e) {
+      throw UsageException('$e', usage);
+    }
+    for (final w in checkout.warnings) {
+      stderr.writeln('Note: $w');
+    }
+    stderr.writeln('Deploying commit ${checkout.shortCommit} from the worktree '
+        '${checkout.root} (your current directory is not touched).');
+    root = checkout.root;
+    return checkout;
+  }
+
+  /// Finds the project's age key for a worktree, which has only committed
+  /// files. Warns (does not fail) when none is found: sops may still have a
+  /// default key file of its own.
+  AgeKeyResolution _findAgeKey(DeployCheckout checkout, DeployConfig config) {
+    final result = resolveAgeKey(
+      root: root,
+      mainRepo: checkout.mainRepo,
+      project: p.basename(checkout.mainRepo),
+      environment: Platform.environment,
+      configured: config.secrets.ageKeyFile,
+      home: Platform.environment['HOME'],
+    );
+    if (config.secrets.decrypt && !result.found) {
+      stderr.writeln('Warning: no age key found, so decrypting secrets will '
+          'probably fail. Looked in:\n  ${result.searched.join('\n  ')}\n'
+          'Put the key in one of those, or set secrets.age_key_file in '
+          '.anyhoo/deploy.yaml.');
+    }
+    return result;
   }
 
   String? _notesOverride() {
