@@ -13,6 +13,7 @@ void main() {
 
 // Test implementation
 class TestUser implements AnyhooUser {
+  @override
   final String id;
   final String email;
 

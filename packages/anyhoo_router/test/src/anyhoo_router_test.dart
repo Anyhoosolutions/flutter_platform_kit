@@ -441,6 +441,7 @@ void main() {
 class MockAuthCubit extends Mock implements AnyhooAuthCubit<TestUser> {}
 
 class TestUser implements AnyhooUser {
+  @override
   final String id;
   final String email;
 
