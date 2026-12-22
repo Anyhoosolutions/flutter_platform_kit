@@ -20,7 +20,7 @@ enum GeocodingFailure {
 class GeocodingException implements Exception {
   const GeocodingException(this.failure, [this.message]);
 
-  /// Maps a `searchAddresses` error response (see `anyhoo_geocoding_functions`).
+  /// Maps a `searchAddresses` error response (see `anyhoo_address_search_functions`).
   factory GeocodingException.fromResponse(int statusCode, String body) {
     final message = _errorFrom(body);
     return switch (statusCode) {

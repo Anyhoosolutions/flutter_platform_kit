@@ -1,7 +1,7 @@
 # anyhoo_address_search
 
 Address search for Flutter apps. A bottom sheet lets the user type an address and returns the place they
-tap. It talks to the `searchAddresses` function from `anyhoo_geocoding_functions`.
+tap. It talks to the `searchAddresses` function from `anyhoo_address_search_functions`.
 
 Searches only run when the user taps Search, because every search counts against the daily `geocoding`
 quota. The sheet shows a specific message when the user or global limit is reached.

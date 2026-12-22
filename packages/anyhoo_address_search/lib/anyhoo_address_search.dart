@@ -1,7 +1,7 @@
 /// Address search for Flutter apps: a repository for the `searchAddresses` function, a cubit and a
 /// bottom sheet that returns the place the user taps.
 ///
-/// The backend is `anyhoo_geocoding_functions`.
+/// The backend is `anyhoo_address_search_functions`.
 library;
 
 export 'src/address_search_keys.dart';
