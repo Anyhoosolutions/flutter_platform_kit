@@ -1,3 +1,9 @@
+## 0.0.6
+
+* Added `AnyhooPalettes`: the navy, forest, sunset and plum palettes (light and dark) that apps were copying.
+  Each app keeps its own theme enum and picks from these, plus any palette only it uses.
+* Added `AnyhooTheme.withMenuStyling`: card-coloured popup menus, dropdown overlays and menu anchors with a hairline border.
+
 ## 0.0.5
 
 * Added `PaletteSpec`: build a full `AppColors` from about twenty colours with
