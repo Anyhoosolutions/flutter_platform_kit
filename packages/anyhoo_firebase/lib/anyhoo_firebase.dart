@@ -6,6 +6,7 @@
 library anyhoo_firebase;
 
 export 'src/config/firebase_initializer.dart';
+export 'src/config/cloud_function_uri.dart';
 export 'src/config/emulator_config.dart';
 export 'src/config/emulator_firebase_options.dart';
 export 'src/config/initialize_firebase.dart';
