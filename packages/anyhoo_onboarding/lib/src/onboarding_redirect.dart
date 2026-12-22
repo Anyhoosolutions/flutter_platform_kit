@@ -78,11 +78,12 @@ String? safeRedirectTarget(String? from, {Set<String> authFlowPaths = const {'/l
   if (from == null || !from.startsWith('/') || from.startsWith('//') || from.contains(r'\')) return null;
   final uri = Uri.tryParse(from);
   if (uri == null || uri.hasScheme || uri.hasAuthority) return null;
-  if (authFlowPaths.contains(_normalizePath(uri.path))) return null;
+  if (authFlowPaths.contains(normalizeRoutePath(uri.path))) return null;
   return from;
 }
 
-String _normalizePath(String path) {
+/// Lower-cases [path] and drops a trailing slash (not for `/`). Internal: not exported.
+String normalizeRoutePath(String path) {
   final lower = path.toLowerCase();
   return lower.length > 1 && lower.endsWith('/') ? lower.substring(0, lower.length - 1) : lower;
 }

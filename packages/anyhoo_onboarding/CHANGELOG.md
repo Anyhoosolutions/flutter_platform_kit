@@ -4,3 +4,4 @@
 - `OnboardingCubit<U>` saves the collected values through the auth cubit.
 - `decideOnboardingRedirect` and `safeRedirectTarget` for the app's router guard.
 - `OnboardingGate` for in-place onboarding, and `OnboardingFlow.onSkip`.
+- `decideSignedOutRedirect`: the signed-out half of the router guard (`SignedOutStay`, `SignedOutGoToLogin(from)`).
