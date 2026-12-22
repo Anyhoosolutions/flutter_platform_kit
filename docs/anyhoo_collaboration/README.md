@@ -94,7 +94,8 @@ import 'package:anyhoo_collaboration_functions/firestore.dart';
 ```
 
 `DocumentStore` is shaped like Firestore (document paths such as `recipes/r1/collaboration/info`, and the services rely on that nesting). It is a seam for tests, not a way to swap databases.
-The package does not pin a version of `google_cloud_firestore`; your `functions/` gets it from `firebase_functions`.
+The package accepts `google_cloud_firestore` `>=0.5.3 <1.0.0`; your `functions/` gets its version from `firebase_functions`.
+`FirestoreDocumentStore` is only compile-checked in fpk (no test runs it against Firestore), so run your Firestore emulator tests when you upgrade.
 
 Then in `functions/bin/server.dart` replace the old service construction:
 

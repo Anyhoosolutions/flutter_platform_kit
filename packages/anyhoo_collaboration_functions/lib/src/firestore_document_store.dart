@@ -6,6 +6,10 @@ import 'package:google_cloud_firestore/google_cloud_firestore.dart';
 /// ```dart
 /// final store = FirestoreDocumentStore(firebase.adminApp.firestore());
 /// ```
+///
+/// Only checked by compiling it against the `google_cloud_firestore` version fpk resolves.
+/// No test runs it against Firestore, so an app on another version in the range finds out
+/// at its own build, and its Firestore emulator is the place it runs for real.
 class FirestoreDocumentStore implements DocumentStore {
   FirestoreDocumentStore(this._firestore);
 
