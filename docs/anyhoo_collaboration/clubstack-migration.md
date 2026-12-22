@@ -91,4 +91,4 @@ for (const doc of await db.collectionGroup("share").get()) {
 
 ## Not covered
 
-- `functions/lib/sharing/firestore_service.dart` is ClubStack's own service; keep it for other functions. Only the collaboration code moves to `DocumentStore`.
+- `functions/lib/sharing/firestore_service.dart` is ClubStack's own service; keep it for other functions. Only the collaboration code moves to `DocumentStore` (use `FirestoreDocumentStore`).

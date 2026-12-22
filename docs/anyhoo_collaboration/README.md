@@ -86,36 +86,15 @@ A new document is created with `accessIds: [ownerId]`.
 
 ### 3. Cloud Functions
 
-Give the package a `DocumentStore` over your Firestore. This one uses `google_cloud_firestore` directly:
+The services read and write through a `DocumentStore`. The package has one for Firestore, in its own library so code that does not need it (tests, for example) does not import `google_cloud_firestore`:
 
 ```dart
 import 'package:anyhoo_collaboration_functions/anyhoo_collaboration_functions.dart';
-import 'package:google_cloud_firestore/google_cloud_firestore.dart';
-
-class FirestoreDocumentStore implements DocumentStore {
-  FirestoreDocumentStore(this._firestore);
-  final Firestore _firestore;
-
-  @override
-  Future<Map<String, dynamic>?> getData(String path) async {
-    final snapshot = await _firestore.doc(path).get();
-    return snapshot.exists ? snapshot.data() : null;
-  }
-
-  @override
-  Future<T> getDocument<T>(String path, T Function(Map<String, dynamic>) fromJson) async {
-    final data = await getData(path);
-    if (data == null) throw Exception('Document not found: $path');
-    return fromJson(data);
-  }
-
-  @override
-  Future<void> updateDocument(String path, Map<String, dynamic> data) => _firestore.doc(path).update(data);
-
-  @override
-  Future<void> setDocument(String path, Map<String, dynamic> data) => _firestore.doc(path).set(data);
-}
+import 'package:anyhoo_collaboration_functions/firestore.dart';
 ```
+
+`DocumentStore` is shaped like Firestore (document paths such as `recipes/r1/collaboration/info`, and the services rely on that nesting). It is a seam for tests, not a way to swap databases.
+The package does not pin a version of `google_cloud_firestore`; your `functions/` gets it from `firebase_functions`.
 
 Then in `functions/bin/server.dart` replace the old service construction:
 

@@ -10,6 +10,8 @@ environment:
 dependencies:
   anyhoo_collaboration_models:
     path: ../anyhoo_collaboration_models
+  # No version pinned: Cloud Functions apps get theirs from firebase_functions.
+  google_cloud_firestore: any
   shelf: ^1.4.2
 
 dev_dependencies:
