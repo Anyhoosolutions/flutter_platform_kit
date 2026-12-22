@@ -1,4 +1,4 @@
-name: anyhoo_geocoding_functions
+name: anyhoo_address_search_functions
 description: "Address search for Cloud Functions written in Dart: Geoapify geocoder, quota-charged searchAddresses handler, emulator fake."
 version: 0.1.0
 publish_to: none

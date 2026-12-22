@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:anyhoo_geocoding_functions/anyhoo_geocoding_functions.dart';
+import 'package:anyhoo_address_search_functions/anyhoo_address_search_functions.dart';
 import 'package:anyhoo_address_search_models/anyhoo_address_search_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

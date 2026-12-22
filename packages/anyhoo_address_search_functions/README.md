@@ -1,4 +1,4 @@
-# anyhoo_geocoding_functions
+# anyhoo_address_search_functions
 
 Address search for Cloud Functions written in Dart. It wraps [Geoapify](https://www.geoapify.com/) and
 **charges the `geocoding` quota before every provider call**, so an app that uses this package cannot
