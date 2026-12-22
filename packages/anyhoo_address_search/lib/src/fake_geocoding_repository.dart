@@ -1,4 +1,4 @@
-import 'package:anyhoo_models/anyhoo_models.dart';
+import 'package:anyhoo_address_search_models/anyhoo_address_search_models.dart';
 import 'package:anyhoo_address_search/src/geocoding_repository.dart';
 
 /// Matches [query] against a fixed list of places. Used with `USE_FAKE`.

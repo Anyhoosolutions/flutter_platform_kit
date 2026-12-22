@@ -1,7 +1,7 @@
 import 'package:anyhoo_design_system/anyhoo_design_system.dart';
 import 'package:anyhoo_address_search/src/address_search_keys.dart';
 import 'package:anyhoo_address_search/src/address_search_strings.dart';
-import 'package:anyhoo_models/anyhoo_models.dart';
+import 'package:anyhoo_address_search_models/anyhoo_address_search_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:anyhoo_address_search/src/cubit/geocoding_cubit.dart';

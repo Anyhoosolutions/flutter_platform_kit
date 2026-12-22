@@ -15,8 +15,6 @@ dependencies:
     path: ../anyhoo_cubit_helpers
   anyhoo_design_system:
     path: ../anyhoo_design_system
-  anyhoo_models:
-    path: ../anyhoo_models
   bloc: ^9.1.0
   flutter:
     sdk: flutter

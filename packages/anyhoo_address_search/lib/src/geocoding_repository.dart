@@ -1,4 +1,4 @@
-import 'package:anyhoo_models/anyhoo_models.dart';
+import 'package:anyhoo_address_search_models/anyhoo_address_search_models.dart';
 
 /// Forward geocoding: turns a free-text address into places with coordinates.
 abstract class GeocodingRepository {
