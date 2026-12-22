@@ -25,6 +25,7 @@ completedColumns:
 ## Review
 
 - [shared-firestore-rule-fragments-package](tasks/shared-firestore-rule-fragments-package.md)
+- [anyhoo-onboarding-package](tasks/anyhoo-onboarding-package.md)
 
 ## Done
 
