@@ -22,3 +22,26 @@ const AnyhooCardsGallery();
 ```
 
 See [§4 in the integration guide](docs/anyhoo_design_system_guide.md#4-reusing-design-system-galleries-in-app-widgetbook) for the full gallery list and UseCase examples.
+
+## Shared palettes
+
+`AnyhooPalettes` has the colours most Anyhoo apps offer as themes: `navyLight`/`navyDark`, `forestLight`/`forestDark`,
+`sunsetLight`/`sunsetDark` and `plumLight`/`plumDark`. They are plain constants. Each app keeps its own enum of the themes
+a user can pick (saved by name) and maps each value to a pair, which leaves room for a palette only that app uses:
+
+```dart
+enum AppThemeVariant {
+  navy, forest, sunset, plum, mine;
+  AppColors get light => switch (this) {
+    navy => AnyhooPalettes.navyLight,
+    forest => AnyhooPalettes.forestLight,
+    sunset => AnyhooPalettes.sunsetLight,
+    plum => AnyhooPalettes.plumLight,
+    mine => myOwnLightColors,
+  };
+}
+
+final theme = AnyhooTheme.withMenuStyling(AnyhooTheme.light(colors: variant.light), variant.light);
+```
+
+`AnyhooTheme.withMenuStyling` gives popup menus and dropdowns the card surface with a hairline border.

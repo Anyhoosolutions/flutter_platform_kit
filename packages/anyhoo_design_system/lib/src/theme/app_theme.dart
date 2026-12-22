@@ -14,6 +14,39 @@ class AnyhooTheme {
     return _build(brightness: Brightness.dark, colors: colors ?? darkNavyAppColors, extraExtensions: extraExtensions);
   }
 
+  /// Styles popup menus, dropdown overlays and menu anchors with the card surface, a hairline border and rounded
+  /// corners instead of Material grey. Pass the result of [light] or [dark], and the same [colors].
+  static ThemeData withMenuStyling(ThemeData base, AppColors colors) {
+    final background = colors.surface.containerLow;
+    final textStyle = TextStyle(fontSize: 14, color: colors.surface.primaryText);
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(8),
+      side: BorderSide(color: colors.surface.outline),
+    );
+    final menuStyle = MenuStyle(
+      backgroundColor: WidgetStatePropertyAll(background),
+      surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+      elevation: const WidgetStatePropertyAll(8),
+      shape: WidgetStatePropertyAll(shape),
+    );
+
+    return base.copyWith(
+      popupMenuTheme: PopupMenuThemeData(
+        color: background,
+        surfaceTintColor: Colors.transparent,
+        elevation: 8,
+        shape: shape,
+        textStyle: textStyle,
+        labelTextStyle: WidgetStatePropertyAll(textStyle),
+      ),
+      dropdownMenuTheme: DropdownMenuThemeData(textStyle: textStyle, menuStyle: menuStyle),
+      menuTheme: MenuThemeData(style: menuStyle),
+      menuButtonTheme: MenuButtonThemeData(
+        style: ButtonStyle(foregroundColor: WidgetStatePropertyAll(colors.surface.primaryText)),
+      ),
+    );
+  }
+
   static ThemeData _build({
     required Brightness brightness,
     required AppColors colors,
