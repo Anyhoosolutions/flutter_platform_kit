@@ -102,3 +102,17 @@ enum name, as before, so existing users keep their theme. An app can keep its ol
 - `BlocProvider.value` is used for the auth cubit at the top, not `BlocProvider(create: ...)`, so the shell does
   not close a cubit it does not own.
 - The share-intent listener is outside the auth-keyed providers (as before), because `wrapApp` wraps the whole tree.
+
+## Router helpers
+
+The shell still never depends on a router, but these pieces were copied into every app next to its router, so they
+live here. None of them import kaisel or go_router.
+
+- `StreamRefreshListenable(authCubit.stream)`: a `ChangeNotifier` that fires on each emission. Pass it to kaisel's
+  `reevaluateOn` or go_router's `refreshListenable` so guards run again on sign-in and sign-out. Dispose it with the router.
+- `IncomingUrlTracker`: a mixin for the app's URL codec. Call `trackIncoming(uri)` from `decode`; the auth guard calls
+  `takeIncoming()` once to get the URL the app was opened with, so an invite link opened while signed out survives login.
+- `InstantPage`, `SlidePage` and `opaqueShellBody`: page types for a router's page wrapper (no animation for tab roots,
+  slide-in for pushed screens, and an opaque background so the page underneath does not show through).
+
+The auth guard itself stays in the app, because it is typed to the app's route classes.
