@@ -1,3 +1,7 @@
+## 0.0.22
+
+* Add `initializeFirebase` and `standardEmulatorConfig`: the Firebase start-up every app copied (emulator config from `EMULATOR_HOST` / `EMULATOR_PROJECT_ID`, then `FirebaseInitializer.initialize`). Call it from `AppEnvironment.initializeInfrastructure`; options and emulator ports stay in the app
+
 ## 0.0.21
 
 * `AnyhooUploadTask.getDownloadUrl()` now waits for the upload to finish. It used to ask for the URL straight away, which failed with `object-not-found` whenever the upload had not finished yet

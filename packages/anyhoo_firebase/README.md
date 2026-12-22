@@ -6,6 +6,25 @@ It will also initiate the `Firestore`, `Firebase auth`, and `Firebase storage` t
 
 ## Usage
 
+### Starting Firebase
+
+`initializeFirebase` is what every app's `initializeInfrastructure` does: build the emulator config, create the
+`FirebaseInitializer` and initialize it. Pass the app's own `FirebaseOptions` and emulator ports.
+
+```dart
+final firebase = await initializeFirebase(
+  arguments: arguments,
+  options: FirebaseOptionsResolver.forFlavor(flavor, useEmulator: arguments.shouldUseFirebaseEmulator()),
+  authPort: EmulatorPorts.auth,
+  firestorePort: EmulatorPorts.firestore,
+  storagePort: EmulatorPorts.storage,
+);
+```
+
+The host comes from `--dart-define=EMULATOR_HOST=...` (default `localhost`) and the emulator project id from
+`--dart-define=EMULATOR_PROJECT_ID=...`. With `arguments.useFakeData` nothing starts. Telemetry
+(`Telemetry.attachFirebase`) is a separate call in the app, so this package does not depend on it.
+
 ### Emulator project id
 
 `EmulatorConfig.emulatorProjectId` is optional. When the emulator is enabled and this is set, `FirebaseInitializer.initialize` keeps the `FirebaseOptions` you passed in and replaces only `projectId`. Auth, Firestore, and Storage still use the default app. When it is null or blank, the project id from `FirebaseOptions` is unchanged.
