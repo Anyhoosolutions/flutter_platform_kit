@@ -215,4 +215,101 @@ void quotaConsumerTests() {
       await consume('user-2');
     });
   });
+
+  group('searchAddresses with the real QuotaService', () {
+    late InMemoryDocumentStore store;
+    late int geocoderCalls;
+    late AddressSearchService service;
+
+    String today() => QuotaService.periodKey(null, QuotaPeriod.daily);
+    Future<Map<String, dynamic>?> userDoc(String uid) =>
+        store.getData(QuotaService.userPath(uid, geocodingQuotaType, today()));
+    Future<Map<String, dynamic>?> globalDoc() =>
+        store.getData(QuotaService.globalPath(geocodingQuotaType, today()));
+
+    Future<Response> searchAs(String uid, String query) {
+      return handleSearchAddresses(
+        _post({'query': query}),
+        authenticate: (_) async => uid,
+        service: service,
+      );
+    }
+
+    setUp(() {
+      store = InMemoryDocumentStore();
+      geocoderCalls = 0;
+      service = AddressSearchService(
+        consumeQuota: quotaServiceConsumer(QuotaService(store: store)),
+        search: (_) async {
+          geocoderCalls++;
+          return const [_stockholm];
+        },
+      );
+    });
+
+    test('a successful search increments the user and global counts', () async {
+      expect((await searchAs('user-1', 'stock')).statusCode, 200);
+      expect((await searchAs('user-1', 'stock')).statusCode, 200);
+      expect((await searchAs('user-2', 'stock')).statusCode, 200);
+
+      expect((await userDoc('user-1'))!['count'], 2);
+      expect((await userDoc('user-2'))!['count'], 1);
+      expect((await globalDoc())!['count'], 3);
+      expect(geocoderCalls, 3);
+    });
+
+    test(
+      'a search over the user limit is denied before Geoapify and is not counted',
+      () async {
+        final limit = geocodingDefaultConfig.defaultUserLimit;
+        for (var i = 0; i < limit; i++) {
+          await searchAs('user-1', 'stock');
+        }
+        expect(geocoderCalls, limit);
+
+        final denied = await searchAs('user-1', 'stock');
+
+        expect(denied.statusCode, 429);
+        expect(geocoderCalls, limit);
+        expect((await userDoc('user-1'))!['count'], limit);
+        expect((await globalDoc())!['count'], limit);
+      },
+    );
+
+    test(
+      'a blank query and a signed-out request do not touch the quota',
+      () async {
+        expect((await searchAs('user-1', '  ')).statusCode, 400);
+        final signedOut = await handleSearchAddresses(
+          _post({'query': 'stock'}),
+          authenticate: (_) async => null,
+          service: service,
+        );
+
+        expect(signedOut.statusCode, 401);
+        expect(await userDoc('user-1'), isNull);
+        expect(await globalDoc(), isNull);
+        expect(geocoderCalls, 0);
+      },
+    );
+
+    test(
+      'a provider failure still costs one unit, as Geoapify counts it too',
+      () async {
+        final failing = AddressSearchService(
+          consumeQuota: quotaServiceConsumer(QuotaService(store: store)),
+          search: (_) async => throw StateError('Geoapify returned 500'),
+        );
+
+        final response = await handleSearchAddresses(
+          _post({'query': 'stock'}),
+          authenticate: (_) async => 'user-1',
+          service: failing,
+        );
+
+        expect(response.statusCode, 502);
+        expect((await userDoc('user-1'))!['count'], 1);
+      },
+    );
+  });
 }
