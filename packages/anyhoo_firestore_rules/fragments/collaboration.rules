@@ -1,0 +1,29 @@
+// Needs: auth, access_ids
+// Opt-in: collaboration helpers plus the shared collection blocks. Include it inside
+// `match /databases/{database}/documents`. It adds `inviteCodes` and `inviteAcceptances`
+// top-level blocks. Per-document `collaboration/info` blocks are the app's, because the
+// parent collection is the app's: use `canManageCollaboration(ownerId)` there.
+function canManageCollaboration(ownerId) {
+  return isOwner(ownerId);
+}
+
+function collaborationRolesUnchanged() {
+  return request.resource.data.roles == resource.data.roles;
+}
+
+function grantedByUnchanged() {
+  return request.resource.data.get('grantedBy', {}) == resource.data.get('grantedBy', {});
+}
+
+match /inviteCodes/{code} {
+  allow read: if isAuthenticated();
+  allow create: if isAuthenticated();
+  allow update, delete: if resource.data.createdById == request.auth.uid;
+}
+
+match /inviteAcceptances/{id} {
+  allow create: if request.resource.data.userId == request.auth.uid;
+  allow read: if isAuthenticated();
+  allow delete: if resource.data.userId == request.auth.uid
+    && resource.data.get('itemId', null) == null;
+}

@@ -1,0 +1,18 @@
+name: anyhoo_firestore_rules
+description: Shared Firestore security rule fragments and a build step that includes them in an app's firestore.rules.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+
+executables:
+  build:
+
+dependencies:
+  path: ^1.9.0
+
+dev_dependencies:
+  test: ^1.25.0
+  lints: ^6.0.0
