@@ -274,10 +274,7 @@ class AnyhooMockAuthService implements AnyhooAuthService {
   }
 
   @override
-  Future<void> updatePassword({
-    required String currentPassword,
-    required String newPassword,
-  }) async {
+  Future<void> updatePassword({required String currentPassword, required String newPassword}) async {
     _requireUser();
     if (currentPassword.isEmpty) {
       throw const AnyhooAuthException('wrong-password');

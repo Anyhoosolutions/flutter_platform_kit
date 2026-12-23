@@ -6,8 +6,7 @@ class GitException implements Exception {
   final int exitCode;
   final String stderr;
   @override
-  String toString() =>
-      'git ${args.join(' ')} failed ($exitCode): ${stderr.trim()}';
+  String toString() => 'git ${args.join(' ')} failed ($exitCode): ${stderr.trim()}';
 }
 
 /// Seam over the git CLI so release-notes and tag logic can be tested without
@@ -24,8 +23,7 @@ class ProcessGitClient implements GitClient {
 
   @override
   Future<String> run(List<String> args) async {
-    final result = await Process.run('git', args,
-        workingDirectory: workingDirectory, stdoutEncoding: systemEncoding);
+    final result = await Process.run('git', args, workingDirectory: workingDirectory, stdoutEncoding: systemEncoding);
     if (result.exitCode != 0) {
       throw GitException(args, result.exitCode, result.stderr.toString());
     }
@@ -35,11 +33,7 @@ class ProcessGitClient implements GitClient {
 
 /// Where the working tree is, recorded with every deploy.
 class GitInfo {
-  const GitInfo({
-    required this.commit,
-    required this.branch,
-    required this.dirty,
-  });
+  const GitInfo({required this.commit, required this.branch, required this.dirty});
 
   final String commit;
   final String branch;

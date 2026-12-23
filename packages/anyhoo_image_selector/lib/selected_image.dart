@@ -19,13 +19,7 @@ class SelectedImage {
 
   final String? mimeType;
 
-  const SelectedImage({
-    this.path,
-    this.selectedFile,
-    this.selectedImage,
-    this.url,
-    this.mimeType,
-  });
+  const SelectedImage({this.path, this.selectedFile, this.selectedImage, this.url, this.mimeType});
 
   /// Returns true if an image is selected (any of the three types).
   bool get hasSelection => path != null || selectedFile != null || selectedImage != null;

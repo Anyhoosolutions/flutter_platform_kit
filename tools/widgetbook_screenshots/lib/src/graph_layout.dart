@@ -7,12 +7,7 @@ class PositionedNode {
   final int y;
   final int level; // Which column/level this node is in (0 = leftmost)
 
-  PositionedNode({
-    required this.screen,
-    required this.x,
-    required this.y,
-    required this.level,
-  });
+  PositionedNode({required this.screen, required this.x, required this.y, required this.level});
 }
 
 /// Represents an edge/arrow between two nodes
@@ -135,12 +130,7 @@ class GraphLayout {
           final laneNumber = branchLanes[branch] ?? 0;
           // Add horizontal offset based on lane number to create parallel tracks
           final xOffset = laneNumber * branchLaneOffset;
-          nodesMap[screenName] = PositionedNode(
-            screen: screen,
-            x: currentX + xOffset,
-            y: currentY,
-            level: level,
-          );
+          nodesMap[screenName] = PositionedNode(screen: screen, x: currentX + xOffset, y: currentY, level: level);
           currentY += nodeHeight + verticalSpacing;
         }
       }

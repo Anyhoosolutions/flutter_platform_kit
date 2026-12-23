@@ -36,13 +36,7 @@ class AnyhooSlider extends StatelessWidget {
         trackHeight: 4,
         thumbShape: const _BorderedThumbShape(),
       ),
-      child: Slider(
-        value: value.clamp(min, max),
-        min: min,
-        max: max,
-        divisions: divisions,
-        onChanged: onChanged,
-      ),
+      child: Slider(value: value.clamp(min, max), min: min, max: max, divisions: divisions, onChanged: onChanged),
     );
 
     if (leadingIcon == null && trailingIcon == null) return slider;

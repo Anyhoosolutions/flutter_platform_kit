@@ -54,9 +54,7 @@ class _VersionGateState extends State<VersionGate> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(
-      onResume: () => context.read<VersionGateCubit>().onResumed(),
-    );
+    _lifecycle = AppLifecycleListener(onResume: () => context.read<VersionGateCubit>().onResumed());
   }
 
   @override
@@ -68,11 +66,7 @@ class _VersionGateState extends State<VersionGate> {
   Future<void> _openStore() async {
     final cubit = context.read<VersionGateCubit>();
     final opened =
-        await (widget.onOpenStore?.call() ??
-            widget.storeLinks.open(
-              cubit.platform,
-              override: cubit.state.updateUrl,
-            ));
+        await (widget.onOpenStore?.call() ?? widget.storeLinks.open(cubit.platform, override: cubit.state.updateUrl));
     if (mounted) setState(() => _storeFailed = !opened);
   }
 
@@ -105,11 +99,7 @@ class _VersionGateState extends State<VersionGate> {
                   onLater: context.read<VersionGateCubit>().dismissRecommended,
                 ),
                 Expanded(
-                  child: MediaQuery.removePadding(
-                    context: context,
-                    removeTop: true,
-                    child: widget.child,
-                  ),
+                  child: MediaQuery.removePadding(context: context, removeTop: true, child: widget.child),
                 ),
               ],
             );
@@ -120,11 +110,7 @@ class _VersionGateState extends State<VersionGate> {
 }
 
 class _UpdateBanner extends StatelessWidget {
-  const _UpdateBanner({
-    required this.strings,
-    required this.onUpdate,
-    required this.onLater,
-  });
+  const _UpdateBanner({required this.strings, required this.onUpdate, required this.onLater});
 
   final UpdateRequiredStrings strings;
   final VoidCallback onUpdate;
@@ -142,10 +128,7 @@ class _UpdateBanner extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  strings.bannerText,
-                  style: TextStyle(color: scheme.onSecondaryContainer),
-                ),
+                child: Text(strings.bannerText, style: TextStyle(color: scheme.onSecondaryContainer)),
               ),
               TextButton(onPressed: onLater, child: Text(strings.later)),
               TextButton(onPressed: onUpdate, child: Text(strings.button)),

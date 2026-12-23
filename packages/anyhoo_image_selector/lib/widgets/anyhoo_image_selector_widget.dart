@@ -81,10 +81,11 @@ class _AnyhooImageSelectorWidgetState extends State<AnyhooImageSelectorWidget> {
         BlocProvider.value(value: _showStockPhotosCubit),
       ],
       child: _ImageSelectorView(
-          onImageSelected: widget.onImageSelected,
-          stockAssetPaths: widget.stockAssetPaths,
-          layoutType: widget.layoutType,
-          roundImage: widget.roundImage),
+        onImageSelected: widget.onImageSelected,
+        stockAssetPaths: widget.stockAssetPaths,
+        layoutType: widget.layoutType,
+        roundImage: widget.roundImage,
+      ),
     );
   }
 }
@@ -132,8 +133,9 @@ class _ImageSelectorView extends StatelessWidget {
 
             if (showStockPhotos) {
               return ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: min(parentWidth, 600)),
-                  child: _showStockPhotos(context, stockAssetPaths));
+                constraints: BoxConstraints(maxWidth: min(parentWidth, 600)),
+                child: _showStockPhotos(context, stockAssetPaths),
+              );
             }
 
             final showImage = shouldShowImage(imageSelectorState);
@@ -144,10 +146,11 @@ class _ImageSelectorView extends StatelessWidget {
                 // Display the selected image preview
                 if (showImage)
                   FutureBuilder<Widget>(
-                      future: _buildImagePreview(context, imageSelectorState, parentWidth),
-                      builder: (context, snapshot) {
-                        return snapshot.data ?? const SizedBox.shrink();
-                      }),
+                    future: _buildImagePreview(context, imageSelectorState, parentWidth),
+                    builder: (context, snapshot) {
+                      return snapshot.data ?? const SizedBox.shrink();
+                    },
+                  ),
                 if (!showImage) getEmptyIconAndButtonsLayout(context, parentWidth),
               ],
             );
@@ -162,11 +165,12 @@ class _ImageSelectorView extends StatelessWidget {
 
   Widget _showStockPhotos(BuildContext context, List<String> stockAssetPaths) {
     return StockPhotoPage(
-        stockAssetPaths: stockAssetPaths,
-        onSelected: (String image) {
-          context.read<ShowStockPhotosCubit>().hideStockPhotos();
-          context.read<ImageSelectorCubit>().selectStockPhoto(image);
-        });
+      stockAssetPaths: stockAssetPaths,
+      onSelected: (String image) {
+        context.read<ShowStockPhotosCubit>().hideStockPhotos();
+        context.read<ImageSelectorCubit>().selectStockPhoto(image);
+      },
+    );
   }
 
   bool shouldShowImage(ImageSelectorState state) {
@@ -191,19 +195,35 @@ class _ImageSelectorView extends StatelessWidget {
     if (imageBytes != null) {
       _log.info('Showing memory image');
       image = Image.memory(
-          key: const Key('memory-image'), imageBytes, width: getImageWidth(parentWidth), fit: BoxFit.cover);
+        key: const Key('memory-image'),
+        imageBytes,
+        width: getImageWidth(parentWidth),
+        fit: BoxFit.cover,
+      );
     } else if (state.selectedFile != null) {
       _log.info('Showing file image');
       image = Image.file(
-          key: const Key('file-image'), state.selectedFile!, width: getImageWidth(parentWidth), fit: BoxFit.cover);
+        key: const Key('file-image'),
+        state.selectedFile!,
+        width: getImageWidth(parentWidth),
+        fit: BoxFit.cover,
+      );
     } else if (state.path != null && state.path!.startsWith('http')) {
       _log.info('Showing network image');
       image = Image.network(
-          key: const Key('network-image'), state.path!, width: getImageWidth(parentWidth), fit: BoxFit.cover);
+        key: const Key('network-image'),
+        state.path!,
+        width: getImageWidth(parentWidth),
+        fit: BoxFit.cover,
+      );
     } else if (state.path != null) {
       _log.info('Showing asset image');
-      image =
-          Image.asset(key: const Key('asset-image'), state.path!, width: getImageWidth(parentWidth), fit: BoxFit.cover);
+      image = Image.asset(
+        key: const Key('asset-image'),
+        state.path!,
+        width: getImageWidth(parentWidth),
+        fit: BoxFit.cover,
+      );
     } else {
       _log.info('Showing empty image');
       image = Container(
@@ -214,33 +234,29 @@ class _ImageSelectorView extends StatelessWidget {
         child: const Icon(Icons.add_a_photo, size: 40, color: Colors.grey),
       );
     }
-    return Stack(children: [
-      Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(30),
-          ),
-          child: roundImage
-              ? ClipOval(child: image)
-              : ClipRRect(
-                  borderRadius: BorderRadius.circular(30),
-                  child: image,
-                )),
-      Positioned(
+    return Stack(
+      children: [
+        Container(
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(30)),
+          child: roundImage ? ClipOval(child: image) : ClipRRect(borderRadius: BorderRadius.circular(30), child: image),
+        ),
+        Positioned(
           bottom: 4,
           right: 4,
           child: GestureDetector(
-              onTap: () {
-                context.read<ImageSelectorCubit>().clearSelection();
-              },
-              child: Container(
-                  padding: const EdgeInsets.all(0.1),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.cancel, size: 48, color: Colors.black)))),
-      // TODO: Colors should either be from theme or settable
-    ]);
+            onTap: () {
+              context.read<ImageSelectorCubit>().clearSelection();
+            },
+            child: Container(
+              padding: const EdgeInsets.all(0.1),
+              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+              child: const Icon(Icons.cancel, size: 48, color: Colors.black),
+            ),
+          ),
+        ),
+        // TODO: Colors should either be from theme or settable
+      ],
+    );
   }
 
   Widget _buildEmptyImageIcon(BuildContext context, double parentWidth) {
@@ -251,46 +267,47 @@ class _ImageSelectorView extends StatelessWidget {
       child: const Icon(Icons.add_a_photo, size: 40, color: Colors.grey),
     );
     return Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(30),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(30),
-          child: image,
-        ));
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(30)),
+      child: ClipRRect(borderRadius: BorderRadius.circular(30), child: image),
+    );
   }
 
-  Widget _buildActionButton(BuildContext context, double parentWidth,
-      {required IconData icon,
-      required String label,
-      required VoidCallback onPressed,
-      required LayoutType layoutType}) {
+  Widget _buildActionButton(
+    BuildContext context,
+    double parentWidth, {
+    required IconData icon,
+    required String label,
+    required VoidCallback onPressed,
+    required LayoutType layoutType,
+  }) {
     final showLabel = layoutType != LayoutType.imageTopRowBottom;
 
     final labelWidth = getLabelWidth(parentWidth, layoutType);
 
     return SizedBox(
-        width: labelWidth,
-        child: InkWell(
-            onTap: onPressed,
-            child: DottedBorder(
-              options: RoundedRectDottedBorderOptions(
-                color: Theme.of(context).colorScheme.primary,
-                strokeWidth: 2,
-                dashPattern: [10, 6],
-                radius: const Radius.circular(20),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Row(
-                  children: [
-                    Icon(icon, size: emptyIconSize, color: Theme.of(context).colorScheme.primary),
-                    if (showLabel) const SizedBox(width: horizontalSplitSpacing),
-                    if (showLabel) Text(label, style: Theme.of(context).textTheme.bodySmall),
-                  ],
-                ),
-              ),
-            )));
+      width: labelWidth,
+      child: InkWell(
+        onTap: onPressed,
+        child: DottedBorder(
+          options: RoundedRectDottedBorderOptions(
+            color: Theme.of(context).colorScheme.primary,
+            strokeWidth: 2,
+            dashPattern: [10, 6],
+            radius: const Radius.circular(20),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              children: [
+                Icon(icon, size: emptyIconSize, color: Theme.of(context).colorScheme.primary),
+                if (showLabel) const SizedBox(width: horizontalSplitSpacing),
+                if (showLabel) Text(label, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget getEmptyIconAndButtonsLayout(BuildContext context, double parentWidth) {
@@ -346,13 +363,7 @@ class _ImageSelectorView extends StatelessWidget {
           children: [
             emptyIcon,
             const SizedBox(width: 16),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 16,
-              children: [
-                ...buttons,
-              ],
-            ),
+            Column(mainAxisAlignment: MainAxisAlignment.center, spacing: 16, children: [...buttons]),
           ],
         ),
       );

@@ -19,10 +19,7 @@ class AnyhooMapController {
   MapController? _flutter;
   AnyhooMapSettings _settings = const AnyhooMapSettings();
 
-  void attachGoogle(
-    gmaps.GoogleMapController controller,
-    AnyhooMapSettings settings,
-  ) {
+  void attachGoogle(gmaps.GoogleMapController controller, AnyhooMapSettings settings) {
     _google = controller;
     _flutter = null;
     _settings = settings;
@@ -93,17 +90,10 @@ class AnyhooMapController {
     if (_google != null) {
       final bounds = _googleBoundsFrom(coordinates);
       if (bounds == null) {
-        await moveTo(
-          AnyhooLatLong(
-            latitude: coordinates.first.latitude,
-            longitude: coordinates.first.longitude,
-          ),
-        );
+        await moveTo(AnyhooLatLong(latitude: coordinates.first.latitude, longitude: coordinates.first.longitude));
         return;
       }
-      await _google!.animateCamera(
-        gmaps.CameraUpdate.newLatLngBounds(bounds, 0),
-      );
+      await _google!.animateCamera(gmaps.CameraUpdate.newLatLngBounds(bounds, 0));
       return;
     }
 
@@ -111,21 +101,14 @@ class AnyhooMapController {
     if (flutter == null) {
       return;
     }
-    flutter.fitCamera(
-      CameraFit.coordinates(coordinates: coordinates, padding: pad),
-    );
+    flutter.fitCamera(CameraFit.coordinates(coordinates: coordinates, padding: pad));
   }
 
-  static List<LatLng> fitCoordinates({
-    required List<AnyhooMarker> markers,
-    List<AnyhooCircle> circles = const [],
-  }) {
+  static List<LatLng> fitCoordinates({required List<AnyhooMarker> markers, List<AnyhooCircle> circles = const []}) {
     return [
-      for (final marker in markers)
-        LatLng(marker.location.latitude, marker.location.longitude),
+      for (final marker in markers) LatLng(marker.location.latitude, marker.location.longitude),
       for (final circle in circles)
-        for (final point in circle.boundingCoordinates)
-          LatLng(point.latitude, point.longitude),
+        for (final point in circle.boundingCoordinates) LatLng(point.latitude, point.longitude),
     ];
   }
 
@@ -146,9 +129,7 @@ class AnyhooMapController {
       return true;
     }
     for (var i = 0; i < a.length; i++) {
-      if (a[i].id != b[i].id ||
-          a[i].center != b[i].center ||
-          a[i].radiusMeters != b[i].radiusMeters) {
+      if (a[i].id != b[i].id || a[i].center != b[i].center || a[i].radiusMeters != b[i].radiusMeters) {
         return true;
       }
     }
@@ -180,9 +161,6 @@ class AnyhooMapController {
       minLng -= 0.0001;
       maxLng += 0.0001;
     }
-    return gmaps.LatLngBounds(
-      southwest: gmaps.LatLng(minLat, minLng),
-      northeast: gmaps.LatLng(maxLat, maxLng),
-    );
+    return gmaps.LatLngBounds(southwest: gmaps.LatLng(minLat, minLng), northeast: gmaps.LatLng(maxLat, maxLng));
   }
 }

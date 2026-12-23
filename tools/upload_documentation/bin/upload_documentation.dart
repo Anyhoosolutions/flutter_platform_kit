@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:upload_documentation/documentation_uploader/documentation_uploader.dart';
 
 Future<void> main(List<String> arguments) async {

@@ -62,31 +62,17 @@ class _GoogleMapViewState extends State<GoogleMapView> {
     _google = controller;
     _ready = true;
     widget.mapController.attachGoogle(controller, widget.settings);
-    await widget.mapController.applyInitialCamera(
-      widget.location,
-      widget.markers,
-      circles: widget.circles,
-    );
+    await widget.mapController.applyInitialCamera(widget.location, widget.markers, circles: widget.circles);
   }
 
   void _syncCamera(GoogleMapView oldWidget) {
-    final paddingChanged =
-        oldWidget.settings.cameraPadding != widget.settings.cameraPadding;
+    final paddingChanged = oldWidget.settings.cameraPadding != widget.settings.cameraPadding;
     if (widget.settings.fitToMarkers) {
-      if (AnyhooMapController.markersDiffer(
-            oldWidget.markers,
-            widget.markers,
-          ) ||
-          AnyhooMapController.circlesDiffer(
-            oldWidget.circles,
-            widget.circles,
-          ) ||
+      if (AnyhooMapController.markersDiffer(oldWidget.markers, widget.markers) ||
+          AnyhooMapController.circlesDiffer(oldWidget.circles, widget.circles) ||
           paddingChanged ||
           !oldWidget.settings.fitToMarkers) {
-        widget.mapController.fitMarkers(
-          widget.markers,
-          circles: widget.circles,
-        );
+        widget.mapController.fitMarkers(widget.markers, circles: widget.circles);
       }
       return;
     }
@@ -109,31 +95,19 @@ class _GoogleMapViewState extends State<GoogleMapView> {
           Marker(
             markerId: const MarkerId('anyhoo-user-location'),
             position: LatLng(user.latitude, user.longitude),
-            icon: BitmapDescriptor.defaultMarkerWithHue(
-              BitmapDescriptor.hueGreen,
-            ),
+            icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
             zIndexInt: -1,
           ),
         ...widget.markers.map((marker) {
           final selected = marker.id == widget.selectedMarkerId;
           return Marker(
             markerId: MarkerId(marker.id),
-            position: LatLng(
-              marker.location.latitude,
-              marker.location.longitude,
-            ),
-            infoWindow: InfoWindow(
-              title: marker.title,
-              snippet: marker.description,
-            ),
-            icon: BitmapDescriptor.defaultMarkerWithHue(
-              selected ? BitmapDescriptor.hueAzure : BitmapDescriptor.hueRed,
-            ),
+            position: LatLng(marker.location.latitude, marker.location.longitude),
+            infoWindow: InfoWindow(title: marker.title, snippet: marker.description),
+            icon: BitmapDescriptor.defaultMarkerWithHue(selected ? BitmapDescriptor.hueAzure : BitmapDescriptor.hueRed),
             zIndexInt: selected ? 1 : 0,
             consumeTapEvents: widget.onMarkerTapped != null,
-            onTap: widget.onMarkerTapped == null
-                ? null
-                : () => widget.onMarkerTapped!(marker.id),
+            onTap: widget.onMarkerTapped == null ? null : () => widget.onMarkerTapped!(marker.id),
           );
         }),
       },
@@ -156,12 +130,7 @@ class _GoogleMapViewState extends State<GoogleMapView> {
       onMapCreated: _onMapCreated,
       onTap: widget.onMapTapped == null
           ? null
-          : (latLng) => widget.onMapTapped!(
-              AnyhooLatLong(
-                latitude: latLng.latitude,
-                longitude: latLng.longitude,
-              ),
-            ),
+          : (latLng) => widget.onMapTapped!(AnyhooLatLong(latitude: latLng.latitude, longitude: latLng.longitude)),
     );
   }
 }

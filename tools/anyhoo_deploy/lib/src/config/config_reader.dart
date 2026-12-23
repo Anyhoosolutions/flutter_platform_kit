@@ -7,9 +7,8 @@ import 'config_issue.dart';
 /// Every `string`/`map`/... call marks its key as known; [finish] reports the
 /// leftovers as unknown keys, which catches typos like `hosting_targt`.
 class ConfigReader {
-  ConfigReader(this.path, Object? node, this.issues,
-      {this.allowPlaceholders = false})
-      : _map = _asMap(path, node, issues);
+  ConfigReader(this.path, Object? node, this.issues, {this.allowPlaceholders = false})
+    : _map = _asMap(path, node, issues);
 
   final String path;
   final List<ConfigIssue> issues;
@@ -17,8 +16,7 @@ class ConfigReader {
   final Map<String, Object?> _map;
   final Set<String> _used = {};
 
-  static Map<String, Object?> _asMap(
-      String path, Object? node, List<ConfigIssue> issues) {
+  static Map<String, Object?> _asMap(String path, Object? node, List<ConfigIssue> issues) {
     if (node == null) return {};
     if (node is YamlMap) {
       return {for (final e in node.entries) e.key.toString(): e.value};
@@ -35,8 +33,7 @@ class ConfigReader {
 
   Iterable<String> get keys => _map.keys;
 
-  void _issue(String key, String message) =>
-      issues.add(ConfigIssue(_at(key), message));
+  void _issue(String key, String message) => issues.add(ConfigIssue(_at(key), message));
 
   String? string(String key, {bool required = false, String? fallback}) {
     _used.add(key);
@@ -110,20 +107,17 @@ class ConfigReader {
   ///
   /// With [presentIfEmpty], `key:` with no value counts as present and yields
   /// an empty reader (all defaults), e.g. `remoteconfig:`.
-  ConfigReader? map(String key,
-      {bool required = false, bool presentIfEmpty = false}) {
+  ConfigReader? map(String key, {bool required = false, bool presentIfEmpty = false}) {
     _used.add(key);
     final value = _map[key];
     if (value == null) {
       if (presentIfEmpty && _map.containsKey(key)) {
-        return ConfigReader(_at(key), null, issues,
-            allowPlaceholders: allowPlaceholders);
+        return ConfigReader(_at(key), null, issues, allowPlaceholders: allowPlaceholders);
       }
       if (required) _issue(key, 'is required');
       return null;
     }
-    return ConfigReader(_at(key), value, issues,
-        allowPlaceholders: allowPlaceholders);
+    return ConfigReader(_at(key), value, issues, allowPlaceholders: allowPlaceholders);
   }
 
   /// A list of mappings (`key: [ {..}, {..} ]`); empty when absent.
@@ -137,8 +131,7 @@ class ConfigReader {
     }
     return [
       for (var i = 0; i < value.length; i++)
-        ConfigReader('${_at(key)}[$i]', value[i], issues,
-            allowPlaceholders: allowPlaceholders),
+        ConfigReader('${_at(key)}[$i]', value[i], issues, allowPlaceholders: allowPlaceholders),
     ];
   }
 

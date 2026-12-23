@@ -25,19 +25,20 @@ class AnyhooFormImageSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FormBuilderField(
-        key: formFieldKey != null ? Key(formFieldKey!) : null,
-        name: fieldName,
-        initialValue: initialValue,
-        builder: (field) {
-          return AnyhooImageSelectorWidget(
-            onImageSelected: (image) {
-              field.didChange(image);
-            },
-            stockAssetPaths: stockAssetPaths,
-            layoutType: layoutType,
-            roundImage: roundImage,
-            preselectedImage: initialValue?.path ?? initialValue?.url,
-          );
-        });
+      key: formFieldKey != null ? Key(formFieldKey!) : null,
+      name: fieldName,
+      initialValue: initialValue,
+      builder: (field) {
+        return AnyhooImageSelectorWidget(
+          onImageSelected: (image) {
+            field.didChange(image);
+          },
+          stockAssetPaths: stockAssetPaths,
+          layoutType: layoutType,
+          roundImage: roundImage,
+          preselectedImage: initialValue?.path ?? initialValue?.url,
+        );
+      },
+    );
   }
 }

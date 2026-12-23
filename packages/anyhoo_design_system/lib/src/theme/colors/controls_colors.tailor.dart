@@ -34,10 +34,7 @@ mixin _$ControlsColorsTailorMixin on ThemeExtension<ControlsColors> {
   }
 
   @override
-  ControlsColors lerp(
-    covariant ThemeExtension<ControlsColors>? other,
-    double t,
-  ) {
+  ControlsColors lerp(covariant ThemeExtension<ControlsColors>? other, double t) {
     if (other is! ControlsColors) return this as ControlsColors;
     return ControlsColors(
       switchColors: switchColors.lerp(other.switchColors, t),
@@ -53,26 +50,11 @@ mixin _$ControlsColorsTailorMixin on ThemeExtension<ControlsColors> {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ControlsColors &&
-            const DeepCollectionEquality().equals(
-              switchColors,
-              other.switchColors,
-            ) &&
-            const DeepCollectionEquality().equals(
-              cardColors,
-              other.cardColors,
-            ) &&
-            const DeepCollectionEquality().equals(
-              segmentColors,
-              other.segmentColors,
-            ) &&
-            const DeepCollectionEquality().equals(
-              avatarColors,
-              other.avatarColors,
-            ) &&
-            const DeepCollectionEquality().equals(
-              chipColors,
-              other.chipColors,
-            ));
+            const DeepCollectionEquality().equals(switchColors, other.switchColors) &&
+            const DeepCollectionEquality().equals(cardColors, other.cardColors) &&
+            const DeepCollectionEquality().equals(segmentColors, other.segmentColors) &&
+            const DeepCollectionEquality().equals(avatarColors, other.avatarColors) &&
+            const DeepCollectionEquality().equals(chipColors, other.chipColors));
   }
 
   @override
@@ -89,8 +71,7 @@ mixin _$ControlsColorsTailorMixin on ThemeExtension<ControlsColors> {
 }
 
 extension ControlsColorsBuildContextProps on BuildContext {
-  ControlsColors get controlsColors =>
-      Theme.of(this).extension<ControlsColors>()!;
+  ControlsColors get controlsColors => Theme.of(this).extension<ControlsColors>()!;
   AnyhooSwitchColors get switchColors => controlsColors.switchColors;
   ColorSet get cardColors => controlsColors.cardColors;
   SegmentColors get segmentColors => controlsColors.segmentColors;
@@ -104,11 +85,7 @@ mixin _$ColorSetTailorMixin on ThemeExtension<ColorSet> {
   Color? get borderColor;
 
   @override
-  ColorSet copyWith({
-    Color? background,
-    Color? foreground,
-    Color? borderColor,
-  }) {
+  ColorSet copyWith({Color? background, Color? foreground, Color? borderColor}) {
     return ColorSet(
       background: background ?? this.background,
       foreground: foreground ?? this.foreground,
@@ -131,18 +108,9 @@ mixin _$ColorSetTailorMixin on ThemeExtension<ColorSet> {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ColorSet &&
-            const DeepCollectionEquality().equals(
-              background,
-              other.background,
-            ) &&
-            const DeepCollectionEquality().equals(
-              foreground,
-              other.foreground,
-            ) &&
-            const DeepCollectionEquality().equals(
-              borderColor,
-              other.borderColor,
-            ));
+            const DeepCollectionEquality().equals(background, other.background) &&
+            const DeepCollectionEquality().equals(foreground, other.foreground) &&
+            const DeepCollectionEquality().equals(borderColor, other.borderColor));
   }
 
   @override
@@ -169,17 +137,11 @@ mixin _$AnyhooSwitchColorsTailorMixin on ThemeExtension<AnyhooSwitchColors> {
 
   @override
   AnyhooSwitchColors copyWith({Color? background, Color? button}) {
-    return AnyhooSwitchColors(
-      background: background ?? this.background,
-      button: button ?? this.button,
-    );
+    return AnyhooSwitchColors(background: background ?? this.background, button: button ?? this.button);
   }
 
   @override
-  AnyhooSwitchColors lerp(
-    covariant ThemeExtension<AnyhooSwitchColors>? other,
-    double t,
-  ) {
+  AnyhooSwitchColors lerp(covariant ThemeExtension<AnyhooSwitchColors>? other, double t) {
     if (other is! AnyhooSwitchColors) return this as AnyhooSwitchColors;
     return AnyhooSwitchColors(
       background: Color.lerp(background, other.background, t)!,
@@ -192,10 +154,7 @@ mixin _$AnyhooSwitchColorsTailorMixin on ThemeExtension<AnyhooSwitchColors> {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is AnyhooSwitchColors &&
-            const DeepCollectionEquality().equals(
-              background,
-              other.background,
-            ) &&
+            const DeepCollectionEquality().equals(background, other.background) &&
             const DeepCollectionEquality().equals(button, other.button));
   }
 
@@ -210,8 +169,7 @@ mixin _$AnyhooSwitchColorsTailorMixin on ThemeExtension<AnyhooSwitchColors> {
 }
 
 extension AnyhooSwitchColorsBuildContextProps on BuildContext {
-  AnyhooSwitchColors get anyhooSwitchColors =>
-      Theme.of(this).extension<AnyhooSwitchColors>()!;
+  AnyhooSwitchColors get anyhooSwitchColors => Theme.of(this).extension<AnyhooSwitchColors>()!;
   Color get background => anyhooSwitchColors.background;
   Color get button => anyhooSwitchColors.button;
 }
@@ -222,19 +180,13 @@ mixin _$SegmentColorsTailorMixin on ThemeExtension<SegmentColors> {
 
   @override
   SegmentColors copyWith({ColorSet? regular, ColorSet? selected}) {
-    return SegmentColors(
-      regular: regular ?? this.regular,
-      selected: selected ?? this.selected,
-    );
+    return SegmentColors(regular: regular ?? this.regular, selected: selected ?? this.selected);
   }
 
   @override
   SegmentColors lerp(covariant ThemeExtension<SegmentColors>? other, double t) {
     if (other is! SegmentColors) return this as SegmentColors;
-    return SegmentColors(
-      regular: regular.lerp(other.regular, t),
-      selected: selected.lerp(other.selected, t),
-    );
+    return SegmentColors(regular: regular.lerp(other.regular, t), selected: selected.lerp(other.selected, t));
   }
 
   @override
@@ -338,19 +290,13 @@ mixin _$AvatarColorsTailorMixin on ThemeExtension<AvatarColors> {
 
   @override
   AvatarColors copyWith({ColorSet? regular, ColorSet? selected}) {
-    return AvatarColors(
-      regular: regular ?? this.regular,
-      selected: selected ?? this.selected,
-    );
+    return AvatarColors(regular: regular ?? this.regular, selected: selected ?? this.selected);
   }
 
   @override
   AvatarColors lerp(covariant ThemeExtension<AvatarColors>? other, double t) {
     if (other is! AvatarColors) return this as AvatarColors;
-    return AvatarColors(
-      regular: regular.lerp(other.regular, t),
-      selected: selected.lerp(other.selected, t),
-    );
+    return AvatarColors(regular: regular.lerp(other.regular, t), selected: selected.lerp(other.selected, t));
   }
 
   @override

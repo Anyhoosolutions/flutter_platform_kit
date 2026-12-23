@@ -22,10 +22,7 @@ SharedContentRequest? sharedContentFrom(SharedMediaFile file) {
   if (file.type != SharedMediaType.text && file.type != SharedMediaType.url) {
     return null;
   }
-  final text = [
-    file.path,
-    if (file.message != null && file.message!.isNotEmpty) file.message!,
-  ].join('\n').trim();
+  final text = [file.path, if (file.message != null && file.message!.isNotEmpty) file.message!].join('\n').trim();
   if (text.isEmpty) {
     return null;
   }
@@ -41,10 +38,7 @@ SharedContentRequest? sharedContentFrom(SharedMediaFile file) {
     text.substring(match.end).trim(),
   ].where((part) => part.isNotEmpty).join('\n');
 
-  return SharedContentRequest(
-    url: url,
-    rawText: rawText.isEmpty ? null : rawText,
-  );
+  return SharedContentRequest(url: url, rawText: rawText.isEmpty ? null : rawText);
 }
 
 /// What to do with everything that was shared: one request for each text or link item, and the items that cannot be

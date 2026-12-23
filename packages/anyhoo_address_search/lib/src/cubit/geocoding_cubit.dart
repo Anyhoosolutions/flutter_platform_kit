@@ -19,16 +19,9 @@ class GeocodingCubit extends Cubit<GeocodingState> {
       final results = await _repository.search(query.trim());
       emit(GeocodingState(data: results));
     } on GeocodingException catch (error) {
-      emit(
-        GeocodingState(errorMessage: error.toString(), failure: error.failure),
-      );
+      emit(GeocodingState(errorMessage: error.toString(), failure: error.failure));
     } catch (error) {
-      emit(
-        GeocodingState(
-          errorMessage: error.toString(),
-          failure: GeocodingFailure.failed,
-        ),
-      );
+      emit(GeocodingState(errorMessage: error.toString(), failure: GeocodingFailure.failed));
     }
   }
 

@@ -23,11 +23,7 @@ void main() {
     });
 
     test('defaults unknown brightness to light', () {
-      final c = ScreenshotSurfaceConfig.fromDartDefines(
-        logicalWidth: 1,
-        logicalHeight: 1,
-        brightnessName: 'unknown',
-      );
+      final c = ScreenshotSurfaceConfig.fromDartDefines(logicalWidth: 1, logicalHeight: 1, brightnessName: 'unknown');
       expect(c.brightness, Brightness.light);
     });
   });

@@ -1,15 +1,12 @@
 import 'dart:io';
+
 import 'package:image/image.dart' as img;
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as path;
 import 'package:widgetbook_screenshots/src/config.dart';
 import 'package:widgetbook_screenshots/src/image_utils.dart';
 
-enum CaptureResult {
-  success,
-  skipped,
-  failed,
-}
+enum CaptureResult { success, skipped, failed }
 
 class ScreenshotCapturer {
   final Logger _logger = Logger('ScreenshotCapturer');
@@ -53,7 +50,8 @@ class ScreenshotCapturer {
 
     if (skippedCount > 0) {
       _logger.info(
-          'Captured $successCount/${config.screens.length} screenshots ($skippedCount skipped, ${successCount - skippedCount} new)');
+        'Captured $successCount/${config.screens.length} screenshots ($skippedCount skipped, ${successCount - skippedCount} new)',
+      );
     } else {
       _logger.info('Captured $successCount/${config.screens.length} screenshots');
     }
@@ -83,25 +81,20 @@ class ScreenshotCapturer {
       // Create temp file for Playwright to save to
       final tempDir = Directory.systemTemp;
       tempFile = File(
-          path.join(tempDir.path, 'widgetbook_screenshot_${screen.name}_${DateTime.now().millisecondsSinceEpoch}.png'));
+        path.join(tempDir.path, 'widgetbook_screenshot_${screen.name}_${DateTime.now().millisecondsSinceEpoch}.png'),
+      );
 
       // Use Playwright CLI to capture screenshot to temp file
       // Note: Omitting --full-page means we capture only the viewport (default behavior)
-      final result = await Process.run(
-        'playwright',
-        [
-          'screenshot',
-          url,
-          tempFile.path,
-          '--wait-for-timeout=3000', // Wait 3 seconds for page to load
-        ],
-        runInShell: true,
-      );
+      final result = await Process.run('playwright', [
+        'screenshot',
+        url,
+        tempFile.path,
+        '--wait-for-timeout=3000', // Wait 3 seconds for page to load
+      ], runInShell: true);
 
       if (result.exitCode != 0) {
-        _logger.warning(
-          'Failed to capture screenshot for ${screen.name}: ${result.stderr}',
-        );
+        _logger.warning('Failed to capture screenshot for ${screen.name}: ${result.stderr}');
         return CaptureResult.failed;
       }
 
@@ -199,11 +192,7 @@ class ScreenshotCapturer {
 
   Future<bool> _isPlaywrightAvailable() async {
     try {
-      final result = await Process.run(
-        'playwright',
-        ['--version'],
-        runInShell: true,
-      );
+      final result = await Process.run('playwright', ['--version'], runInShell: true);
       return result.exitCode == 0;
     } catch (e) {
       return false;

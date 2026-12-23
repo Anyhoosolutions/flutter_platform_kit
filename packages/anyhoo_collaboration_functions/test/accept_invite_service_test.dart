@@ -19,11 +19,7 @@ void main() {
     targetDocId: 'r1',
     targetCollection: collection,
     permission: CollaborationRole.values.byName(permission),
-    previewData: const PreviewData(
-      title: 'T',
-      description: 'D',
-      ownerDisplayName: 'O',
-    ),
+    previewData: const PreviewData(title: 'T', description: 'D', ownerDisplayName: 'O'),
     createdById: createdBy,
     expiresAt: expiresAt ?? DateTime.now().add(const Duration(hours: 1)),
     isSingleUse: false,
@@ -41,11 +37,7 @@ void main() {
     updatedAt: DateTime.now(),
   );
 
-  void seed({
-    bool collaborative = true,
-    List<UserId> blocked = const [],
-    Map<String, dynamic>? inviteData,
-  }) {
+  void seed({bool collaborative = true, List<UserId> blocked = const [], Map<String, dynamic>? inviteData}) {
     store.documents['recipes/r1'] = {
       'id': 'r1',
       'ownerId': owner,
@@ -65,37 +57,25 @@ void main() {
 
   setUp(() => store = InMemoryDocumentStore());
 
-  test(
-    'accepting gives access, the role, and completes the acceptance',
-    () async {
-      seed();
-      final response = await AcceptInviteService(
-        store: store,
-      ).handleAcceptInvite(acceptance());
+  test('accepting gives access, the role, and completes the acceptance', () async {
+    seed();
+    final response = await AcceptInviteService(store: store).handleAcceptInvite(acceptance());
 
-      expect(response.statusCode, 200);
-      expect(store.documents['recipes/r1']!['accessIds'], [owner, joiner]);
-      expect(store.documents['recipes/r1/collaboration/info']!['roles'], {
-        joiner: 'editor',
-      });
-      expect(store.documents['inviteCodes/c1']!['usedCount'], 1);
-      expect(store.documents['inviteAcceptances/a1']!['status'], 'completed');
-      expect(
-        store.documents['inviteAcceptances/a1']!['collectionType'],
-        'recipes',
-      );
-      expect(store.documents['inviteAcceptances/a1']!['itemId'], 'r1');
-    },
-  );
+    expect(response.statusCode, 200);
+    expect(store.documents['recipes/r1']!['accessIds'], [owner, joiner]);
+    expect(store.documents['recipes/r1/collaboration/info']!['roles'], {joiner: 'editor'});
+    expect(store.documents['inviteCodes/c1']!['usedCount'], 1);
+    expect(store.documents['inviteAcceptances/a1']!['status'], 'completed');
+    expect(store.documents['inviteAcceptances/a1']!['collectionType'], 'recipes');
+    expect(store.documents['inviteAcceptances/a1']!['itemId'], 'r1');
+  });
 
   test('works when the document does not store its id or collection', () async {
     seed();
     store.documents['recipes/r1']!
       ..remove('id')
       ..remove('collection');
-    final response = await AcceptInviteService(
-      store: store,
-    ).handleAcceptInvite(acceptance());
+    final response = await AcceptInviteService(store: store).handleAcceptInvite(acceptance());
 
     expect(response.statusCode, 200);
     expect(store.documents['recipes/r1']!['accessIds'], [owner, joiner]);
@@ -104,9 +84,7 @@ void main() {
   test('refuses when the document has no collaboration settings', () async {
     seed();
     store.documents.remove('recipes/r1/collaboration/info');
-    final response = await AcceptInviteService(
-      store: store,
-    ).handleAcceptInvite(acceptance());
+    final response = await AcceptInviteService(store: store).handleAcceptInvite(acceptance());
     expect(response.statusCode, 400);
     expect(await response.readAsString(), 'The document is not shared');
   });
@@ -114,11 +92,7 @@ void main() {
   for (final c in [
     (
       'an expired invite',
-      () => seed(
-        inviteData: invite(
-          expiresAt: DateTime.now().subtract(const Duration(minutes: 1)),
-        ),
-      ),
+      () => seed(inviteData: invite(expiresAt: DateTime.now().subtract(const Duration(minutes: 1)))),
       'Invite code has expired',
     ),
     (
@@ -126,22 +100,12 @@ void main() {
       () => seed(inviteData: invite(createdBy: 'someone-else')),
       'The owner of the document was not the one who created the invite code',
     ),
-    (
-      'a document that is not collaborative',
-      () => seed(collaborative: false),
-      'The document is not shared',
-    ),
-    (
-      'a blocked user',
-      () => seed(blocked: [joiner]),
-      'User is blocked from accessing this document',
-    ),
+    ('a document that is not collaborative', () => seed(collaborative: false), 'The document is not shared'),
+    ('a blocked user', () => seed(blocked: [joiner]), 'User is blocked from accessing this document'),
   ]) {
     test('refuses ${c.$1}', () async {
       c.$2();
-      final response = await AcceptInviteService(
-        store: store,
-      ).handleAcceptInvite(acceptance());
+      final response = await AcceptInviteService(store: store).handleAcceptInvite(acceptance());
       expect(response.statusCode, 400);
       expect(await response.readAsString(), c.$3);
       expect(store.documents['inviteAcceptances/a1']!['status'], 'pending');
@@ -152,62 +116,44 @@ void main() {
   test('refuses a user who already has access', () async {
     seed();
     await AcceptInviteService(store: store).handleAcceptInvite(acceptance());
-    final again = await AcceptInviteService(
-      store: store,
-    ).handleAcceptInvite(acceptance());
+    final again = await AcceptInviteService(store: store).handleAcceptInvite(acceptance());
     expect(again.statusCode, 400);
-    expect(
-      await again.readAsString(),
-      'User already has access to this document',
-    );
+    expect(await again.readAsString(), 'User already has access to this document');
   });
 
   test('refuses an invite that does not exist', () async {
-    final response = await AcceptInviteService(
-      store: store,
-    ).handleAcceptInvite(acceptance());
+    final response = await AcceptInviteService(store: store).handleAcceptInvite(acceptance());
     expect(response.statusCode, 400);
   });
 
   group('custom handlers', () {
-    test(
-      'handle invites to collections that are not collaborative documents',
-      () async {
-        seed(inviteData: invite(collection: 'clubs'));
-        final joined = <UserId>[];
-        final service = AcceptInviteService(
-          store: store,
-          customHandlers: {
-            'clubs': (invite, userId) async {
-              joined.add(userId);
-              return null;
-            },
+    test('handle invites to collections that are not collaborative documents', () async {
+      seed(inviteData: invite(collection: 'clubs'));
+      final joined = <UserId>[];
+      final service = AcceptInviteService(
+        store: store,
+        customHandlers: {
+          'clubs': (invite, userId) async {
+            joined.add(userId);
+            return null;
           },
-        );
+        },
+      );
 
-        final response = await service.handleAcceptInvite(acceptance());
+      final response = await service.handleAcceptInvite(acceptance());
 
-        expect(response.statusCode, 200);
-        expect(joined, [joiner]);
-        expect(store.documents['inviteCodes/c1']!['usedCount'], 1);
-        expect(
-          store.documents['inviteAcceptances/a1']!['collectionType'],
-          'clubs',
-        );
-        expect(store.documents['recipes/r1']!['accessIds'], [
-          owner,
-        ], reason: 'no document is touched');
-      },
-    );
+      expect(response.statusCode, 200);
+      expect(joined, [joiner]);
+      expect(store.documents['inviteCodes/c1']!['usedCount'], 1);
+      expect(store.documents['inviteAcceptances/a1']!['collectionType'], 'clubs');
+      expect(store.documents['recipes/r1']!['accessIds'], [owner], reason: 'no document is touched');
+    });
 
     test('can refuse', () async {
       seed(inviteData: invite(collection: 'clubs'));
       final service = AcceptInviteService(
         store: store,
-        customHandlers: {
-          'clubs': (invite, userId) async =>
-              Response.badRequest(body: 'Not a club admin'),
-        },
+        customHandlers: {'clubs': (invite, userId) async => Response.badRequest(body: 'Not a club admin')},
       );
       final response = await service.handleAcceptInvite(acceptance());
       expect(response.statusCode, 400);
@@ -218,17 +164,13 @@ void main() {
   group('SyncCollaborationAccessService', () {
     test('writes the new accessIds to the parent document', () async {
       seed();
-      store.documents['recipes/r1/collaboration/info'] =
-          const CollaborationSettings(
-            isCollaborative: true,
-            roles: {joiner: CollaborationRole.viewer},
-          ).toJson();
+      store.documents['recipes/r1/collaboration/info'] = const CollaborationSettings(
+        isCollaborative: true,
+        roles: {joiner: CollaborationRole.viewer},
+      ).toJson();
       await SyncCollaborationAccessService(store: store).sync(
         path: 'recipes/r1/collaboration/info',
-        before: const CollaborationSettings(
-          isCollaborative: true,
-          roles: {},
-        ).toJson(),
+        before: const CollaborationSettings(isCollaborative: true, roles: {}).toJson(),
         after: store.documents['recipes/r1/collaboration/info'],
       );
       expect(store.documents['recipes/r1']!['accessIds'], [owner, joiner]);

@@ -63,9 +63,7 @@ class NotificationRegistrar {
     if (_uid != null && _uid != uid) await unregister();
     _uid = uid;
     await _refreshSub?.cancel();
-    _refreshSub = _service.onTokenRefresh.listen(
-      (token) => _guard(() => _write(token: token)),
-    );
+    _refreshSub = _service.onTokenRefresh.listen((token) => _guard(() => _write(token: token)));
     await _guard(() => _sync());
   }
 
@@ -74,8 +72,7 @@ class NotificationRegistrar {
   Future<void> syncRegistration() => _guard(() => _sync(force: true));
 
   /// The master toggle: stores whether this device should get pushes at all.
-  Future<void> setNotificationsEnabled(bool enabled) =>
-      _guard(() => _sync(force: true, notificationsEnabled: enabled));
+  Future<void> setNotificationsEnabled(bool enabled) => _guard(() => _sync(force: true, notificationsEnabled: enabled));
 
   /// Deletes this install's registration and token. Call before signing out.
   Future<void> unregister() async {
@@ -125,12 +122,7 @@ class NotificationRegistrar {
         _now().difference(existing.lastSeenAt) < touchInterval;
     if (!force && notificationsEnabled == null && upToDate) return;
 
-    await _write(
-      token: token,
-      installId: installId,
-      existing: existing,
-      notificationsEnabled: notificationsEnabled,
-    );
+    await _write(token: token, installId: installId, existing: existing, notificationsEnabled: notificationsEnabled);
   }
 
   Future<void> _write({
@@ -154,8 +146,7 @@ class NotificationRegistrar {
         locale: locale(),
         createdAt: previous?.createdAt ?? now,
         lastSeenAt: now,
-        notificationsEnabled:
-            notificationsEnabled ?? previous?.notificationsEnabled ?? true,
+        notificationsEnabled: notificationsEnabled ?? previous?.notificationsEnabled ?? true,
       ),
     );
   }

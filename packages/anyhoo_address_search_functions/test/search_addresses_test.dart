@@ -7,18 +7,10 @@ import 'package:anyhoo_quota_functions/anyhoo_quota_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shelf/shelf.dart';
 
-const _stockholm = GeocodingResult(
-  displayName: 'Stockholm, Sweden',
-  latitude: 59.3,
-  longitude: 18.0,
-);
+const _stockholm = GeocodingResult(displayName: 'Stockholm, Sweden', latitude: 59.3, longitude: 18.0);
 
 Request _post(Object? body, {String method = 'POST'}) {
-  return Request(
-    method,
-    Uri.parse('http://localhost/searchAddresses'),
-    body: body is String ? body : jsonEncode(body),
-  );
+  return Request(method, Uri.parse('http://localhost/searchAddresses'), body: body is String ? body : jsonEncode(body));
 }
 
 Future<Map<String, dynamic>> _body(Response response) async {
@@ -42,25 +34,16 @@ void main() {
     });
   });
 
-  test(
-    'parseGeoapifyResults maps formatted lat lon and skips incomplete hits',
-    () {
-      final hits = parseGeoapifyResults({
-        'results': [
-          {'formatted': 'Stockholm, Sweden', 'lat': 59.3293, 'lon': 18.0686},
-          {'formatted': 'incomplete'},
-        ],
-      });
+  test('parseGeoapifyResults maps formatted lat lon and skips incomplete hits', () {
+    final hits = parseGeoapifyResults({
+      'results': [
+        {'formatted': 'Stockholm, Sweden', 'lat': 59.3293, 'lon': 18.0686},
+        {'formatted': 'incomplete'},
+      ],
+    });
 
-      expect(hits, [
-        const GeocodingResult(
-          displayName: 'Stockholm, Sweden',
-          latitude: 59.3293,
-          longitude: 18.0686,
-        ),
-      ]);
-    },
-  );
+    expect(hits, [const GeocodingResult(displayName: 'Stockholm, Sweden', latitude: 59.3293, longitude: 18.0686)]);
+  });
 
   group('AddressSearchService', () {
     test('consumes quota then searches the trimmed query', () async {
@@ -73,31 +56,22 @@ void main() {
         },
       );
 
-      expect(await service.run(uid: 'user-1', query: '  Stockholm  '), [
-        _stockholm,
-      ]);
+      expect(await service.run(uid: 'user-1', query: '  Stockholm  '), [_stockholm]);
       expect(charged, ['user-1']);
     });
 
     test('does not search when the quota is denied', () async {
       final service = AddressSearchService(
-        consumeQuota: (_) async =>
-            throw QuotaException(QuotaDenialReason.userLimit, 'limit'),
+        consumeQuota: (_) async => throw QuotaException(QuotaDenialReason.userLimit, 'limit'),
         search: (_) async => throw StateError('should not search'),
       );
 
-      expect(
-        () => service.run(uid: 'user-1', query: 'Paris'),
-        throwsA(isA<QuotaException>()),
-      );
+      expect(() => service.run(uid: 'user-1', query: 'Paris'), throwsA(isA<QuotaException>()));
     });
   });
 
   group('handleSearchAddresses', () {
-    AddressSearchService service({
-      ConsumeGeocodingQuota? consumeQuota,
-      AddressSearch? search,
-    }) {
+    AddressSearchService service({ConsumeGeocodingQuota? consumeQuota, AddressSearch? search}) {
       return AddressSearchService(
         consumeQuota: consumeQuota ?? (_) async {},
         search: search ?? (_) async => const [_stockholm],
@@ -115,9 +89,7 @@ void main() {
       );
 
       expect(response.statusCode, 200);
-      expect(AddressSearchResponse.fromData(await _body(response)).results, [
-        _stockholm,
-      ]);
+      expect(AddressSearchResponse.fromData(await _body(response)).results, [_stockholm]);
     });
 
     test('rejects other methods', () async {
@@ -164,15 +136,10 @@ void main() {
         final response = await handleSearchAddresses(
           _post({'query': 'stock'}),
           authenticate: signedIn,
-          service: service(
-            consumeQuota: (_) async => throw QuotaException(reason, 'denied'),
-          ),
+          service: service(consumeQuota: (_) async => throw QuotaException(reason, 'denied')),
         );
         expect(response.statusCode, status, reason: reason.name);
-        expect(await _body(response), {
-          'error': 'denied',
-          'reason': reason.name,
-        });
+        expect(await _body(response), {'error': 'denied', 'reason': reason.name});
       }
     });
 
@@ -180,9 +147,7 @@ void main() {
       final response = await handleSearchAddresses(
         _post({'query': 'stock'}),
         authenticate: signedIn,
-        service: service(
-          search: (_) async => throw StateError('Geoapify returned 500'),
-        ),
+        service: service(search: (_) async => throw StateError('Geoapify returned 500')),
       );
       expect(response.statusCode, 502);
     });
@@ -197,9 +162,7 @@ void quotaConsumerTests() {
 
       await consume('user-1');
 
-      final config = await store.getData(
-        QuotaService.configPath(geocodingQuotaType),
-      );
+      final config = await store.getData(QuotaService.configPath(geocodingQuotaType));
       expect(config, isNotNull);
       expect(config!['globalLimit'], 3000);
     });
@@ -224,15 +187,10 @@ void quotaConsumerTests() {
     String today() => QuotaService.periodKey(null, QuotaPeriod.daily);
     Future<Map<String, dynamic>?> userDoc(String uid) =>
         store.getData(QuotaService.userPath(uid, geocodingQuotaType, today()));
-    Future<Map<String, dynamic>?> globalDoc() =>
-        store.getData(QuotaService.globalPath(geocodingQuotaType, today()));
+    Future<Map<String, dynamic>?> globalDoc() => store.getData(QuotaService.globalPath(geocodingQuotaType, today()));
 
     Future<Response> searchAs(String uid, String query) {
-      return handleSearchAddresses(
-        _post({'query': query}),
-        authenticate: (_) async => uid,
-        service: service,
-      );
+      return handleSearchAddresses(_post({'query': query}), authenticate: (_) async => uid, service: service);
     }
 
     setUp(() {
@@ -258,58 +216,49 @@ void quotaConsumerTests() {
       expect(geocoderCalls, 3);
     });
 
-    test(
-      'a search over the user limit is denied before Geoapify and is not counted',
-      () async {
-        final limit = geocodingDefaultConfig.defaultUserLimit;
-        for (var i = 0; i < limit; i++) {
-          await searchAs('user-1', 'stock');
-        }
-        expect(geocoderCalls, limit);
+    test('a search over the user limit is denied before Geoapify and is not counted', () async {
+      final limit = geocodingDefaultConfig.defaultUserLimit;
+      for (var i = 0; i < limit; i++) {
+        await searchAs('user-1', 'stock');
+      }
+      expect(geocoderCalls, limit);
 
-        final denied = await searchAs('user-1', 'stock');
+      final denied = await searchAs('user-1', 'stock');
 
-        expect(denied.statusCode, 429);
-        expect(geocoderCalls, limit);
-        expect((await userDoc('user-1'))!['count'], limit);
-        expect((await globalDoc())!['count'], limit);
-      },
-    );
+      expect(denied.statusCode, 429);
+      expect(geocoderCalls, limit);
+      expect((await userDoc('user-1'))!['count'], limit);
+      expect((await globalDoc())!['count'], limit);
+    });
 
-    test(
-      'a blank query and a signed-out request do not touch the quota',
-      () async {
-        expect((await searchAs('user-1', '  ')).statusCode, 400);
-        final signedOut = await handleSearchAddresses(
-          _post({'query': 'stock'}),
-          authenticate: (_) async => null,
-          service: service,
-        );
+    test('a blank query and a signed-out request do not touch the quota', () async {
+      expect((await searchAs('user-1', '  ')).statusCode, 400);
+      final signedOut = await handleSearchAddresses(
+        _post({'query': 'stock'}),
+        authenticate: (_) async => null,
+        service: service,
+      );
 
-        expect(signedOut.statusCode, 401);
-        expect(await userDoc('user-1'), isNull);
-        expect(await globalDoc(), isNull);
-        expect(geocoderCalls, 0);
-      },
-    );
+      expect(signedOut.statusCode, 401);
+      expect(await userDoc('user-1'), isNull);
+      expect(await globalDoc(), isNull);
+      expect(geocoderCalls, 0);
+    });
 
-    test(
-      'a provider failure still costs one unit, as Geoapify counts it too',
-      () async {
-        final failing = AddressSearchService(
-          consumeQuota: quotaServiceConsumer(QuotaService(store: store)),
-          search: (_) async => throw StateError('Geoapify returned 500'),
-        );
+    test('a provider failure still costs one unit, as Geoapify counts it too', () async {
+      final failing = AddressSearchService(
+        consumeQuota: quotaServiceConsumer(QuotaService(store: store)),
+        search: (_) async => throw StateError('Geoapify returned 500'),
+      );
 
-        final response = await handleSearchAddresses(
-          _post({'query': 'stock'}),
-          authenticate: (_) async => 'user-1',
-          service: failing,
-        );
+      final response = await handleSearchAddresses(
+        _post({'query': 'stock'}),
+        authenticate: (_) async => 'user-1',
+        service: failing,
+      );
 
-        expect(response.statusCode, 502);
-        expect((await userDoc('user-1'))!['count'], 1);
-      },
-    );
+      expect(response.statusCode, 502);
+      expect((await userDoc('user-1'))!['count'], 1);
+    });
   });
 }

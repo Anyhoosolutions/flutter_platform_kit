@@ -5,12 +5,10 @@ library;
 String devicesCollectionPath(String uid) => 'users/$uid/devices';
 
 /// `users/{uid}/devices/{installId}`
-String devicePath(String uid, String installId) =>
-    '${devicesCollectionPath(uid)}/$installId';
+String devicePath(String uid, String installId) => '${devicesCollectionPath(uid)}/$installId';
 
 /// `users/{uid}/settings`
 String notificationSettingsCollectionPath(String uid) => 'users/$uid/settings';
 
 /// `users/{uid}/settings/notifications`
-String notificationPreferencesPath(String uid) =>
-    '${notificationSettingsCollectionPath(uid)}/notifications';
+String notificationPreferencesPath(String uid) => '${notificationSettingsCollectionPath(uid)}/notifications';

@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:convert';
+
 import 'package:path/path.dart' as path;
 import 'package:upload_documentation/documentation_uploader/models/contact_person.dart';
 import 'package:upload_documentation/documentation_uploader/models/metadata.dart';
@@ -9,11 +10,7 @@ import 'package:upload_documentation/documentation_uploader/models/toc_json_cont
 import 'package:yaml/yaml.dart';
 
 class FileReader {
-  FileReader({
-    required this.isBranch,
-    required this.commitHash,
-    required this.projectRoot,
-  });
+  FileReader({required this.isBranch, required this.commitHash, required this.projectRoot});
 
   final bool isBranch;
   final String? commitHash;
@@ -90,8 +87,10 @@ class FileReader {
 
   Future<List<Page>> readPages(TableOfContent tableOfContent) async {
     final files = await listFilesInDirectory(docsDirectory);
-    final pageFilepaths =
-        files.where((f) => f.endsWith('.md')).map((f) => path.relative(f, from: docsDirectory)).toList();
+    final pageFilepaths = files
+        .where((f) => f.endsWith('.md'))
+        .map((f) => path.relative(f, from: docsDirectory))
+        .toList();
 
     final output = <Page>[];
     for (final pageFilepath in pageFilepaths) {
@@ -99,17 +98,18 @@ class FileReader {
 
       final tocItem = findTocItem(tableOfContent, pageFilepath);
       if (tocItem == null) {
-        throw Exception(
-          "Couldn't find ToC Item: $pageFilepath",
-        );
+        throw Exception("Couldn't find ToC Item: $pageFilepath");
       }
-      output.add(Page(
+      output.add(
+        Page(
           id: tocItem.id,
           name: tocItem.tocTitle,
           title: tocItem.pageTitle,
           filePath: pageFilepath,
           content: content,
-          onlyAllowedUsers: tocItem.onlyAllowedUsers));
+          onlyAllowedUsers: tocItem.onlyAllowedUsers,
+        ),
+      );
     }
 
     return output;

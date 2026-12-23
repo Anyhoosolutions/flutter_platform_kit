@@ -62,8 +62,5 @@ DateTime? _dateFromSecondsMap(Object json) {
   }
   final nanos = json['nanoseconds'] ?? json['_nanoseconds'] ?? 0;
   final nanosInt = nanos is int ? nanos : 0;
-  return DateTime.fromMillisecondsSinceEpoch(
-    seconds * 1000 + nanosInt ~/ 1000000,
-    isUtc: true,
-  );
+  return DateTime.fromMillisecondsSinceEpoch(seconds * 1000 + nanosInt ~/ 1000000, isUtc: true);
 }

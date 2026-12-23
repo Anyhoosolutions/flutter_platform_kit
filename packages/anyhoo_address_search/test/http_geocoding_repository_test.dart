@@ -8,15 +8,8 @@ import 'package:http/testing.dart';
 
 final _endpoint = Uri.parse('https://example.test/search');
 
-HttpGeocodingRepository _repo(
-  http.Client client, {
-  bool configured = true,
-  String? token = 'tok',
-}) => HttpGeocodingRepository(
-  endpoint: configured ? _endpoint : null,
-  idToken: () async => token,
-  client: client,
-);
+HttpGeocodingRepository _repo(http.Client client, {bool configured = true, String? token = 'tok'}) =>
+    HttpGeocodingRepository(endpoint: configured ? _endpoint : null, idToken: () async => token, client: client);
 
 Future<GeocodingFailure> _failureOf(Future<Object?> call) async {
   try {
@@ -48,34 +41,16 @@ void main() {
 
     expect(seen.headers['authorization'], 'Bearer tok');
     expect(jsonDecode(seen.body), {'query': 'paris'});
-    expect(results, [
-      const GeocodingResult(
-        displayName: 'Paris',
-        latitude: 48.85,
-        longitude: 2.35,
-      ),
-    ]);
+    expect(results, [const GeocodingResult(displayName: 'Paris', latitude: 48.85, longitude: 2.35)]);
   });
 
   test('maps status codes to failures', () async {
     Future<GeocodingFailure> failureFor(int status, [Object? body]) =>
-        _failureOf(
-          _repo(
-            MockClient(
-              (_) async => http.Response(jsonEncode(body ?? {}), status),
-            ),
-          ).search('x'),
-        );
+        _failureOf(_repo(MockClient((_) async => http.Response(jsonEncode(body ?? {}), status))).search('x'));
 
     expect(await failureFor(401), GeocodingFailure.unauthenticated);
-    expect(
-      await failureFor(429, {'reason': 'userLimit'}),
-      GeocodingFailure.userQuota,
-    );
-    expect(
-      await failureFor(429, {'reason': 'disabled'}),
-      GeocodingFailure.globalQuota,
-    );
+    expect(await failureFor(429, {'reason': 'userLimit'}), GeocodingFailure.userQuota);
+    expect(await failureFor(429, {'reason': 'disabled'}), GeocodingFailure.globalQuota);
     expect(await failureFor(503), GeocodingFailure.globalQuota);
     expect(await failureFor(502), GeocodingFailure.failed);
   });
@@ -83,24 +58,13 @@ void main() {
   test('fails without a URL or a token, without calling the network', () async {
     final client = MockClient((_) async => throw StateError('no network'));
 
-    expect(
-      await _failureOf(_repo(client, configured: false).search('x')),
-      GeocodingFailure.notConfigured,
-    );
-    expect(
-      await _failureOf(_repo(client, token: null).search('x')),
-      GeocodingFailure.unauthenticated,
-    );
+    expect(await _failureOf(_repo(client, configured: false).search('x')), GeocodingFailure.notConfigured);
+    expect(await _failureOf(_repo(client, token: null).search('x')), GeocodingFailure.unauthenticated);
   });
 
   test('searchAddressesUri picks the emulator or the deployed URL', () {
     expect(
-      searchAddressesUri(
-        useEmulator: true,
-        deployedUrl: '',
-        emulatorProjectId: 'demo-x',
-        emulatorPort: 5001,
-      ),
+      searchAddressesUri(useEmulator: true, deployedUrl: '', emulatorProjectId: 'demo-x', emulatorPort: 5001),
       Uri.parse('http://127.0.0.1:5001/demo-x/us-central1/search-addresses'),
     );
     expect(
@@ -112,14 +76,6 @@ void main() {
       ),
       Uri.parse('https://a.run.app'),
     );
-    expect(
-      searchAddressesUri(
-        useEmulator: false,
-        deployedUrl: '',
-        emulatorProjectId: 'p',
-        emulatorPort: 1,
-      ),
-      isNull,
-    );
+    expect(searchAddressesUri(useEmulator: false, deployedUrl: '', emulatorProjectId: 'p', emulatorPort: 1), isNull);
   });
 }

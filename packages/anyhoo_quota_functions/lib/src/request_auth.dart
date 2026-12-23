@@ -9,21 +9,14 @@ import 'package:shelf/shelf.dart';
 ///
 /// In the Functions emulator (`FUNCTIONS_EMULATOR=true`), the JWT is decoded
 /// without cryptographic verification so local testing stays simple.
-Future<String?> requireFirebaseUid(
-  Request request,
-  FirebaseApp adminApp, {
-  bool? skipVerification,
-}) async {
+Future<String?> requireFirebaseUid(Request request, FirebaseApp adminApp, {bool? skipVerification}) async {
   final skip = skipVerification ?? isFunctionsEmulator();
   final authorization = request.headers['authorization'];
   if (authorization == null || authorization.isEmpty) {
     return null;
   }
 
-  final match = RegExp(
-    r'^Bearer\s+(.*)$',
-    caseSensitive: false,
-  ).firstMatch(authorization);
+  final match = RegExp(r'^Bearer\s+(.*)$', caseSensitive: false).firstMatch(authorization);
   if (match == null) {
     return null;
   }
@@ -35,11 +28,7 @@ Future<String?> requireFirebaseUid(
   try {
     if (skip) {
       final decoded = _unsafeDecodeIdToken(idToken);
-      final uid =
-          decoded['uid'] as String? ??
-          decoded['sub'] as String? ??
-          decoded['user_id'] as String? ??
-          '';
+      final uid = decoded['uid'] as String? ?? decoded['sub'] as String? ?? decoded['user_id'] as String? ?? '';
       return uid.isEmpty ? null : uid;
     }
 

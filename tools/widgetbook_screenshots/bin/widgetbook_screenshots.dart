@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:args/args.dart';
 import 'package:logging/logging.dart';
 import 'package:widgetbook_screenshots/widgetbook_screenshots.dart';
@@ -13,29 +14,14 @@ void main(List<String> arguments) async {
   final parser = ArgParser(allowTrailingOptions: true)
     ..addOption('port', help: 'Widgetbook port', defaultsTo: '45678')
     ..addOption('device', help: 'Device knob value')
-    ..addOption(
-      'orientation',
-      help: 'Orientation knob value',
-      allowed: ['portrait', 'landscape'],
-    )
-    ..addOption(
-      'theme-mode',
-      help: 'Theme mode knob value',
-      allowed: ['light', 'dark', 'system'],
-    )
-    ..addOption(
-      'output-dir',
-      help: 'Directory for captured screenshots',
-      defaultsTo: './screenshots',
-    )
+    ..addOption('orientation', help: 'Orientation knob value', allowed: ['portrait', 'landscape'])
+    ..addOption('theme-mode', help: 'Theme mode knob value', allowed: ['light', 'dark', 'system'])
+    ..addOption('output-dir', help: 'Directory for captured screenshots', defaultsTo: './screenshots')
     ..addOption('crop-width', help: 'Crop width in pixels')
     ..addOption('crop-height', help: 'Crop height in pixels')
     ..addOption('crop-x-offset', help: 'Crop x-offset in pixels')
     ..addOption('crop-y-offset', help: 'Crop y-offset in pixels')
-    ..addOption(
-      'corner-radius',
-      help: 'Rounded corner radius in pixels (0 disables transparency mask)',
-    )
+    ..addOption('corner-radius', help: 'Rounded corner radius in pixels (0 disables transparency mask)')
     ..addFlag(
       'skip-existing-screenshots',
       help: 'Skip screenshot capture if file already exists (capture only missing screenshots)',
@@ -109,10 +95,7 @@ void main(List<String> arguments) async {
   final outputDir = argResults['output-dir'] as String;
   final storyPaths = argResults.rest;
   if (storyPaths.isEmpty) {
-    _printUsageAndExit(
-      parser,
-      error: 'Provide at least one story path as positional input.',
-    );
+    _printUsageAndExit(parser, error: 'Provide at least one story path as positional input.');
     return;
   }
 
@@ -120,12 +103,7 @@ void main(List<String> arguments) async {
     widgetbookUrl: 'http://localhost:$portValue',
     outputDir: outputDir,
     screens: storyPaths.map(_screenFromPath).toList(),
-    cropGeometry: CropGeometry(
-      width: cropWidth,
-      height: cropHeight,
-      xOffset: cropXOffset,
-      yOffset: cropYOffset,
-    ),
+    cropGeometry: CropGeometry(width: cropWidth, height: cropHeight, xOffset: cropXOffset, yOffset: cropYOffset),
     deviceName: argResults['device'] as String?,
     orientation: argResults['orientation'] as String?,
     themeMode: argResults['theme-mode'] as String?,
@@ -179,16 +157,13 @@ void _printUsageAndExit(ArgParser parser, {String? error}) {
 Screen _screenFromPath(String storyPath) {
   final trimmedPath = storyPath.trim();
   final withoutLeadingSlash = trimmedPath.startsWith('/') ? trimmedPath.substring(1) : trimmedPath;
-  final slug =
-      withoutLeadingSlash.replaceAll(RegExp(r'[^a-zA-Z0-9]+'), '_').replaceAll(RegExp(r'^_+|_+$'), '').toLowerCase();
+  final slug = withoutLeadingSlash
+      .replaceAll(RegExp(r'[^a-zA-Z0-9]+'), '_')
+      .replaceAll(RegExp(r'^_+|_+$'), '')
+      .toLowerCase();
   final safeSlug = slug.isEmpty ? 'story' : slug;
 
-  return Screen(
-    name: safeSlug,
-    title: safeSlug,
-    path: trimmedPath,
-    navigatesTo: const [],
-  );
+  return Screen(name: safeSlug, title: safeSlug, path: trimmedPath, navigatesTo: const []);
 }
 
 int? _parseIntOption({

@@ -18,12 +18,10 @@ abstract class ShareIntentSource {
 
 class _PluginShareIntentSource implements ShareIntentSource {
   @override
-  Stream<List<SharedMediaFile>> get stream =>
-      ReceiveSharingIntent.instance.getMediaStream();
+  Stream<List<SharedMediaFile>> get stream => ReceiveSharingIntent.instance.getMediaStream();
 
   @override
-  Future<List<SharedMediaFile>> initial() =>
-      ReceiveSharingIntent.instance.getInitialMedia();
+  Future<List<SharedMediaFile>> initial() => ReceiveSharingIntent.instance.getInitialMedia();
 
   @override
   void reset() => ReceiveSharingIntent.instance.reset();
@@ -63,9 +61,7 @@ class _ShareIntentListenerState extends State<ShareIntentListener> {
   Timer? _dedupe;
 
   static bool get _supportsShareSheet =>
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS);
+      !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
 
   @override
   void initState() {
@@ -76,8 +72,7 @@ class _ShareIntentListenerState extends State<ShareIntentListener> {
     // Shares that arrive while the app is running.
     _subscription = source.stream.listen(
       _handle,
-      onError: (Object error) =>
-          debugPrint('Share intent stream error: $error'),
+      onError: (Object error) => debugPrint('Share intent stream error: $error'),
     );
 
     // The share the app was opened with.

@@ -10,10 +10,7 @@ void main() {
       emulatorProjectId: 'demo-app',
     );
 
-    expect(
-      uri.toString(),
-      'http://127.0.0.1:5001/demo-app/us-central1/parse-and-save',
-    );
+    expect(uri.toString(), 'http://127.0.0.1:5001/demo-app/us-central1/parse-and-save');
   });
 
   test('the emulator host and region can be changed', () {
@@ -30,36 +27,19 @@ void main() {
   });
 
   test('the emulator needs a port and a project id', () {
-    expect(
-      () => cloudFunctionUri(functionName: 'f', useEmulator: true),
-      throwsArgumentError,
-    );
+    expect(() => cloudFunctionUri(functionName: 'f', useEmulator: true), throwsArgumentError);
   });
 
   test('uses the deployed URL when not on the emulator', () {
-    final uri = cloudFunctionUri(
-      functionName: 'f',
-      useEmulator: false,
-      deployedUrl: 'https://f-abc-uc.a.run.app',
-    );
+    final uri = cloudFunctionUri(functionName: 'f', useEmulator: false, deployedUrl: 'https://f-abc-uc.a.run.app');
 
     expect(uri.toString(), 'https://f-abc-uc.a.run.app');
   });
 
   test('a missing deployed URL throws a StateError that names the setting', () {
     expect(
-      () => cloudFunctionUri(
-        functionName: 'f',
-        useEmulator: false,
-        deployedUrlName: 'PARSE_URL',
-      ),
-      throwsA(
-        isA<StateError>().having(
-          (e) => e.message,
-          'message',
-          contains('PARSE_URL'),
-        ),
-      ),
+      () => cloudFunctionUri(functionName: 'f', useEmulator: false, deployedUrlName: 'PARSE_URL'),
+      throwsA(isA<StateError>().having((e) => e.message, 'message', contains('PARSE_URL'))),
     );
   });
 }

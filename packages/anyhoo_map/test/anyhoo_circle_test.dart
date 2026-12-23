@@ -15,11 +15,7 @@ void main() {
 
     test('boundingCoordinates expand by the radius', () {
       const center = AnyhooLatLong(latitude: 0, longitude: 0);
-      const circle = AnyhooCircle(
-        id: 'equator',
-        center: center,
-        radiusMeters: metersPerDegreeLatitude,
-      );
+      const circle = AnyhooCircle(id: 'equator', center: center, radiusMeters: metersPerDegreeLatitude);
 
       final bounds = circle.boundingCoordinates;
       expect(bounds, hasLength(2));

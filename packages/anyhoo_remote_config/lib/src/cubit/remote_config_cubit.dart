@@ -34,17 +34,14 @@ class RemoteConfigState<T extends AnyhooRemoteConfigValues<T>> {
   int get hashCode => Object.hashAll(values.toMap().entries);
 }
 
-class RemoteConfigCubit<T extends AnyhooRemoteConfigValues<T>>
-    extends Cubit<RemoteConfigState<T>> {
+class RemoteConfigCubit<T extends AnyhooRemoteConfigValues<T>> extends Cubit<RemoteConfigState<T>> {
   final AnyhooRemoteConfigService service;
   StreamSubscription<void>? _configUpdateSubscription;
   Future<void> _pendingUpdate = Future<void>.value();
   var _closing = false;
 
   RemoteConfigCubit({required this.service, required T initialValues})
-    : super(
-        RemoteConfigState(values: initialValues, latestUpdate: DateTime.now()),
-      ) {
+    : super(RemoteConfigState(values: initialValues, latestUpdate: DateTime.now())) {
     _initialize();
   }
 
@@ -71,10 +68,7 @@ class RemoteConfigCubit<T extends AnyhooRemoteConfigValues<T>>
       return;
     }
     final nextValues = state.values.withMap(allValues);
-    final nextState = RemoteConfigState(
-      values: nextValues,
-      latestUpdate: DateTime.now(),
-    );
+    final nextState = RemoteConfigState(values: nextValues, latestUpdate: DateTime.now());
     if (nextState == state) {
       return;
     }

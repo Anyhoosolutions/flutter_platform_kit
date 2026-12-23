@@ -4,12 +4,7 @@ import 'package:anyhoo_cubit_helpers/anyhoo_cubit_helpers.dart';
 
 /// `data` is null before the first search, and a (possibly empty) list after it.
 class GeocodingState extends LoadableState<List<GeocodingResult>> {
-  const GeocodingState({
-    super.data,
-    super.errorMessage,
-    super.isLoading = false,
-    this.failure,
-  });
+  const GeocodingState({super.data, super.errorMessage, super.isLoading = false, this.failure});
 
   final GeocodingFailure? failure;
 

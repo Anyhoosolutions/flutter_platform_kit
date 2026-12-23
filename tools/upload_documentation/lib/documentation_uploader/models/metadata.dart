@@ -18,6 +18,5 @@ class Metadata with _$Metadata {
     required List<String>? allowedUsers,
   }) = _Metadata;
 
-  factory Metadata.fromJson(Map<String, dynamic> json) =>
-      _$MetadataFromJson(json);
+  factory Metadata.fromJson(Map<String, dynamic> json) => _$MetadataFromJson(json);
 }

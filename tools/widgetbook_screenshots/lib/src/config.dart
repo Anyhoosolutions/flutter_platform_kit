@@ -7,12 +7,7 @@ class Screen {
   final String path;
   final List<String> navigatesTo;
 
-  Screen({
-    required this.name,
-    required this.title,
-    required this.path,
-    required this.navigatesTo,
-  });
+  Screen({required this.name, required this.title, required this.path, required this.navigatesTo});
 
   String get filename => '$name.png';
 
@@ -32,12 +27,7 @@ class CropGeometry {
   final int xOffset;
   final int yOffset;
 
-  CropGeometry({
-    required this.width,
-    required this.height,
-    required this.xOffset,
-    required this.yOffset,
-  });
+  CropGeometry({required this.width, required this.height, required this.xOffset, required this.yOffset});
 
   factory CropGeometry.fromJson(Map<String, dynamic>? json) {
     if (json == null) {
@@ -117,8 +107,7 @@ class Config {
     }
 
     if (knobs.isNotEmpty) {
-      final knobsRaw =
-          '{${knobs.entries.map((entry) => '${entry.key}:${entry.value}').join(',')}}';
+      final knobsRaw = '{${knobs.entries.map((entry) => '${entry.key}:${entry.value}').join(',')}}';
       url += '&knobs=${Uri.encodeQueryComponent(knobsRaw)}';
     }
 

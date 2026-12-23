@@ -4,8 +4,7 @@ import 'package:anyhoo_address_search_models/anyhoo_address_search_models.dart';
 import 'package:http/http.dart' as http;
 
 class GeoapifyGeocoder {
-  GeoapifyGeocoder({required this.apiKey, http.Client? httpClient})
-    : _httpClient = httpClient ?? http.Client();
+  GeoapifyGeocoder({required this.apiKey, http.Client? httpClient}) : _httpClient = httpClient ?? http.Client();
 
   final String apiKey;
   final http.Client _httpClient;
@@ -20,10 +19,7 @@ class GeoapifyGeocoder {
 
     final response = await _httpClient.get(
       uri,
-      headers: const {
-        'Accept': 'application/json',
-        'User-Agent': 'anyhoo-address-search/1.0',
-      },
+      headers: const {'Accept': 'application/json', 'User-Agent': 'anyhoo-address-search/1.0'},
     );
 
     if (response.statusCode != 200) {
@@ -55,9 +51,7 @@ List<GeocodingResult> parseGeoapifyResults(Map<String, dynamic> json) {
     if (formatted == null || formatted.isEmpty || lat == null || lon == null) {
       continue;
     }
-    hits.add(
-      GeocodingResult(displayName: formatted, latitude: lat, longitude: lon),
-    );
+    hits.add(GeocodingResult(displayName: formatted, latitude: lat, longitude: lon));
   }
   return hits;
 }

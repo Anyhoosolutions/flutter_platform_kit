@@ -15,12 +15,10 @@ abstract class LatestTestflightBuildLookup {
 
 /// Signs [input] with the ES256 private key at [keyPath]; returns the DER
 /// signature `openssl` produces.
-typedef Es256Signer = Future<Uint8List> Function(
-    String keyPath, List<int> input);
+typedef Es256Signer = Future<Uint8List> Function(String keyPath, List<int> input);
 
 Future<Uint8List> _opensslSign(String keyPath, List<int> input) async {
-  final process =
-      await Process.start('openssl', ['dgst', '-sha256', '-sign', keyPath]);
+  final process = await Process.start('openssl', ['dgst', '-sha256', '-sign', keyPath]);
   process.stdin.add(input);
   await process.stdin.close();
   final out = await process.stdout.fold<List<int>>([], (a, b) => a..addAll(b));
@@ -60,14 +58,10 @@ Future<String> appStoreConnectToken({
   Es256Signer sign = _opensslSign,
 }) async {
   final iat = now.millisecondsSinceEpoch ~/ 1000;
-  final head = _b64u(
-      utf8.encode(jsonEncode({'alg': 'ES256', 'kid': keyId, 'typ': 'JWT'})));
-  final body = _b64u(utf8.encode(jsonEncode({
-    'iss': issuerId,
-    'iat': iat,
-    'exp': iat + 600,
-    'aud': 'appstoreconnect-v1',
-  })));
+  final head = _b64u(utf8.encode(jsonEncode({'alg': 'ES256', 'kid': keyId, 'typ': 'JWT'})));
+  final body = _b64u(
+    utf8.encode(jsonEncode({'iss': issuerId, 'iat': iat, 'exp': iat + 600, 'aud': 'appstoreconnect-v1'})),
+  );
   final signature = await sign(keyPath, utf8.encode('$head.$body'));
   return '$head.$body.${_b64u(derToRawSignature(signature))}';
 }
@@ -82,10 +76,10 @@ class AppStoreConnectLookup implements LatestTestflightBuildLookup {
     Es256Signer? signer,
     DateTime Function()? clock,
     this.log,
-  })  : _environment = environment ?? Platform.environment,
-        _client = client,
-        _signer = signer ?? _opensslSign,
-        _clock = clock ?? DateTime.now;
+  }) : _environment = environment ?? Platform.environment,
+       _client = client,
+       _signer = signer ?? _opensslSign,
+       _clock = clock ?? DateTime.now;
 
   final Map<String, String> _environment;
   final http.Client? _client;
@@ -107,17 +101,16 @@ class AppStoreConnectLookup implements LatestTestflightBuildLookup {
   /// Whether the credentials needed for a lookup are present.
   bool get hasCredentials {
     final path = _keyPath;
-    return (_keyId ?? '').isNotEmpty &&
-        (_issuerId ?? '').isNotEmpty &&
-        path != null &&
-        File(path).existsSync();
+    return (_keyId ?? '').isNotEmpty && (_issuerId ?? '').isNotEmpty && path != null && File(path).existsSync();
   }
 
   @override
   Future<int?> latestBuildNumber({required String bundleId}) async {
     if (!hasCredentials) {
-      log?.call('No App Store Connect credentials (ASC_KEY_ID, ASC_ISSUER_ID '
-          'and the .p8 key); cannot look up TestFlight builds.');
+      log?.call(
+        'No App Store Connect credentials (ASC_KEY_ID, ASC_ISSUER_ID '
+        'and the .p8 key); cannot look up TestFlight builds.',
+      );
       return null;
     }
     final client = _client ?? http.Client();
@@ -134,15 +127,16 @@ class AppStoreConnectLookup implements LatestTestflightBuildLookup {
       Future<Map<String, Object?>?> get(Uri uri) async {
         final response = await client.get(uri, headers: headers);
         if (response.statusCode != 200) {
-          log?.call('App Store Connect answered ${response.statusCode} for '
-              '${uri.path} (the key needs the App Manager role or higher).');
+          log?.call(
+            'App Store Connect answered ${response.statusCode} for '
+            '${uri.path} (the key needs the App Manager role or higher).',
+          );
           return null;
         }
         return jsonDecode(response.body) as Map<String, Object?>;
       }
 
-      final apps = await get(Uri.https('api.appstoreconnect.apple.com',
-          '/v1/apps', {'filter[bundleId]': bundleId}));
+      final apps = await get(Uri.https('api.appstoreconnect.apple.com', '/v1/apps', {'filter[bundleId]': bundleId}));
       if (apps == null) return null;
       final appList = apps['data'] as List<Object?>? ?? const [];
       if (appList.isEmpty) {

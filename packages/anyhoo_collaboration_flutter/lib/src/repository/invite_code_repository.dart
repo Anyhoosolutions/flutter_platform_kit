@@ -12,8 +12,5 @@ abstract class InviteCodeRepository {
   /// Writes a pending [InviteAcceptance]. A Cloud Function completes it.
   Future<void> acceptInvite(InviteCode inviteCode, InviteAcceptance accept);
 
-  Future<InviteAcceptance?> getInviteAccept(
-    InviteCode inviteCode,
-    UserId userId,
-  );
+  Future<InviteAcceptance?> getInviteAccept(InviteCode inviteCode, UserId userId);
 }

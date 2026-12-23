@@ -14,12 +14,11 @@ import 'app_store_connect.dart';
 import 'build_environment.dart';
 
 /// The Firebase app id whose releases number this target's builds.
-String? firebaseAppIdFor(FlavorConfig flavor, DeployTarget target) =>
-    switch (target) {
-      DeployTarget.android => flavor.android?.firebaseAppId,
-      DeployTarget.ios => flavor.ios?.firebaseAppId,
-      _ => null,
-    };
+String? firebaseAppIdFor(FlavorConfig flavor, DeployTarget target) => switch (target) {
+  DeployTarget.android => flavor.android?.firebaseAppId,
+  DeployTarget.ios => flavor.ios?.firebaseAppId,
+  _ => null,
+};
 
 /// Absolute path of the deploy service account, if configured.
 String? serviceAccountFile(DeployConfig config, String root) {
@@ -56,8 +55,7 @@ Future<DeployRequest> resolveRequest({
 }) async {
   final flavor = config.flavor(flavorName);
   if (!flavor.supports(target)) {
-    throw ArgumentError(
-        "Flavor '${flavor.name}' has no ${target.name} section in the deploy config.");
+    throw ArgumentError("Flavor '${flavor.name}' has no ${target.name} section in the deploy config.");
   }
 
   final pubspecFile = File(p.join(root, config.appDirectory, 'pubspec.yaml'));
@@ -70,9 +68,11 @@ Future<DeployRequest> resolveRequest({
   int? explicit = explicitBuild;
   if (tag != null) {
     if (tag.version.name != pubspecVersion.name) {
-      throw StateError('The tag says ${tag.version.name} but pubspec.yaml says '
-          '${pubspecVersion.name}. Bump pubspec first '
-          '(anyhoo_deploy version --bump ...) and re-tag.');
+      throw StateError(
+        'The tag says ${tag.version.name} but pubspec.yaml says '
+        '${pubspecVersion.name}. Bump pubspec first '
+        '(anyhoo_deploy version --bump ...) and re-tag.',
+      );
     }
     explicit ??= tag.version.build;
   }
@@ -86,16 +86,19 @@ Future<DeployRequest> resolveRequest({
   if (target.isTestflight && resolveBuildNumber) {
     // App Distribution knows nothing about TestFlight uploads; ask App Store
     // Connect. Without an answer a guess could collide, so require --build-number.
-    final latest = latestBuildOverride ??
+    final latest =
+        latestBuildOverride ??
         await testflightLookup?.latestBuildNumber(
-            bundleId: target == DeployTarget.macosTestflight
-                ? flavor.macosTestflight!.bundleId
-                : flavor.testflight!.bundleId);
+          bundleId: target == DeployTarget.macosTestflight
+              ? flavor.macosTestflight!.bundleId
+              : flavor.testflight!.bundleId,
+        );
     if (latest == null && explicit == null) {
       throw BuildNumberException(
-          'Could not read the latest TestFlight build number. Set ASC_KEY_ID '
-          'and ASC_ISSUER_ID (key in ~/.private_keys), or pass '
-          '--build-number N, higher than the last upload.');
+        'Could not read the latest TestFlight build number. Set ASC_KEY_ID '
+        'and ASC_ISSUER_ID (key in ~/.private_keys), or pass '
+        '--build-number N, higher than the last upload.',
+      );
     }
     build = resolveMobileBuildNumber(
       pubspecBuild: pubspecVersion.build ?? 0,
@@ -105,11 +108,9 @@ Future<DeployRequest> resolveRequest({
     );
   } else if (target.hasBuildNumber && resolveBuildNumber) {
     final appId = firebaseAppIdFor(flavor, target)!;
-    final latest = latestBuildOverride ??
-        await lookup?.latestBuildNumber(
-          firebaseAppId: appId,
-          serviceAccountPath: serviceAccountFile(config, root),
-        );
+    final latest =
+        latestBuildOverride ??
+        await lookup?.latestBuildNumber(firebaseAppId: appId, serviceAccountPath: serviceAccountFile(config, root));
     build = resolveMobileBuildNumber(
       pubspecBuild: pubspecVersion.build ?? 0,
       latestRemote: latest,

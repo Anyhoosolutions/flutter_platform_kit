@@ -3,10 +3,7 @@ import 'package:anyhoo_notifications_functions/anyhoo_notifications_functions.da
 import 'package:anyhoo_notifications_models/anyhoo_notifications_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _training = NotificationCategory(
-  id: 'training_published',
-  channelId: 'trainings',
-);
+const _training = NotificationCategory(id: 'training_published', channelId: 'trainings');
 const _reminder = NotificationCategory(id: 'reminders', defaultEnabled: false);
 const _message = NotificationPayload(
   type: 'training_published',
@@ -27,10 +24,7 @@ class _FakeFcm implements FcmClient {
     batches.add(messages);
     return [
       for (final m in messages)
-        if (failures[m.token] case final failure?)
-          FcmSendResult.failure(failure)
-        else
-          const FcmSendResult.success(),
+        if (failures[m.token] case final failure?) FcmSendResult.failure(failure) else const FcmSendResult.success(),
     ];
   }
 }
@@ -41,13 +35,7 @@ void main() {
   late DateTime now;
   late NotificationSender sender;
 
-  void addDevice(
-    String uid,
-    String installId, {
-    String? token,
-    bool enabled = true,
-    DateTime? lastSeenAt,
-  }) {
+  void addDevice(String uid, String installId, {String? token, bool enabled = true, DateTime? lastSeenAt}) {
     final device = DeviceRegistration(
       installId: installId,
       token: token ?? 'token-$installId',
@@ -61,8 +49,7 @@ void main() {
     store.documents[devicePath(uid, installId)] = device.toJson();
   }
 
-  bool exists(String uid, String installId) =>
-      store.documents.containsKey(devicePath(uid, installId));
+  bool exists(String uid, String installId) => store.documents.containsKey(devicePath(uid, installId));
 
   setUp(() {
     store = InMemoryDocumentStore();
@@ -82,17 +69,10 @@ void main() {
       addDevice('u1', 'b');
       addDevice('u2', 'c');
 
-      final summary = await sender.sendToUser(
-        'u1',
-        _message,
-        category: _training,
-      );
+      final summary = await sender.sendToUser('u1', _message, category: _training);
 
       expect(summary.sent, 2);
-      expect(
-        fcm.all.map((m) => m.token),
-        unorderedEquals(['token-a', 'token-b']),
-      );
+      expect(fcm.all.map((m) => m.token), unorderedEquals(['token-a', 'token-b']));
     });
 
     test('puts the payload, text and channel on the message', () async {
@@ -109,58 +89,32 @@ void main() {
 
     test('a category the user turned off is not sent', () async {
       addDevice('u1', 'a');
-      store.documents[notificationPreferencesPath(
-        'u1',
-      )] = const NotificationPreferences(
+      store.documents[notificationPreferencesPath('u1')] = const NotificationPreferences(
         categories: {'training_published': false},
       ).toJson();
 
-      final summary = await sender.sendToUser(
-        'u1',
-        _message,
-        category: _training,
-      );
+      final summary = await sender.sendToUser('u1', _message, category: _training);
 
       expect(summary.skipped, SendSkipReason.categoryOff);
       expect(fcm.all, isEmpty);
     });
 
-    test(
-      'a category that is off by default is not sent until the user turns it on',
-      () async {
-        addDevice('u1', 'a');
-        expect(
-          (await sender.sendToUser(
-            'u1',
-            _message,
-            category: _reminder,
-          )).skipped,
-          SendSkipReason.categoryOff,
-        );
+    test('a category that is off by default is not sent until the user turns it on', () async {
+      addDevice('u1', 'a');
+      expect((await sender.sendToUser('u1', _message, category: _reminder)).skipped, SendSkipReason.categoryOff);
 
-        store.documents[notificationPreferencesPath(
-          'u1',
-        )] = const NotificationPreferences(
-          categories: {'reminders': true},
-        ).toJson();
-        expect(
-          (await sender.sendToUser('u1', _message, category: _reminder)).sent,
-          1,
-        );
-      },
-    );
+      store.documents[notificationPreferencesPath('u1')] = const NotificationPreferences(
+        categories: {'reminders': true},
+      ).toJson();
+      expect((await sender.sendToUser('u1', _message, category: _reminder)).sent, 1);
+    });
 
     test('the choice for one category does not affect another', () async {
       addDevice('u1', 'a');
-      store.documents[notificationPreferencesPath(
-        'u1',
-      )] = const NotificationPreferences(
+      store.documents[notificationPreferencesPath('u1')] = const NotificationPreferences(
         categories: {'reminders': false},
       ).toJson();
-      expect(
-        (await sender.sendToUser('u1', _message, category: _training)).sent,
-        1,
-      );
+      expect((await sender.sendToUser('u1', _message, category: _training)).sent, 1);
     });
 
     test('a device switched off with the master toggle is skipped', () async {
@@ -173,11 +127,7 @@ void main() {
     });
 
     test('no devices is reported, not an error', () async {
-      final summary = await sender.sendToUser(
-        'nobody',
-        _message,
-        category: _training,
-      );
+      final summary = await sender.sendToUser('nobody', _message, category: _training);
       expect(summary.skipped, SendSkipReason.noDevices);
       expect(fcm.batches, isEmpty);
     });
@@ -196,11 +146,7 @@ void main() {
       addDevice('u1', 'alive');
       fcm.failures['token-dead'] = FcmFailure.unregistered;
 
-      final summary = await sender.sendToUser(
-        'u1',
-        _message,
-        category: _training,
-      );
+      final summary = await sender.sendToUser('u1', _message, category: _training);
 
       expect(summary.sent, 1);
       expect(summary.removed, 1);
@@ -219,11 +165,7 @@ void main() {
       addDevice('u1', 'a');
       fcm.failures['token-a'] = FcmFailure.other;
 
-      final summary = await sender.sendToUser(
-        'u1',
-        _message,
-        category: _training,
-      );
+      final summary = await sender.sendToUser('u1', _message, category: _training);
 
       expect(summary.failed, 1);
       expect(summary.removed, 0);
@@ -237,11 +179,7 @@ void main() {
         addDevice('u1', 'd$i');
       }
 
-      final summary = await sender.sendToUser(
-        'u1',
-        _message,
-        category: _training,
-      );
+      final summary = await sender.sendToUser('u1', _message, category: _training);
 
       expect(summary.sent, 1201);
       expect(fcm.batches.map((b) => b.length), [500, 500, 201]);
@@ -253,11 +191,7 @@ void main() {
       }
       fcm.failures['token-d500'] = FcmFailure.unregistered;
 
-      final summary = await sender.sendToUser(
-        'u1',
-        _message,
-        category: _training,
-      );
+      final summary = await sender.sendToUser('u1', _message, category: _training);
 
       expect(summary.removed, 1);
       expect(exists('u1', 'd500'), isFalse);
@@ -269,43 +203,22 @@ void main() {
       addDevice('u1', 'a');
       addDevice('u2', 'b');
       addDevice('u3', 'c');
-      store.documents[notificationPreferencesPath(
-        'u2',
-      )] = const NotificationPreferences(
+      store.documents[notificationPreferencesPath('u2')] = const NotificationPreferences(
         categories: {'training_published': false},
       ).toJson();
 
-      final summary = await sender.sendToUsers(
-        ['u1', 'u2', 'u3', 'u1'],
-        _message,
-        category: _training,
-      );
+      final summary = await sender.sendToUsers(['u1', 'u2', 'u3', 'u1'], _message, category: _training);
 
       expect(summary.sent, 2);
-      expect(
-        fcm.all.map((m) => m.token),
-        unorderedEquals(['token-a', 'token-c']),
-      );
+      expect(fcm.all.map((m) => m.token), unorderedEquals(['token-a', 'token-c']));
     });
   });
 
   group('pruneStaleDevices', () {
     test('removes registrations not seen for 60 days, for any user', () async {
-      addDevice(
-        'u1',
-        'old',
-        lastSeenAt: now.subtract(const Duration(days: 61)),
-      );
-      addDevice(
-        'u2',
-        'old',
-        lastSeenAt: now.subtract(const Duration(days: 90)),
-      );
-      addDevice(
-        'u1',
-        'recent',
-        lastSeenAt: now.subtract(const Duration(days: 59)),
-      );
+      addDevice('u1', 'old', lastSeenAt: now.subtract(const Duration(days: 61)));
+      addDevice('u2', 'old', lastSeenAt: now.subtract(const Duration(days: 90)));
+      addDevice('u1', 'recent', lastSeenAt: now.subtract(const Duration(days: 59)));
 
       final removed = await sender.pruneStaleDevices();
 
@@ -317,15 +230,11 @@ void main() {
 
     test('maxAge can be changed', () async {
       addDevice('u1', 'a', lastSeenAt: now.subtract(const Duration(days: 10)));
-      expect(
-        await sender.pruneStaleDevices(maxAge: const Duration(days: 7)),
-        1,
-      );
+      expect(await sender.pruneStaleDevices(maxAge: const Duration(days: 7)), 1);
     });
 
     test('leaves other documents alone', () async {
-      store.documents[notificationPreferencesPath('u1')] =
-          const NotificationPreferences().toJson();
+      store.documents[notificationPreferencesPath('u1')] = const NotificationPreferences().toJson();
       store.documents['users/u1'] = {'name': 'x'};
       await sender.pruneStaleDevices();
       expect(store.documents, hasLength(2));

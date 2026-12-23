@@ -3,12 +3,7 @@ import 'package:flutter/material.dart';
 
 /// Wraps [child] and overlays either a red status dot or a count pill.
 class AnyhooNotificationBadge extends StatelessWidget {
-  const AnyhooNotificationBadge({
-    super.key,
-    required this.child,
-    this.count,
-    this.showDot = false,
-  });
+  const AnyhooNotificationBadge({super.key, required this.child, this.count, this.showDot = false});
 
   final Widget child;
 
@@ -38,19 +33,13 @@ class AnyhooNotificationBadge extends StatelessWidget {
                 ? Container(
                     constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
                     padding: const EdgeInsets.symmetric(horizontal: 5),
-                    decoration: BoxDecoration(
-                      color: accent.primaryFixed,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
+                    decoration: BoxDecoration(color: accent.primaryFixed, borderRadius: BorderRadius.circular(999)),
                     alignment: Alignment.center,
                     child: Text(
                       count! > 99 ? '99+' : '$count',
-                      style: AnyhooTypography.label(LabelSize.medium).copyWith(
-                        color: accent.onPrimaryFixed,
-                        fontSize: 10,
-                        height: 1.2,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: AnyhooTypography.label(
+                        LabelSize.medium,
+                      ).copyWith(color: accent.onPrimaryFixed, fontSize: 10, height: 1.2, fontWeight: FontWeight.w600),
                     ),
                   )
                 : Container(

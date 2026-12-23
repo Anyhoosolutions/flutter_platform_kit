@@ -13,9 +13,7 @@ void main() {
         home: Scaffold(
           appBar: AnyhooTopBar(
             topBarTitle: 'Title',
-            buttonItems: [
-              AnyhooTopBarButtonItem(key: key, label: 'Edit', icon: Icons.edit, onTap: () => taps++),
-            ],
+            buttonItems: [AnyhooTopBarButtonItem(key: key, label: 'Edit', icon: Icons.edit, onTap: () => taps++)],
           ),
         ),
       ),

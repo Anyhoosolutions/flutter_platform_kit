@@ -27,15 +27,11 @@ class _AnyhooFeedbackGalleryState extends State<AnyhooFeedbackGallery> {
             if (_showBanner)
               AnyhooBanner(
                 title: 'System Update Available',
-                message:
-                    'A new version of the design system components is ready. Review changes before updating your local files.',
+                message: 'A new version of the design system components is ready. Review changes before updating your local files.',
                 onDismiss: () => setState(() => _showBanner = false),
               )
             else
-              TextButton(
-                onPressed: () => setState(() => _showBanner = true),
-                child: const Text('Show banner again'),
-              ),
+              TextButton(onPressed: () => setState(() => _showBanner = true), child: const Text('Show banner again')),
             const SizedBox(height: DesignTokens.spacingLg),
 
             'Dialog'.headline(size: HeadlineSize.small).pad(b: 4),
@@ -46,8 +42,7 @@ class _AnyhooFeedbackGalleryState extends State<AnyhooFeedbackGallery> {
                 child: Center(
                   child: AnyhooDialog(
                     title: 'Discard draft?',
-                    message:
-                        'This action cannot be undone. All unsaved changes will be lost permanently.',
+                    message: 'This action cannot be undone. All unsaved changes will be lost permanently.',
                     cancelLabel: 'Cancel',
                     confirmLabel: 'Discard',
                     destructive: true,
@@ -65,8 +60,7 @@ class _AnyhooFeedbackGalleryState extends State<AnyhooFeedbackGallery> {
                   AnyhooDialog.show(
                     context: context,
                     title: 'Discard draft?',
-                    message:
-                        'This action cannot be undone. All unsaved changes will be lost permanently.',
+                    message: 'This action cannot be undone. All unsaved changes will be lost permanently.',
                     confirmLabel: 'Discard',
                     destructive: true,
                     onConfirm: () {},
@@ -78,11 +72,7 @@ class _AnyhooFeedbackGalleryState extends State<AnyhooFeedbackGallery> {
             const SizedBox(height: DesignTokens.spacingLg),
 
             'Toast'.headline(size: HeadlineSize.small).pad(b: 4),
-            AnyhooToast(
-              message: 'Changes saved successfully',
-              actionLabel: 'Undo',
-              onAction: () {},
-            ),
+            AnyhooToast(message: 'Changes saved successfully', actionLabel: 'Undo', onAction: () {}),
             const SizedBox(height: DesignTokens.spacingSm),
             Align(
               alignment: Alignment.centerLeft,

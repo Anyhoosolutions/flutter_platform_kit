@@ -9,11 +9,7 @@ class AnyhooLatLong {
   const AnyhooLatLong({required this.latitude, required this.longitude});
 
   /// Distance between [point1] and [point2] in [unit].
-  static double getDistance(
-    AnyhooLatLong point1,
-    AnyhooLatLong point2,
-    AnyhooLatLongUnit unit,
-  ) {
+  static double getDistance(AnyhooLatLong point1, AnyhooLatLong point2, AnyhooLatLongUnit unit) {
     final Distance distance = Distance();
     final LengthUnit lengthUnit = switch (unit) {
       AnyhooLatLongUnit.meter => LengthUnit.Meter,
@@ -28,15 +24,12 @@ class AnyhooLatLong {
   }
 
   @override
-  String toString() =>
-      'AnyhooLatLong(latitude: $latitude, longitude: $longitude)';
+  String toString() => 'AnyhooLatLong(latitude: $latitude, longitude: $longitude)';
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        other is AnyhooLatLong &&
-            latitude == other.latitude &&
-            longitude == other.longitude;
+        other is AnyhooLatLong && latitude == other.latitude && longitude == other.longitude;
   }
 
   @override

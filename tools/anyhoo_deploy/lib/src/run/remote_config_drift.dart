@@ -5,22 +5,15 @@ import 'dart:convert';
 ///
 /// Compares what is live now with the template that was last deployed (the
 /// baseline) and describes every difference. Empty means "nobody touched it".
-List<String> remoteConfigDrift(
-  Map<String, Object?> live,
-  Map<String, Object?> baseline,
-) {
+List<String> remoteConfigDrift(Map<String, Object?> live, Map<String, Object?> baseline) {
   final out = <String>[];
-  out.addAll(_diffMap(
-      'parameter', _map(live['parameters']), _map(baseline['parameters'])));
-  out.addAll(_diffMap('parameter group', _map(live['parameterGroups']),
-      _map(baseline['parameterGroups'])));
-  out.addAll(_diffNamed(
-      'condition', _list(live['conditions']), _list(baseline['conditions'])));
+  out.addAll(_diffMap('parameter', _map(live['parameters']), _map(baseline['parameters'])));
+  out.addAll(_diffMap('parameter group', _map(live['parameterGroups']), _map(baseline['parameterGroups'])));
+  out.addAll(_diffNamed('condition', _list(live['conditions']), _list(baseline['conditions'])));
   return out;
 }
 
-Map<String, Object?> _map(Object? v) =>
-    v is Map ? v.map((k, v) => MapEntry(k.toString(), v)) : {};
+Map<String, Object?> _map(Object? v) => v is Map ? v.map((k, v) => MapEntry(k.toString(), v)) : {};
 
 List<Object?> _list(Object? v) => v is List ? v : const [];
 
@@ -35,8 +28,7 @@ Object? _sorted(Object? v) {
   return v;
 }
 
-List<String> _diffMap(
-    String kind, Map<String, Object?> live, Map<String, Object?> base) {
+List<String> _diffMap(String kind, Map<String, Object?> live, Map<String, Object?> base) {
   final out = <String>[];
   for (final name in {...live.keys, ...base.keys}.toList()..sort()) {
     if (!live.containsKey(name)) {
@@ -52,8 +44,8 @@ List<String> _diffMap(
 
 List<String> _diffNamed(String kind, List<Object?> live, List<Object?> base) {
   Map<String, Object?> byName(List<Object?> l) => {
-        for (final e in l)
-          if (e is Map) '${e['name']}': e,
-      };
+    for (final e in l)
+      if (e is Map) '${e['name']}': e,
+  };
   return _diffMap(kind, byName(live), byName(base));
 }

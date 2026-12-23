@@ -61,8 +61,7 @@ void main() {
               value: cubit,
               child: NotificationSettingsSection(
                 strings: _strings,
-                categoryLabel: (c) =>
-                    c.id == 'reminders' ? 'Reminders' : 'New trainings',
+                categoryLabel: (c) => c.id == 'reminders' ? 'Reminders' : 'New trainings',
               ),
             ),
           ),
@@ -73,10 +72,7 @@ void main() {
   }
 
   testWidgets('shows a switch per category when pushes are on', (tester) async {
-    await pump(
-      tester,
-      FakeNotificationService(status: NotificationPermissionStatus.granted),
-    );
+    await pump(tester, FakeNotificationService(status: NotificationPermissionStatus.granted));
 
     expect(find.text('Push notifications'), findsOneWidget);
     expect(find.text('New trainings'), findsOneWidget);
@@ -92,10 +88,7 @@ void main() {
   });
 
   testWidgets('tapping a category saves the choice', (tester) async {
-    await pump(
-      tester,
-      FakeNotificationService(status: NotificationPermissionStatus.granted),
-    );
+    await pump(tester, FakeNotificationService(status: NotificationPermissionStatus.granted));
 
     await tester.tap(
       find.descendant(
@@ -109,13 +102,8 @@ void main() {
     expect((await preferences.get('u1')).isEnabled(_reminders), isTrue);
   });
 
-  testWidgets('a refused permission shows the way to system settings', (
-    tester,
-  ) async {
-    await pump(
-      tester,
-      FakeNotificationService(status: NotificationPermissionStatus.denied),
-    );
+  testWidgets('a refused permission shows the way to system settings', (tester) async {
+    await pump(tester, FakeNotificationService(status: NotificationPermissionStatus.denied));
 
     expect(find.text('Notifications are blocked'), findsOneWidget);
     await tester.tap(find.text('Open settings'));

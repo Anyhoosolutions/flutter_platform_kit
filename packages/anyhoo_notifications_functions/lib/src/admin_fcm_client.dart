@@ -16,9 +16,7 @@ class AdminFcmClient implements FcmClient {
 
   @override
   Future<List<FcmSendResult>> sendEach(List<FcmMessage> messages) async {
-    final response = await _messaging.sendEach([
-      for (final m in messages) _toAdmin(m),
-    ]);
+    final response = await _messaging.sendEach([for (final m in messages) _toAdmin(m)]);
     return [for (final r in response.responses) _toResult(r)];
   }
 
@@ -27,16 +25,10 @@ class AdminFcmClient implements FcmClient {
     return admin.TokenMessage(
       token: message.token,
       data: message.data,
-      notification: hasText
-          ? admin.Notification(title: message.title, body: message.body)
-          : null,
+      notification: hasText ? admin.Notification(title: message.title, body: message.body) : null,
       android: message.channelId == null
           ? null
-          : admin.AndroidConfig(
-              notification: admin.AndroidNotification(
-                channelId: message.channelId,
-              ),
-            ),
+          : admin.AndroidConfig(notification: admin.AndroidNotification(channelId: message.channelId)),
     );
   }
 

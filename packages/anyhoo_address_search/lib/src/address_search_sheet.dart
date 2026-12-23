@@ -14,10 +14,7 @@ import 'package:anyhoo_address_search/src/geocoding_repository.dart';
 /// Searches only run when the user taps Search (or submits), since every
 /// search counts against the daily `geocoding` quota.
 class AddressSearchSheet extends StatefulWidget {
-  const AddressSearchSheet({
-    super.key,
-    this.strings = const AddressSearchStrings(),
-  });
+  const AddressSearchSheet({super.key, this.strings = const AddressSearchStrings()});
 
   final AddressSearchStrings strings;
 
@@ -38,9 +35,7 @@ class AddressSearchSheet extends StatefulWidget {
         return BlocProvider(
           create: (_) => GeocodingCubit(repository: repository),
           child: Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
-            ),
+            padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheetContext).bottom),
             child: AddressSearchSheet(strings: strings),
           ),
         );
@@ -84,11 +79,7 @@ class _AddressSearchSheetState extends State<AddressSearchSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                t.title,
-                style: AnyhooTypography.headline(HeadlineSize.small)
-                    .copyWith(color: surface.primaryText),
-              ),
+              Text(t.title, style: AnyhooTypography.headline(HeadlineSize.small).copyWith(color: surface.primaryText)),
               const SizedBox(height: DesignTokens.spacingMd),
               Row(
                 children: [
@@ -100,43 +91,27 @@ class _AddressSearchSheetState extends State<AddressSearchSheet> {
                       textInputAction: TextInputAction.search,
                       onSubmitted: (_) => _search(),
                       cursorColor: accent.primaryFixed,
-                      style: AnyhooTypography.body(BodySize.large)
-                          .copyWith(color: surface.primaryText),
+                      style: AnyhooTypography.body(BodySize.large).copyWith(color: surface.primaryText),
                       decoration: InputDecoration(
                         hintText: t.hint,
-                        hintStyle: AnyhooTypography.body(BodySize.large)
-                            .copyWith(color: surface.secondaryText),
-                        prefixIcon: Icon(
-                          Icons.search,
-                          color: surface.secondaryText,
-                        ),
+                        hintStyle: AnyhooTypography.body(BodySize.large).copyWith(color: surface.secondaryText),
+                        prefixIcon: Icon(Icons.search, color: surface.secondaryText),
                         filled: true,
                         fillColor: surface.containerLow,
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            DesignTokens.radiusMd,
-                          ),
+                          borderRadius: BorderRadius.circular(DesignTokens.radiusMd),
                           borderSide: BorderSide(color: surface.outline),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            DesignTokens.radiusMd,
-                          ),
-                          borderSide: BorderSide(
-                            color: accent.primaryFixed,
-                            width: 2,
-                          ),
+                          borderRadius: BorderRadius.circular(DesignTokens.radiusMd),
+                          borderSide: BorderSide(color: accent.primaryFixed, width: 2),
                         ),
                         isDense: true,
                       ),
                     ),
                   ),
                   const SizedBox(width: DesignTokens.spacingSm),
-                  AnyhooTextButton(
-                    key: AddressSearchKeys.searchButton,
-                    label: t.button,
-                    onPressed: _search,
-                  ),
+                  AnyhooTextButton(key: AddressSearchKeys.searchButton, label: t.button, onPressed: _search),
                 ],
               ),
               const SizedBox(height: DesignTokens.spacingMd),
@@ -152,11 +127,7 @@ class _AddressSearchSheetState extends State<AddressSearchSheet> {
     );
   }
 
-  Widget _results(
-    BuildContext context,
-    AddressSearchStrings t,
-    GeocodingState state,
-  ) {
+  Widget _results(BuildContext context, AddressSearchStrings t, GeocodingState state) {
     if (state.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -181,14 +152,10 @@ class _AddressSearchSheetState extends State<AddressSearchSheet> {
         return ListTile(
           key: AddressSearchKeys.result(index),
           contentPadding: EdgeInsets.zero,
-          leading: Icon(
-            Icons.place_outlined,
-            color: context.accent.primaryFixed,
-          ),
+          leading: Icon(Icons.place_outlined, color: context.accent.primaryFixed),
           title: Text(
             result.displayName,
-            style: AnyhooTypography.body(BodySize.large)
-                .copyWith(color: surface.primaryText),
+            style: AnyhooTypography.body(BodySize.large).copyWith(color: surface.primaryText),
           ),
           onTap: () => Navigator.of(context).pop(result),
         );
@@ -200,8 +167,7 @@ class _AddressSearchSheetState extends State<AddressSearchSheet> {
     return Center(
       child: Text(
         text,
-        style: AnyhooTypography.body(BodySize.medium)
-            .copyWith(color: context.surface.secondaryText),
+        style: AnyhooTypography.body(BodySize.medium).copyWith(color: context.surface.secondaryText),
         textAlign: TextAlign.center,
       ),
     );

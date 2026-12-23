@@ -15,15 +15,15 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 
 class LoginWidget<T extends AnyhooUser> extends StatefulWidget {
-  const LoginWidget(
-      {super.key,
-      required this.title,
-      this.assetLogoPath,
-      this.cubit,
-      LoginWidgetSettings? loginWidgetSettings,
-      this.initialEmail,
-      this.initialPassword})
-      : _loginWidgetSettings = loginWidgetSettings ?? const LoginWidgetSettings();
+  const LoginWidget({
+    super.key,
+    required this.title,
+    this.assetLogoPath,
+    this.cubit,
+    LoginWidgetSettings? loginWidgetSettings,
+    this.initialEmail,
+    this.initialPassword,
+  }) : _loginWidgetSettings = loginWidgetSettings ?? const LoginWidgetSettings();
 
   final String title;
   final String? assetLogoPath;
@@ -67,17 +67,15 @@ class _LoginWidgetState<T extends AnyhooUser> extends State<LoginWidget<T>> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-                'Welcome, ${state.user?.toJson()['email'] ?? 'User'}!'), // TODO: A function that gets the email/name whatever?
+              'Welcome, ${state.user?.toJson()['email'] ?? 'User'}!',
+            ), // TODO: A function that gets the email/name whatever?
             backgroundColor: Theme.of(context).primaryColor,
           ),
         );
       }
       if (state.errorMessage != null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(state.errorMessage!),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
+          SnackBar(content: Text(state.errorMessage!), backgroundColor: Theme.of(context).colorScheme.error),
         );
       }
     });
@@ -163,9 +161,7 @@ class _LoginWidgetState<T extends AnyhooUser> extends State<LoginWidget<T>> {
           foregroundColor: textColor,
           side: BorderSide(color: borderColor),
           padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -174,11 +170,7 @@ class _LoginWidgetState<T extends AnyhooUser> extends State<LoginWidget<T>> {
             const SizedBox(width: 12),
             Text(
               text,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: textColor,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: textColor),
             ),
           ],
         ),
@@ -205,10 +197,7 @@ class _LoginWidgetState<T extends AnyhooUser> extends State<LoginWidget<T>> {
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(_authErrorMessage(e)),
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
+            SnackBar(content: Text(_authErrorMessage(e)), backgroundColor: Theme.of(context).colorScheme.error),
           );
         }
       } finally {
@@ -238,9 +227,7 @@ class _LoginWidgetState<T extends AnyhooUser> extends State<LoginWidget<T>> {
   Future<void> _handleForgotPassword() async {
     final emailField = _formKey.currentState?.fields['email'];
     if (emailField == null || !emailField.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter your email address first.')),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter your email address first.')));
       return;
     }
     final email = (emailField.value as String).trim();
@@ -258,10 +245,7 @@ class _LoginWidgetState<T extends AnyhooUser> extends State<LoginWidget<T>> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(_authErrorMessage(e)),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
+          SnackBar(content: Text(_authErrorMessage(e)), backgroundColor: Theme.of(context).colorScheme.error),
         );
       }
     } finally {
@@ -282,10 +266,7 @@ class _LoginWidgetState<T extends AnyhooUser> extends State<LoginWidget<T>> {
       _getCubit(context).login('test@email.com', 'test1234');
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error: ${e.toString()}'),
-          backgroundColor: Theme.of(context).colorScheme.error,
-        ),
+        SnackBar(content: Text('Error: ${e.toString()}'), backgroundColor: Theme.of(context).colorScheme.error),
       );
     } finally {
       setState(() {
@@ -369,11 +350,9 @@ class _LoginWidgetState<T extends AnyhooUser> extends State<LoginWidget<T>> {
       const SizedBox(height: 24),
       Text(
         widget.title,
-        style: Theme.of(context).textTheme.displayMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+        style: Theme.of(context).textTheme.displayMedium?.copyWith(fontWeight: FontWeight.bold),
         textAlign: TextAlign.center,
-      )
+      ),
     ];
   }
 
@@ -399,10 +378,7 @@ class _LoginWidgetState<T extends AnyhooUser> extends State<LoginWidget<T>> {
               initialValue: widget.initialEmail,
               key: const Key('login_widget_email_input'),
               name: 'email',
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                prefixIcon: Icon(Icons.email_outlined),
-              ),
+              decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.email_outlined)),
               keyboardType: TextInputType.emailAddress,
               validator: FormBuilderValidators.compose([
                 FormBuilderValidators.required(),
@@ -418,9 +394,7 @@ class _LoginWidgetState<T extends AnyhooUser> extends State<LoginWidget<T>> {
                 labelText: 'Password',
                 prefixIcon: const Icon(Icons.lock_outlined),
                 suffixIcon: IconButton(
-                  icon: Icon(
-                    _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                  ),
+                  icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                   onPressed: () {
                     setState(() {
                       _obscurePassword = !_obscurePassword;
@@ -497,10 +471,12 @@ class _LoginWidgetState<T extends AnyhooUser> extends State<LoginWidget<T>> {
             _isSignUp = !_isSignUp;
           });
         },
-        child: Text(_isSignUp ? 'Already have an account? Sign In' : 'Don\'t have an account? Sign Up',
-            style: Theme.of(context).textTheme.bodyMedium),
+        child: Text(
+          _isSignUp ? 'Already have an account? Sign In' : 'Don\'t have an account? Sign Up',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
       ),
-      const SizedBox(height: 32)
+      const SizedBox(height: 32),
     ];
   }
 
@@ -514,24 +490,19 @@ class _LoginWidgetState<T extends AnyhooUser> extends State<LoginWidget<T>> {
     }
 
     return [
-      Row(children: [
-        Expanded(
-          child: Divider(color: Theme.of(context).colorScheme.outline, thickness: 1),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'OR',
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.outline,
-              fontWeight: FontWeight.w500,
+      Row(
+        children: [
+          Expanded(child: Divider(color: Theme.of(context).colorScheme.outline, thickness: 1)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              'OR',
+              style: TextStyle(color: Theme.of(context).colorScheme.outline, fontWeight: FontWeight.w500),
             ),
           ),
-        ),
-        Expanded(
-          child: Divider(color: Theme.of(context).colorScheme.outline, thickness: 1),
-        ),
-      ]),
+          Expanded(child: Divider(color: Theme.of(context).colorScheme.outline, thickness: 1)),
+        ],
+      ),
       const SizedBox(height: 32),
     ];
   }
@@ -581,18 +552,12 @@ class _LoginWidgetState<T extends AnyhooUser> extends State<LoginWidget<T>> {
             foregroundColor: Theme.of(context).colorScheme.primary,
             // side: BorderSide(color: AppTheme.primaryColor),
             padding: const EdgeInsets.symmetric(vertical: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.person_outline,
-                size: 24,
-                color: Theme.of(context).colorScheme.primary,
-              ),
+              Icon(Icons.person_outline, size: 24, color: Theme.of(context).colorScheme.primary),
               const SizedBox(width: 12),
               Text(
                 'Continue as Guest',

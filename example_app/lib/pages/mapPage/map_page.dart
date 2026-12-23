@@ -30,24 +30,15 @@ class _MapPageState extends State<MapPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Map Page'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-      ),
+      appBar: AppBar(title: const Text('Map Page'), backgroundColor: Theme.of(context).colorScheme.inversePrimary),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.all(8),
             child: SegmentedButton<AnyhooMapType>(
               segments: const [
-                ButtonSegment(
-                  value: AnyhooMapType.flutter,
-                  label: Text('flutter_map'),
-                ),
-                ButtonSegment(
-                  value: AnyhooMapType.google,
-                  label: Text('Google'),
-                ),
+                ButtonSegment(value: AnyhooMapType.flutter, label: Text('flutter_map')),
+                ButtonSegment(value: AnyhooMapType.google, label: Text('Google')),
               ],
               selected: {_mapType},
               onSelectionChanged: (selection) {
@@ -58,10 +49,7 @@ class _MapPageState extends State<MapPage> {
           Expanded(
             child: AnyhooMap(
               mapType: _mapType,
-              location: const AnyhooLatLong(
-                latitude: 51.5074,
-                longitude: -0.1278,
-              ),
+              location: const AnyhooLatLong(latitude: 51.5074, longitude: -0.1278),
               markers: _markers,
               selectedMarkerId: _selectedMarkerId,
               onMarkerTapped: (id) => setState(() => _selectedMarkerId = id),

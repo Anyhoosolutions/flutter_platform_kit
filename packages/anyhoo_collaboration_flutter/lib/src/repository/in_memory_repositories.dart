@@ -4,10 +4,7 @@ import 'package:anyhoo_collaboration_models/anyhoo_collaboration_models.dart';
 
 /// For fake environments, widgetbook and tests.
 class InMemoryInviteCodeRepository implements InviteCodeRepository {
-  InMemoryInviteCodeRepository({
-    Map<String, InviteCode>? inviteCodes,
-    this.onAccept,
-  }) : inviteCodes = inviteCodes ?? {};
+  InMemoryInviteCodeRepository({Map<String, InviteCode>? inviteCodes, this.onAccept}) : inviteCodes = inviteCodes ?? {};
 
   final Map<String, InviteCode> inviteCodes;
 
@@ -37,10 +34,7 @@ class InMemoryInviteCodeRepository implements InviteCodeRepository {
   }
 
   @override
-  Future<void> acceptInvite(
-    InviteCode inviteCode,
-    InviteAcceptance accept,
-  ) async {
+  Future<void> acceptInvite(InviteCode inviteCode, InviteAcceptance accept) async {
     onAccept?.call(inviteCode, accept);
     // Completes at once, as the Cloud Function does.
     _acceptances['${inviteCode.code}:${accept.userId}'] = accept.copyWith(
@@ -51,37 +45,24 @@ class InMemoryInviteCodeRepository implements InviteCodeRepository {
   }
 
   @override
-  Future<InviteAcceptance?> getInviteAccept(
-    InviteCode inviteCode,
-    UserId userId,
-  ) async => _acceptances['${inviteCode.code}:$userId'];
+  Future<InviteAcceptance?> getInviteAccept(InviteCode inviteCode, UserId userId) async =>
+      _acceptances['${inviteCode.code}:$userId'];
 }
 
-class InMemoryCollaborativeDocumentRepository
-    implements CollaborativeDocumentRepository {
-  InMemoryCollaborativeDocumentRepository({
-    Map<String, CollaborationSettings>? settings,
-  }) : settings = settings ?? {};
+class InMemoryCollaborativeDocumentRepository implements CollaborativeDocumentRepository {
+  InMemoryCollaborativeDocumentRepository({Map<String, CollaborationSettings>? settings}) : settings = settings ?? {};
 
   /// By `collection/documentId`.
   final Map<String, CollaborationSettings> settings;
 
   @override
-  Future<CollaborationSettings?> getCollaborationSettings(
-    String collection,
-    String documentId,
-  ) async => settings['$collection/$documentId'];
+  Future<CollaborationSettings?> getCollaborationSettings(String collection, String documentId) async =>
+      settings['$collection/$documentId'];
 
   @override
-  Future<void> setCollaborative(
-    String collection,
-    String documentId,
-    bool isCollaborative,
-  ) async {
+  Future<void> setCollaborative(String collection, String documentId, bool isCollaborative) async {
     final key = '$collection/$documentId';
-    final current =
-        settings[key] ??
-        const CollaborationSettings(isCollaborative: false, roles: {});
+    final current = settings[key] ?? const CollaborationSettings(isCollaborative: false, roles: {});
     settings[key] = current.copyWith(isCollaborative: isCollaborative);
   }
 }

@@ -2,8 +2,7 @@
 library;
 
 // Apps use SharedMediaFile and SharedMediaType without depending on receive_sharing_intent themselves.
-export 'package:receive_sharing_intent/receive_sharing_intent.dart'
-    show SharedMediaFile, SharedMediaType;
+export 'package:receive_sharing_intent/receive_sharing_intent.dart' show SharedMediaFile, SharedMediaType;
 
 export 'src/share_intent_listener.dart';
 export 'src/shared_content_client.dart';

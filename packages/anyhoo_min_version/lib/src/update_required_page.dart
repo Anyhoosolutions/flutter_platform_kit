@@ -8,8 +8,7 @@ class UpdateRequiredStrings {
     this.button = 'Update',
     this.bannerText = 'A new version is available.',
     this.later = 'Later',
-    this.storeError =
-        'Could not open the store. Please search for the app there.',
+    this.storeError = 'Could not open the store. Please search for the app there.',
   });
 
   final String title;
@@ -64,29 +63,16 @@ class UpdateRequiredPage extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (logo != null) ...[logo!, const SizedBox(height: 32)],
-                    Text(
-                      strings.title,
-                      style: theme.textTheme.headlineSmall,
-                      textAlign: TextAlign.center,
-                    ),
+                    Text(strings.title, style: theme.textTheme.headlineSmall, textAlign: TextAlign.center),
                     const SizedBox(height: 16),
-                    Text(
-                      strings.body,
-                      style: theme.textTheme.bodyLarge,
-                      textAlign: TextAlign.center,
-                    ),
+                    Text(strings.body, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
                     const SizedBox(height: 32),
-                    FilledButton(
-                      onPressed: onOpenStore,
-                      child: Text(strings.button),
-                    ),
+                    FilledButton(onPressed: onOpenStore, child: Text(strings.button)),
                     if (showStoreError) ...[
                       const SizedBox(height: 16),
                       Text(
                         strings.storeError,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.error,
-                        ),
+                        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
                         textAlign: TextAlign.center,
                       ),
                     ],

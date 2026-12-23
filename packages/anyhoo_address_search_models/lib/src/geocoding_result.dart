@@ -1,27 +1,19 @@
 /// One place returned by an address search.
 class GeocodingResult {
-  const GeocodingResult({
-    required this.displayName,
-    required this.latitude,
-    required this.longitude,
-  });
+  const GeocodingResult({required this.displayName, required this.latitude, required this.longitude});
 
   /// Reads one result. Throws if a field is missing or mistyped.
   factory GeocodingResult.fromJson(Map<String, dynamic> json) => GeocodingResult(
-        displayName: json['displayName'] as String,
-        latitude: (json['latitude'] as num).toDouble(),
-        longitude: (json['longitude'] as num).toDouble(),
-      );
+    displayName: json['displayName'] as String,
+    latitude: (json['latitude'] as num).toDouble(),
+    longitude: (json['longitude'] as num).toDouble(),
+  );
 
   final String displayName;
   final double latitude;
   final double longitude;
 
-  Map<String, dynamic> toJson() => {
-        'displayName': displayName,
-        'latitude': latitude,
-        'longitude': longitude,
-      };
+  Map<String, dynamic> toJson() => {'displayName': displayName, 'latitude': latitude, 'longitude': longitude};
 
   @override
   bool operator ==(Object other) =>
@@ -64,5 +56,7 @@ class AddressSearchResponse {
 
   final List<GeocodingResult> results;
 
-  Map<String, dynamic> toJson() => {'results': [for (final r in results) r.toJson()]};
+  Map<String, dynamic> toJson() => {
+    'results': [for (final r in results) r.toJson()],
+  };
 }

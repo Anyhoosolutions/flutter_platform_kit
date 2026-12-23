@@ -13,126 +13,77 @@ void main() {
     Map<UserId, CollaborationRole> roles = const {},
     List<UserId> accessIds = const [],
   }) {
-    return CollaborationSettings(
-      isCollaborative: isCollaborative,
-      roles: roles,
-      blockedUserIds: blockedUserIds,
-    );
+    return CollaborationSettings(isCollaborative: isCollaborative, roles: roles, blockedUserIds: blockedUserIds);
   }
 
   test('turning collaboration off keeps only the owner', () {
     final next = nextAccessIds(
       ownerId: owner,
       accessIds: [owner, viewer, editor],
-      before: info(
-        isCollaborative: true,
-        roles: {viewer: CollaborationRole.viewer},
-      ),
-      after: info(
-        isCollaborative: false,
-        roles: {viewer: CollaborationRole.viewer},
-      ),
+      before: info(isCollaborative: true, roles: {viewer: CollaborationRole.viewer}),
+      after: info(isCollaborative: false, roles: {viewer: CollaborationRole.viewer}),
     );
 
     expect(next, [owner]);
   });
 
-  test(
-    'turning collaboration on restores role members except blocked users',
-    () {
-      final next = nextAccessIds(
-        ownerId: owner,
-        accessIds: [owner],
-        before: info(
-          isCollaborative: false,
-          roles: {
-            viewer: CollaborationRole.viewer,
-            editor: CollaborationRole.editor,
-          },
-        ),
-        after: info(
-          isCollaborative: true,
-          roles: {
-            viewer: CollaborationRole.viewer,
-            editor: CollaborationRole.editor,
-          },
-          blockedUserIds: [editor],
-        ),
-      );
+  test('turning collaboration on restores role members except blocked users', () {
+    final next = nextAccessIds(
+      ownerId: owner,
+      accessIds: [owner],
+      before: info(isCollaborative: false, roles: {viewer: CollaborationRole.viewer, editor: CollaborationRole.editor}),
+      after: info(
+        isCollaborative: true,
+        roles: {viewer: CollaborationRole.viewer, editor: CollaborationRole.editor},
+        blockedUserIds: [editor],
+      ),
+    );
 
-      expect(next, [owner, viewer]);
-    },
-  );
+    expect(next, [owner, viewer]);
+  });
 
-  test(
-    'blocking a user removes them and unblocking does not add them back',
-    () {
-      final blocked = nextAccessIds(
-        ownerId: owner,
-        accessIds: [owner, viewer, editor],
-        before: info(isCollaborative: true),
-        after: info(isCollaborative: true, blockedUserIds: [viewer]),
-      );
-      expect(blocked, [owner, editor]);
+  test('blocking a user removes them and unblocking does not add them back', () {
+    final blocked = nextAccessIds(
+      ownerId: owner,
+      accessIds: [owner, viewer, editor],
+      before: info(isCollaborative: true),
+      after: info(isCollaborative: true, blockedUserIds: [viewer]),
+    );
+    expect(blocked, [owner, editor]);
 
-      final unblocked = nextAccessIds(
-        ownerId: owner,
-        accessIds: [owner, editor],
-        before: info(isCollaborative: true, blockedUserIds: [viewer]),
-        after: info(isCollaborative: true, blockedUserIds: []),
-      );
-      expect(unblocked, isNull);
-    },
-  );
+    final unblocked = nextAccessIds(
+      ownerId: owner,
+      accessIds: [owner, editor],
+      before: info(isCollaborative: true, blockedUserIds: [viewer]),
+      after: info(isCollaborative: true, blockedUserIds: []),
+    );
+    expect(unblocked, isNull);
+  });
 
-  test(
-    'adding a role while already set as collaborative copies that user into accessIds',
-    () {
-      final next = nextAccessIds(
-        ownerId: owner,
-        accessIds: [owner],
-        before: info(
-          isCollaborative: true,
-          roles: {viewer: CollaborationRole.viewer},
-        ),
-        after: info(
-          isCollaborative: true,
-          roles: {
-            viewer: CollaborationRole.viewer,
-            editor: CollaborationRole.editor,
-          },
-        ),
-      );
+  test('adding a role while already set as collaborative copies that user into accessIds', () {
+    final next = nextAccessIds(
+      ownerId: owner,
+      accessIds: [owner],
+      before: info(isCollaborative: true, roles: {viewer: CollaborationRole.viewer}),
+      after: info(isCollaborative: true, roles: {viewer: CollaborationRole.viewer, editor: CollaborationRole.editor}),
+    );
 
-      expect(next, [owner, viewer, editor]);
-    },
-  );
+    expect(next, [owner, viewer, editor]);
+  });
 
-  test(
-    'leaves accessIds alone when setting to collaborative inputs did not change',
-    () {
-      final next = nextAccessIds(
-        ownerId: owner,
-        accessIds: [owner, viewer],
-        before: info(
-          isCollaborative: true,
-          roles: {viewer: CollaborationRole.viewer},
-        ),
-        after: info(
-          isCollaborative: true,
-          roles: {viewer: CollaborationRole.viewer},
-        ),
-      );
+  test('leaves accessIds alone when setting to collaborative inputs did not change', () {
+    final next = nextAccessIds(
+      ownerId: owner,
+      accessIds: [owner, viewer],
+      before: info(isCollaborative: true, roles: {viewer: CollaborationRole.viewer}),
+      after: info(isCollaborative: true, roles: {viewer: CollaborationRole.viewer}),
+    );
 
-      expect(next, isNull);
-    },
-  );
+    expect(next, isNull);
+  });
 
   test('collaborative settings path points at the parent document', () {
-    expect(
-      parentPathForCollaborationSettings('groups/group-1/collaboration/info'),
-      'groups/group-1',
-    );
+    expect(parentPathForCollaborationSettings('groups/group-1/collaboration/info'), 'groups/group-1');
   });
 
   group('grantedBy', () {
@@ -148,23 +99,20 @@ void main() {
       grantedBy: grants,
     );
 
-    test(
-      'people granted through another document can read even when the document is not collaborative',
-      () {
-        final next = nextAccessIds(
-          ownerId: owner,
-          accessIds: [owner],
-          before: withGrants(isCollaborative: false),
-          after: withGrants(
-            isCollaborative: false,
-            grants: {
-              'e1': [viewer],
-            },
-          ),
-        );
-        expect(next, [owner, viewer]);
-      },
-    );
+    test('people granted through another document can read even when the document is not collaborative', () {
+      final next = nextAccessIds(
+        ownerId: owner,
+        accessIds: [owner],
+        before: withGrants(isCollaborative: false),
+        after: withGrants(
+          isCollaborative: false,
+          grants: {
+            'e1': [viewer],
+          },
+        ),
+      );
+      expect(next, [owner, viewer]);
+    });
 
     test('removing the grant removes access', () {
       final next = nextAccessIds(

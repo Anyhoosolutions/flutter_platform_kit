@@ -9,15 +9,15 @@ class Uploader {
   final UploadData uploadData;
 
   String getUploadUrl() {
-    final url = String.fromEnvironment('UPLOAD_URL',
-        defaultValue: Platform.environment['UPLOAD_URL'] ?? 'UPLOAD_URL has not been set');
+    final url = String.fromEnvironment(
+      'UPLOAD_URL',
+      defaultValue: Platform.environment['UPLOAD_URL'] ?? 'UPLOAD_URL has not been set',
+    );
     print('UPLOAD_URL: $url');
     return url;
   }
 
-  static bool get _verbose =>
-      Platform.environment['VERBOSE'] == 'true' ||
-      Platform.environment['VERBOSE'] == '1';
+  static bool get _verbose => Platform.environment['VERBOSE'] == 'true' || Platform.environment['VERBOSE'] == '1';
 
   Future<int> upload() async {
     final jsonString = jsonEncode(uploadData.toJson());
@@ -26,11 +26,7 @@ class Uploader {
     final url = Uri.parse(getUploadUrl());
 
     try {
-      final response = await http.post(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonString,
-      );
+      final response = await http.post(url, headers: {'Content-Type': 'application/json'}, body: jsonString);
 
       final statusCode = response.statusCode;
       if (statusCode == 200 || statusCode == 201) {

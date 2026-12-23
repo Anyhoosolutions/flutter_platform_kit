@@ -4,8 +4,7 @@ import 'widgetbook_runtime.dart';
 
 enum WidgetbookStoryType { phone, widget, designSystem, custom }
 
-typedef WidgetbookStoryBuilder =
-    Widget Function(BuildContext context, WidgetbookStoryRuntime runtime);
+typedef WidgetbookStoryBuilder = Widget Function(BuildContext context, WidgetbookStoryRuntime runtime);
 
 class WidgetbookStoryDefinition {
   const WidgetbookStoryDefinition._({

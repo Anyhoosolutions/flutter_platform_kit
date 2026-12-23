@@ -13,8 +13,7 @@ void main() {
   late NotificationRegistrar registrar;
   late NotificationSettingsCubit cubit;
 
-  Future<DeviceRegistration?> stored() async =>
-      devices.get('u1', await InstallIdStore().getOrCreate());
+  Future<DeviceRegistration?> stored() async => devices.get('u1', await InstallIdStore().getOrCreate());
 
   Future<void> build(FakeNotificationService fake) async {
     service = fake;
@@ -48,15 +47,8 @@ void main() {
 
   group('load', () {
     test('reads permission, preferences and the device toggle', () async {
-      await build(
-        FakeNotificationService(status: NotificationPermissionStatus.granted),
-      );
-      await preferences.save(
-        'u1',
-        const NotificationPreferences(
-          categories: {'training_published': false},
-        ),
-      );
+      await build(FakeNotificationService(status: NotificationPermissionStatus.granted));
+      await preferences.save('u1', const NotificationPreferences(categories: {'training_published': false}));
       await cubit.load('u1');
 
       expect(cubit.state.isLoading, isFalse);
@@ -93,18 +85,14 @@ void main() {
     });
 
     test('does not ask again once permission was refused', () async {
-      await build(
-        FakeNotificationService(status: NotificationPermissionStatus.denied),
-      );
+      await build(FakeNotificationService(status: NotificationPermissionStatus.denied));
       await cubit.setMasterEnabled(true);
       expect(service.requestCount, 0);
       expect(cubit.state.needsSystemSettings, isTrue);
     });
 
     test('turning off keeps the permission and stores the choice', () async {
-      await build(
-        FakeNotificationService(status: NotificationPermissionStatus.granted),
-      );
+      await build(FakeNotificationService(status: NotificationPermissionStatus.granted));
       await cubit.setMasterEnabled(false);
 
       expect(cubit.state.masterEnabled, isFalse);
@@ -115,9 +103,7 @@ void main() {
 
   group('categories', () {
     test('saves the choice and keeps the others', () async {
-      await build(
-        FakeNotificationService(status: NotificationPermissionStatus.granted),
-      );
+      await build(FakeNotificationService(status: NotificationPermissionStatus.granted));
       await cubit.setCategoryEnabled('reminders', true);
       await cubit.setCategoryEnabled('training_published', false);
 
@@ -127,9 +113,7 @@ void main() {
     });
 
     test('rolls back and reports an error when saving fails', () async {
-      await build(
-        FakeNotificationService(status: NotificationPermissionStatus.granted),
-      );
+      await build(FakeNotificationService(status: NotificationPermissionStatus.granted));
       final failing = NotificationSettingsCubit(
         service: service,
         registrar: registrar,
@@ -147,9 +131,7 @@ void main() {
 
   group('permission changes in system settings', () {
     test('refreshPermission picks up a grant and registers', () async {
-      await build(
-        FakeNotificationService(status: NotificationPermissionStatus.denied),
-      );
+      await build(FakeNotificationService(status: NotificationPermissionStatus.denied));
       expect(await stored(), isNull);
 
       service.status = NotificationPermissionStatus.granted;
@@ -169,10 +151,8 @@ void main() {
 
 class _FailingPreferences implements NotificationPreferencesRepository {
   @override
-  Future<NotificationPreferences> get(String uid) async =>
-      const NotificationPreferences();
+  Future<NotificationPreferences> get(String uid) async => const NotificationPreferences();
 
   @override
-  Future<void> save(String uid, NotificationPreferences preferences) async =>
-      throw Exception('offline');
+  Future<void> save(String uid, NotificationPreferences preferences) async => throw Exception('offline');
 }

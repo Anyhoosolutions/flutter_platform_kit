@@ -55,27 +55,20 @@ class FirestoreWhere {
   factory FirestoreWhere.whereNotIn(String field, List<Object?> values) =>
       FirestoreWhere._(field, _FirestoreWhereOp.whereNotIn, values);
 
-  factory FirestoreWhere.isNull(String field) =>
-      FirestoreWhere._(field, _FirestoreWhereOp.isNull);
+  factory FirestoreWhere.isNull(String field) => FirestoreWhere._(field, _FirestoreWhereOp.isNull);
 
   Query<Map<String, dynamic>> apply(Query<Map<String, dynamic>> query) {
     return switch (_op) {
       _FirestoreWhereOp.equalTo => query.where(field, isEqualTo: _value),
       _FirestoreWhereOp.notEqualTo => query.where(field, isNotEqualTo: _value),
       _FirestoreWhereOp.lessThan => query.where(field, isLessThan: _value),
-      _FirestoreWhereOp.lessThanOrEqualTo =>
-        query.where(field, isLessThanOrEqualTo: _value),
+      _FirestoreWhereOp.lessThanOrEqualTo => query.where(field, isLessThanOrEqualTo: _value),
       _FirestoreWhereOp.greaterThan => query.where(field, isGreaterThan: _value),
-      _FirestoreWhereOp.greaterThanOrEqualTo =>
-        query.where(field, isGreaterThanOrEqualTo: _value),
-      _FirestoreWhereOp.arrayContains =>
-        query.where(field, arrayContains: _value),
-      _FirestoreWhereOp.arrayContainsAny =>
-        query.where(field, arrayContainsAny: _value! as List<Object?>),
-      _FirestoreWhereOp.whereIn =>
-        query.where(field, whereIn: _value! as List<Object?>),
-      _FirestoreWhereOp.whereNotIn =>
-        query.where(field, whereNotIn: _value! as List<Object?>),
+      _FirestoreWhereOp.greaterThanOrEqualTo => query.where(field, isGreaterThanOrEqualTo: _value),
+      _FirestoreWhereOp.arrayContains => query.where(field, arrayContains: _value),
+      _FirestoreWhereOp.arrayContainsAny => query.where(field, arrayContainsAny: _value! as List<Object?>),
+      _FirestoreWhereOp.whereIn => query.where(field, whereIn: _value! as List<Object?>),
+      _FirestoreWhereOp.whereNotIn => query.where(field, whereNotIn: _value! as List<Object?>),
       _FirestoreWhereOp.isNull => query.where(field, isNull: true),
     };
   }

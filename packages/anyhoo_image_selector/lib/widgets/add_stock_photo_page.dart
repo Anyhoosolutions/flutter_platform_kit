@@ -46,9 +46,7 @@ class _StockPhotoPageState extends State<StockPhotoPage> {
           Row(
             children: [
               _buildArrowButton(context, theme, isLeft: true),
-              Expanded(
-                child: _buildImageGrid(context, theme),
-              ),
+              Expanded(child: _buildImageGrid(context, theme)),
               if (_hasNextPage) _buildArrowButton(context, theme, isLeft: false),
             ],
           ),
@@ -91,62 +89,55 @@ class _StockPhotoPageState extends State<StockPhotoPage> {
                     mainAxisSpacing: 12,
                     childAspectRatio: 1.0,
                   ),
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final assetPath = currentItems[index];
-                      final isSelected = _selectedStockPhotoId == assetPath;
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final assetPath = currentItems[index];
+                    final isSelected = _selectedStockPhotoId == assetPath;
 
-                      return GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _selectedStockPhotoId = isSelected ? null : assetPath;
-                          });
-                        },
-                        child: Stack(
-                          children: [
-                            Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: isSelected ? theme.colorScheme.primary : Colors.black,
-                                  width: isSelected ? 3 : 1,
-                                ),
-                              ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(14),
-                                child: Image.asset(
-                                  assetPath,
-                                  fit: BoxFit.cover,
-                                  width: double.infinity,
-                                  height: double.infinity,
-                                ),
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _selectedStockPhotoId = isSelected ? null : assetPath;
+                        });
+                      },
+                      child: Stack(
+                        children: [
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: isSelected ? theme.colorScheme.primary : Colors.black,
+                                width: isSelected ? 3 : 1,
                               ),
                             ),
-                            if (isSelected)
-                              Positioned(
-                                top: 8,
-                                right: 8,
-                                child: Container(
-                                  width: 24,
-                                  height: 24,
-                                  decoration: BoxDecoration(
-                                    color: theme.colorScheme.primary,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: Colors.white, width: 2),
-                                  ),
-                                  child: const Icon(
-                                    Icons.check,
-                                    color: Colors.white,
-                                    size: 18,
-                                  ),
-                                ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(14),
+                              child: Image.asset(
+                                assetPath,
+                                fit: BoxFit.cover,
+                                width: double.infinity,
+                                height: double.infinity,
                               ),
-                          ],
-                        ),
-                      );
-                    },
-                    childCount: currentItems.length,
-                  ),
+                            ),
+                          ),
+                          if (isSelected)
+                            Positioned(
+                              top: 8,
+                              right: 8,
+                              child: Container(
+                                width: 24,
+                                height: 24,
+                                decoration: BoxDecoration(
+                                  color: theme.colorScheme.primary,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: Colors.white, width: 2),
+                                ),
+                                child: const Icon(Icons.check, color: Colors.white, size: 18),
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                  }, childCount: currentItems.length),
                 ),
               ),
             ],
@@ -200,15 +191,10 @@ class _StockPhotoPageState extends State<StockPhotoPage> {
             foregroundColor: Colors.white,
             disabledBackgroundColor: Colors.grey.shade300,
             disabledForegroundColor: Colors.grey.shade700,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(28),
-            ),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
             elevation: 0,
           ),
-          child: const Text(
-            'Done',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-          ),
+          child: const Text('Done', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         ),
       ),
     );

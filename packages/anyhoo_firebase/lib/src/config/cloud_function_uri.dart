@@ -20,9 +20,7 @@ Uri cloudFunctionUri({
 }) {
   if (useEmulator) {
     if (emulatorPort == null || emulatorProjectId == null) {
-      throw ArgumentError(
-        'emulatorPort and emulatorProjectId are required when useEmulator is true.',
-      );
+      throw ArgumentError('emulatorPort and emulatorProjectId are required when useEmulator is true.');
     }
     return Uri(
       scheme: 'http',

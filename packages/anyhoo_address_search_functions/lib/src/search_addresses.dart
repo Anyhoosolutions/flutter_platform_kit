@@ -33,10 +33,7 @@ class AddressSearchService {
   final ConsumeGeocodingQuota consumeQuota;
   final AddressSearch search;
 
-  Future<List<GeocodingResult>> run({
-    required String uid,
-    required String query,
-  }) async {
+  Future<List<GeocodingResult>> run({required String uid, required String query}) async {
     final trimmed = query.trim();
     if (trimmed.isEmpty) {
       throw ArgumentError.value(query, 'query', 'is required');
@@ -100,27 +97,15 @@ Future<Response> handleSearchAddresses(
     final results = await service.run(uid: uid, query: query);
     return _json(200, AddressSearchResponse(results: results).toJson());
   } on QuotaException catch (e) {
-    logger.warn('searchAddresses: quota denied', {
-      'uid': uid,
-      'reason': e.reason.name,
-      'message': e.message,
-    });
+    logger.warn('searchAddresses: quota denied', {'uid': uid, 'reason': e.reason.name, 'message': e.message});
     final status = e.reason == QuotaDenialReason.globalLimit ? 503 : 429;
     return _json(status, {'error': e.message, 'reason': e.reason.name});
   } catch (e, stackTrace) {
-    logger.error('searchAddresses: failed', {
-      'uid': uid,
-      'error': e.toString(),
-      'stackTrace': stackTrace.toString(),
-    });
+    logger.error('searchAddresses: failed', {'uid': uid, 'error': e.toString(), 'stackTrace': stackTrace.toString()});
     return _json(502, {'error': 'Address search failed'});
   }
 }
 
 Response _json(int status, Map<String, Object?> body) {
-  return Response(
-    status,
-    body: jsonEncode(body),
-    headers: {'content-type': 'application/json'},
-  );
+  return Response(status, body: jsonEncode(body), headers: {'content-type': 'application/json'});
 }

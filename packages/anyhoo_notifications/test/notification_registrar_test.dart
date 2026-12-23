@@ -16,9 +16,7 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    service = FakeNotificationService(
-      status: NotificationPermissionStatus.granted,
-    );
+    service = FakeNotificationService(status: NotificationPermissionStatus.granted);
     repository = InMemoryDeviceRegistrationRepository();
     now = DateTime.utc(2026, 1, 1, 12);
     locale = 'sv-SE';
@@ -136,10 +134,7 @@ void main() {
     test('stores the master toggle and keeps it on token refresh', () async {
       await registrar.start('u1');
       await registrar.setNotificationsEnabled(false);
-      expect(
-        (await repository.get('u1', await installId()))!.notificationsEnabled,
-        isFalse,
-      );
+      expect((await repository.get('u1', await installId()))!.notificationsEnabled, isFalse);
 
       service.emitTokenRefresh('newer-token');
       await Future<void>.delayed(Duration.zero);
@@ -172,34 +167,28 @@ void main() {
       expect(repository.all, isEmpty);
     });
 
-    test(
-      'a different user never inherits the previous user\'s pushes',
-      () async {
-        await registrar.start('u1');
-        await registrar.start('u2');
+    test('a different user never inherits the previous user\'s pushes', () async {
+      await registrar.start('u1');
+      await registrar.start('u2');
 
-        final id = await installId();
-        expect(await repository.get('u1', id), isNull);
-        expect(await repository.get('u2', id), isNotNull);
-      },
-    );
+      final id = await installId();
+      expect(await repository.get('u1', id), isNull);
+      expect(await repository.get('u2', id), isNotNull);
+    });
 
-    test(
-      'bindToAuth registers on sign-in and unregisters on sign-out',
-      () async {
-        final auth = StreamController<String?>();
-        registrar.bindToAuth(auth.stream);
+    test('bindToAuth registers on sign-in and unregisters on sign-out', () async {
+      final auth = StreamController<String?>();
+      registrar.bindToAuth(auth.stream);
 
-        auth.add('u1');
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-        expect(repository.all, hasLength(1));
+      auth.add('u1');
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(repository.all, hasLength(1));
 
-        auth.add(null);
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-        expect(repository.all, isEmpty);
-        await auth.close();
-      },
-    );
+      auth.add(null);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(repository.all, isEmpty);
+      await auth.close();
+    });
   });
 
   group('failures', () {
@@ -216,36 +205,30 @@ void main() {
       await failing.dispose();
     });
 
-    test(
-      'unregister still deletes the token when the document delete fails',
-      () async {
-        final failing = NotificationRegistrar(
-          service: service,
-          repository: _ThrowingRepository(),
-          installIds: InstallIdStore(),
-          appVersion: '1.0.0',
-          platform: DevicePlatform.ios,
-          locale: () => 'en',
-        );
-        await failing.start('u1');
-        await failing.unregister();
-        expect(service.deleteTokenCount, 1);
-        await failing.dispose();
-      },
-    );
+    test('unregister still deletes the token when the document delete fails', () async {
+      final failing = NotificationRegistrar(
+        service: service,
+        repository: _ThrowingRepository(),
+        installIds: InstallIdStore(),
+        appVersion: '1.0.0',
+        platform: DevicePlatform.ios,
+        locale: () => 'en',
+      );
+      await failing.start('u1');
+      await failing.unregister();
+      expect(service.deleteTokenCount, 1);
+      await failing.dispose();
+    });
   });
 }
 
 class _ThrowingRepository implements DeviceRegistrationRepository {
   @override
-  Future<DeviceRegistration?> get(String uid, String installId) async =>
-      throw Exception('offline');
+  Future<DeviceRegistration?> get(String uid, String installId) async => throw Exception('offline');
 
   @override
-  Future<void> save(String uid, DeviceRegistration registration) async =>
-      throw Exception('offline');
+  Future<void> save(String uid, DeviceRegistration registration) async => throw Exception('offline');
 
   @override
-  Future<void> delete(String uid, String installId) async =>
-      throw Exception('offline');
+  Future<void> delete(String uid, String installId) async => throw Exception('offline');
 }

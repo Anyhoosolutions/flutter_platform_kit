@@ -28,43 +28,28 @@ void main() {
     collection: 'recipes',
     accessIds: ['owner'],
   );
-  const profile = PublicProfile(
-    id: 'owner',
-    displayName: 'Owner',
-    photoUrl: '',
-  );
+  const profile = PublicProfile(id: 'owner', displayName: 'Owner', photoUrl: '');
 
   late InMemoryInviteCodeRepository invites;
   late InMemoryCollaborativeDocumentRepository documents;
   late _MemoryProfiles profiles;
 
-  CollaborationCubit build({String baseUrl = 'https://app.example.com'}) =>
-      CollaborationCubit(
-        inviteCodeRepository: invites,
-        collaborativeDocumentRepository: documents,
-        inviteLinkBuilder: InviteLinkBuilder(baseUrl: baseUrl),
-        publicProfiles: profiles,
-      );
+  CollaborationCubit build({String baseUrl = 'https://app.example.com'}) => CollaborationCubit(
+    inviteCodeRepository: invites,
+    collaborativeDocumentRepository: documents,
+    inviteLinkBuilder: InviteLinkBuilder(baseUrl: baseUrl),
+    publicProfiles: profiles,
+  );
 
-  Future<CollaborationState> requestLink(
-    CollaborationCubit cubit, {
-    PublicProfile? profile,
-  }) {
+  Future<CollaborationState> requestLink(CollaborationCubit cubit, {PublicProfile? profile}) {
     final result = cubit.stream.firstWhere(
-      (s) =>
-          s.data is CollaborationStateDataLinkCreated || s.errorMessage != null,
+      (s) => s.data is CollaborationStateDataLinkCreated || s.errorMessage != null,
     );
-    cubit.getLink(
-      document,
-      CollaborationRole.viewer,
-      CollaborationAction.copy,
-      profile: profile,
-    );
+    cubit.getLink(document, CollaborationRole.viewer, CollaborationAction.copy, profile: profile);
     return result;
   }
 
-  String linkOf(CollaborationState s) =>
-      (s.data! as CollaborationStateDataLinkCreated).link;
+  String linkOf(CollaborationState s) => (s.data! as CollaborationStateDataLinkCreated).link;
 
   setUp(() {
     invites = InMemoryInviteCodeRepository();
@@ -75,20 +60,13 @@ void main() {
   test('emits a full invite URL and stores the code', () async {
     final state = await requestLink(build());
 
-    expect(
-      linkOf(state),
-      matches(RegExp(r'^https://app\.example\.com/invite/[^/]{6}$')),
-    );
+    expect(linkOf(state), matches(RegExp(r'^https://app\.example\.com/invite/[^/]{6}$')));
     expect(invites.inviteCodes, hasLength(1));
     final code = invites.inviteCodes.values.single;
     expect(code.targetCollection, 'recipes');
     expect(code.targetDocId, 'r1');
     expect(code.createdById, 'owner');
-    expect(
-      code.previewData.description,
-      '',
-      reason: 'a missing description becomes empty',
-    );
+    expect(code.previewData.description, '', reason: 'a missing description becomes empty');
     expect(state.isCollaborated, isTrue);
   });
 
@@ -109,9 +87,7 @@ void main() {
   test('uses a separate code for each role', () async {
     final cubit = build();
     await requestLink(cubit);
-    final result = cubit.stream.firstWhere(
-      (s) => s.data is CollaborationStateDataLinkCreated,
-    );
+    final result = cubit.stream.firstWhere((s) => s.data is CollaborationStateDataLinkCreated);
     cubit.getLink(document, CollaborationRole.editor, CollaborationAction.copy);
     await result;
     expect(invites.inviteCodes, hasLength(2));
@@ -121,9 +97,7 @@ void main() {
     final cubit = CollaborationCubit(
       inviteCodeRepository: invites,
       collaborativeDocumentRepository: documents,
-      inviteLinkBuilder: const InviteLinkBuilder(
-        baseUrl: 'https://app.example.com',
-      ),
+      inviteLinkBuilder: const InviteLinkBuilder(baseUrl: 'https://app.example.com'),
       expiryTime: const Duration(hours: 1),
       expiryRenewalTime: const Duration(hours: 2),
     );
@@ -139,28 +113,19 @@ void main() {
     expect(state.data, isNull);
   });
 
-  test(
-    'publishes the owner profile, and a failure does not stop the link',
-    () async {
-      final ok = await requestLink(build(), profile: profile);
-      expect(linkOf(ok), isNotEmpty);
-      expect(profiles.saved, [profile]);
+  test('publishes the owner profile, and a failure does not stop the link', () async {
+    final ok = await requestLink(build(), profile: profile);
+    expect(linkOf(ok), isNotEmpty);
+    expect(profiles.saved, [profile]);
 
-      profiles.failWith = Exception('denied');
-      final failed = await requestLink(build(), profile: profile);
-      expect(failed.data, isA<CollaborationStateDataLinkCreated>());
-    },
-  );
+    profiles.failWith = Exception('denied');
+    final failed = await requestLink(build(), profile: profile);
+    expect(failed.data, isA<CollaborationStateDataLinkCreated>());
+  });
 
   test('custom accept-invite path', () {
-    const builder = InviteLinkBuilder(
-      baseUrl: 'https://x.test/',
-      acceptInvitePath: _joinPath,
-    );
-    expect(
-      builder.build('abc123').toString(),
-      'https://x.test/join?code=abc123',
-    );
+    const builder = InviteLinkBuilder(baseUrl: 'https://x.test/', acceptInvitePath: _joinPath);
+    expect(builder.build('abc123').toString(), 'https://x.test/join?code=abc123');
   });
 
   test('changeCollaborationStatus and loadCollaborationSettings', () async {

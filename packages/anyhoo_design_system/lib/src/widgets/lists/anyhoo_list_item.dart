@@ -48,17 +48,11 @@ class AnyhooListItem extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: leadingBackground,
                       shape: leadingCircular ? BoxShape.circle : BoxShape.rectangle,
-                      borderRadius: leadingCircular
-                          ? null
-                          : BorderRadius.circular(DesignTokens.radiusMd),
+                      borderRadius: leadingCircular ? null : BorderRadius.circular(DesignTokens.radiusMd),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(DesignTokens.spacingSm),
-                      child: Icon(
-                        leadingIcon,
-                        color: accent.primaryFixed,
-                        size: 24,
-                      ),
+                      child: Icon(leadingIcon, color: accent.primaryFixed, size: 24),
                     ),
                   )
                 else
@@ -70,19 +64,12 @@ class AnyhooListItem extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      title,
-                      style: AnyhooTypography.label(LabelSize.large).copyWith(
-                        color: surface.primaryText,
-                      ),
-                    ),
+                    Text(title, style: AnyhooTypography.label(LabelSize.large).copyWith(color: surface.primaryText)),
                     if (subtitle != null) ...[
                       const SizedBox(height: 2),
                       Text(
                         subtitle!,
-                        style: AnyhooTypography.body(BodySize.medium).copyWith(
-                          color: surface.secondaryText,
-                        ),
+                        style: AnyhooTypography.body(BodySize.medium).copyWith(color: surface.secondaryText),
                       ),
                     ],
                   ],

@@ -1,5 +1,6 @@
 import 'package:anyhoo_auth/anyhoo_auth.dart';
 import 'package:anyhoo_core/utils/json_utils.dart';
+
 import 'example_user.dart';
 
 /// Converter for ExampleUser.

@@ -12,17 +12,14 @@ abstract class DeviceRegistrationRepository {
 }
 
 /// Stores registrations at `users/{uid}/devices/{installId}`.
-class FirestoreDeviceRegistrationRepository
-    implements DeviceRegistrationRepository {
+class FirestoreDeviceRegistrationRepository implements DeviceRegistrationRepository {
   FirestoreDeviceRegistrationRepository({required this._firestoreService});
 
   final FirestoreService _firestoreService;
 
   @override
   Future<DeviceRegistration?> get(String uid, String installId) async {
-    final json = await _firestoreService.getDocument(
-      devicePath(uid, installId),
-    );
+    final json = await _firestoreService.getDocument(devicePath(uid, installId));
     return json == null ? null : DeviceRegistration.fromJson(json);
   }
 
@@ -41,16 +38,14 @@ class FirestoreDeviceRegistrationRepository
 }
 
 /// Keeps registrations in memory, for fake-data mode and tests.
-class InMemoryDeviceRegistrationRepository
-    implements DeviceRegistrationRepository {
+class InMemoryDeviceRegistrationRepository implements DeviceRegistrationRepository {
   final Map<String, DeviceRegistration> _byPath = {};
 
   /// All stored registrations by document path, for assertions.
   Map<String, DeviceRegistration> get all => Map.unmodifiable(_byPath);
 
   @override
-  Future<DeviceRegistration?> get(String uid, String installId) async =>
-      _byPath[devicePath(uid, installId)];
+  Future<DeviceRegistration?> get(String uid, String installId) async => _byPath[devicePath(uid, installId)];
 
   @override
   Future<void> save(String uid, DeviceRegistration registration) async {

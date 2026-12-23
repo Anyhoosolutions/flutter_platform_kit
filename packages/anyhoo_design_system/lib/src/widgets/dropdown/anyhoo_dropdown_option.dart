@@ -2,11 +2,7 @@ import 'package:flutter/widgets.dart';
 
 /// A selectable row in [AnyhooDropdown].
 class AnyhooDropdownOption<T> {
-  const AnyhooDropdownOption({
-    required this.value,
-    required this.label,
-    this.icon,
-  });
+  const AnyhooDropdownOption({required this.value, required this.label, this.icon});
 
   final T value;
   final String label;

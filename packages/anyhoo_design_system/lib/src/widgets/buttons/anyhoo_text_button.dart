@@ -31,22 +31,23 @@ class AnyhooTextButton extends StatelessWidget {
 
     final button = TextButton(
       onPressed: onPressed,
-      style: TextButton.styleFrom(
-        foregroundColor: accent.primaryFixed,
-        disabledForegroundColor: accent.primaryDisabled,
-        minimumSize: Size(fullWidth ? double.infinity : _minWidth, _height),
-        maximumSize: const Size(double.infinity, _height),
-        padding: const EdgeInsets.symmetric(horizontal: DesignTokens.spacingLg),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignTokens.radiusMd)),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ).copyWith(
-        overlayColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.pressed) || states.contains(WidgetState.hovered)) {
-            return surface.containerHighest.withValues(alpha: 0.6);
-          }
-          return null;
-        }),
-      ),
+      style:
+          TextButton.styleFrom(
+            foregroundColor: accent.primaryFixed,
+            disabledForegroundColor: accent.primaryDisabled,
+            minimumSize: Size(fullWidth ? double.infinity : _minWidth, _height),
+            maximumSize: const Size(double.infinity, _height),
+            padding: const EdgeInsets.symmetric(horizontal: DesignTokens.spacingLg),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DesignTokens.radiusMd)),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ).copyWith(
+            overlayColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.pressed) || states.contains(WidgetState.hovered)) {
+                return surface.containerHighest.withValues(alpha: 0.6);
+              }
+              return null;
+            }),
+          ),
       child: AnyhooButtonContent(label: label, leadingIcon: leadingIcon, trailingIcon: trailingIcon),
     );
 

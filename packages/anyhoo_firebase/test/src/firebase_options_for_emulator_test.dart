@@ -36,17 +36,14 @@ void main() {
     expect(identical(resolved, options), isTrue);
   });
 
-  test(
-    'keeps the original projectId when emulatorProjectId is null or blank',
-    () {
-      for (final projectId in [null, '', '   ']) {
-        final resolved = firebaseOptionsForEmulator(
-          options: options,
-          emulatorEnabled: true,
-          emulatorProjectId: projectId,
-        );
-        expect(resolved.projectId, options.projectId);
-      }
-    },
-  );
+  test('keeps the original projectId when emulatorProjectId is null or blank', () {
+    for (final projectId in [null, '', '   ']) {
+      final resolved = firebaseOptionsForEmulator(
+        options: options,
+        emulatorEnabled: true,
+        emulatorProjectId: projectId,
+      );
+      expect(resolved.projectId, options.projectId);
+    }
+  });
 }

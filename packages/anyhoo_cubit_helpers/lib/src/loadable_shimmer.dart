@@ -6,8 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
 Widget loadableShimmer(BuildContext context, Widget child) {
-  final isInFlutterTest =
-      !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
+  final isInFlutterTest = !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
   final shimmer = context.shimmer;
   return Shimmer.fromColors(
     enabled: !isInFlutterTest,

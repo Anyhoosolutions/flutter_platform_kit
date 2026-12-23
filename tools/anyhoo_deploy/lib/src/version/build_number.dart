@@ -41,19 +41,15 @@ class BuildNumberException implements Exception {
 ///   place;
 /// - otherwise `max(latest, pubspecBuild) + 1`;
 /// - lookup failed → explicit, else `pubspecBuild + runNumber`, with a warning.
-BuildNumber resolveMobileBuildNumber({
-  required int pubspecBuild,
-  int? latestRemote,
-  int? explicit,
-  int runNumber = 1,
-}) {
+BuildNumber resolveMobileBuildNumber({required int pubspecBuild, int? latestRemote, int? explicit, int runNumber = 1}) {
   if (latestRemote != null) {
     if (explicit != null) {
       if (explicit <= latestRemote) {
         throw BuildNumberException(
-            'Build number $explicit is not higher than the latest release '
-            '($latestRemote); testers could not update in place. Use a higher '
-            'number or leave it out.');
+          'Build number $explicit is not higher than the latest release '
+          '($latestRemote); testers could not update in place. Use a higher '
+          'number or leave it out.',
+        );
       }
       return BuildNumber(explicit, BuildNumberSource.explicit);
     }
@@ -61,13 +57,21 @@ BuildNumber resolveMobileBuildNumber({
     return BuildNumber(base + 1, BuildNumberSource.appDistribution);
   }
   if (explicit != null) {
-    return BuildNumber(explicit, BuildNumberSource.explicit,
-        warning: 'Could not read the latest App Distribution build number; '
-            'using the explicit $explicit unchecked.');
+    return BuildNumber(
+      explicit,
+      BuildNumberSource.explicit,
+      warning:
+          'Could not read the latest App Distribution build number; '
+          'using the explicit $explicit unchecked.',
+    );
   }
-  return BuildNumber(pubspecBuild + runNumber, BuildNumberSource.fallback,
-      warning: 'Could not read the latest App Distribution build number; '
-          'fell back to pubspec build ($pubspecBuild) + run number ($runNumber).');
+  return BuildNumber(
+    pubspecBuild + runNumber,
+    BuildNumberSource.fallback,
+    warning:
+        'Could not read the latest App Distribution build number; '
+        'fell back to pubspec build ($pubspecBuild) + run number ($runNumber).',
+  );
 }
 
 String _two(int n) => n.toString().padLeft(2, '0');

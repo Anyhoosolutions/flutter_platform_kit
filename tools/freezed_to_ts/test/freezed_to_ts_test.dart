@@ -309,12 +309,18 @@ export interface UserProfile {
 ''';
 
       final themeTypeResult = converter.convert(themeTypeCode);
-      expect(themeTypeResult, equals(expectedThemeTypeTs),
-          reason: 'ThemeType enum should be converted to TypeScript enum');
+      expect(
+        themeTypeResult,
+        equals(expectedThemeTypeTs),
+        reason: 'ThemeType enum should be converted to TypeScript enum',
+      );
 
       final userProfileResult = converter.convert(userProfileCode);
-      expect(userProfileResult, equals(expectedUserProfileTs),
-          reason: 'UserProfile should include import for ThemeType enum');
+      expect(
+        userProfileResult,
+        equals(expectedUserProfileTs),
+        reason: 'UserProfile should include import for ThemeType enum',
+      );
     });
 
     test('validates full file output with enum and freezed class in same file', () {
@@ -361,8 +367,11 @@ export interface UserSettings {
 ''';
 
       final result = converter.convert(fullFileCode);
-      expect(result, equals(expectedFullFileTs),
-          reason: 'Full file should output enum and interface without importing enum from elsewhere');
+      expect(
+        result,
+        equals(expectedFullFileTs),
+        reason: 'Full file should output enum and interface without importing enum from elsewhere',
+      );
     });
 
     test('validates full file output with multiple enums and freezed classes', () {
@@ -450,8 +459,11 @@ export interface Task {
 ''';
 
       final result = converter.convert(fullFileCode);
-      expect(result, equals(expectedFullFileTs),
-          reason: 'Full file should output all enums and interfaces in correct order without duplicate imports');
+      expect(
+        result,
+        equals(expectedFullFileTs),
+        reason: 'Full file should output all enums and interfaces in correct order without duplicate imports',
+      );
     });
 
     test('validates multiple input files generate correct multiple output files', () {
@@ -544,12 +556,18 @@ export interface Settings {
       expect(themeTypeResult, equals(expectedThemeTypeOutput), reason: 'ThemeType file should output enum definition');
 
       final userProfileResult = converter.convert(userProfileFile);
-      expect(userProfileResult, equals(expectedUserProfileOutput),
-          reason: 'UserProfile file should output interface with enum import');
+      expect(
+        userProfileResult,
+        equals(expectedUserProfileOutput),
+        reason: 'UserProfile file should output interface with enum import',
+      );
 
       final settingsResult = converter.convert(settingsFile);
-      expect(settingsResult, equals(expectedSettingsOutput),
-          reason: 'Settings file should output interface with enum import');
+      expect(
+        settingsResult,
+        equals(expectedSettingsOutput),
+        reason: 'Settings file should output interface with enum import',
+      );
     });
 
     test('validates parse text files', () {
@@ -745,17 +763,26 @@ export interface ParsingDataForRecipe {
       // Convert each file and validate output
 
       final uploadInfoResult = converter.convert(uploadInfoFile);
-      expect(uploadInfoResult, equals(expectedUploadInfoTextOutput),
-          reason: 'UploadInfo file should output interface with enum import');
+      expect(
+        uploadInfoResult,
+        equals(expectedUploadInfoTextOutput),
+        reason: 'UploadInfo file should output interface with enum import',
+      );
 
       final parseTextResult = converter.convert(parseTextFile);
       print(parseTextResult);
-      expect(parseTextResult, equals(expectedParseTextOutput),
-          reason: 'ParseText file should output interface with enum import');
+      expect(
+        parseTextResult,
+        equals(expectedParseTextOutput),
+        reason: 'ParseText file should output interface with enum import',
+      );
 
       final parseDataForRecipeResult = converter.convert(parseDataForRecipeFile);
-      expect(parseDataForRecipeResult, equals(expectedParseDataForRecipeOutput),
-          reason: 'ParseDataForRecipe file should output interface with enum import');
+      expect(
+        parseDataForRecipeResult,
+        equals(expectedParseDataForRecipeOutput),
+        reason: 'ParseDataForRecipe file should output interface with enum import',
+      );
     });
 
     test('skips fields annotated with @JsonKey(ignore: true)', () {

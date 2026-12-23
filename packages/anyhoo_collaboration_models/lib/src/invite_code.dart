@@ -21,18 +21,13 @@ abstract class InviteCode with _$InviteCode {
     @TimestampConverter() required DateTime updatedAt,
   }) = _InviteCode;
 
-  factory InviteCode.fromJson(Map<String, dynamic> json) =>
-      _$InviteCodeFromJson(json);
+  factory InviteCode.fromJson(Map<String, dynamic> json) => _$InviteCodeFromJson(json);
 }
 
 @freezed
 abstract class PreviewData with _$PreviewData {
-  const factory PreviewData({
-    required String title,
-    required String description,
-    required String ownerDisplayName,
-  }) = _PreviewData;
+  const factory PreviewData({required String title, required String description, required String ownerDisplayName}) =
+      _PreviewData;
 
-  factory PreviewData.fromJson(Map<String, dynamic> json) =>
-      _$PreviewDataFromJson(json);
+  factory PreviewData.fromJson(Map<String, dynamic> json) => _$PreviewDataFromJson(json);
 }

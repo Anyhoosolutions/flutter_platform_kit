@@ -9,15 +9,7 @@ void main() {
       final config = CollageConfig(
         widgetbookUrl: 'http://localhost:45678',
         outputDir: './screenshots',
-        screens: [
-          CollageScreen(
-            name: 'screen1',
-            title: 'Screen 1',
-            path: '/screen1',
-            column: 0,
-            columnPosition: 0,
-          ),
-        ],
+        screens: [CollageScreen(name: 'screen1', title: 'Screen 1', path: '/screen1', column: 0, columnPosition: 0)],
         cropGeometry: CropGeometry(width: 350, height: 1080, xOffset: 465, yOffset: 0),
         scale: 1.0,
       );
@@ -33,15 +25,7 @@ void main() {
       final config = CollageConfig(
         widgetbookUrl: 'http://localhost:45678',
         outputDir: './screenshots',
-        screens: [
-          CollageScreen(
-            name: 'screen1',
-            title: 'Screen 1',
-            path: '/screen1',
-            column: 0,
-            columnPosition: 0,
-          ),
-        ],
+        screens: [CollageScreen(name: 'screen1', title: 'Screen 1', path: '/screen1', column: 0, columnPosition: 0)],
         cropGeometry: CropGeometry(width: 350, height: 1080, xOffset: 465, yOffset: 0),
         scale: 0.5,
       );
@@ -57,15 +41,7 @@ void main() {
       final config = CollageConfig(
         widgetbookUrl: 'http://localhost:45678',
         outputDir: './screenshots',
-        screens: [
-          CollageScreen(
-            name: 'screen1',
-            title: 'Screen 1',
-            path: '/screen1',
-            column: 0,
-            columnPosition: 0,
-          ),
-        ],
+        screens: [CollageScreen(name: 'screen1', title: 'Screen 1', path: '/screen1', column: 0, columnPosition: 0)],
         cropGeometry: CropGeometry(width: 350, height: 1080, xOffset: 465, yOffset: 0),
         useTitles: false,
       );
@@ -78,15 +54,7 @@ void main() {
       final config = CollageConfig(
         widgetbookUrl: 'http://localhost:45678',
         outputDir: './screenshots',
-        screens: [
-          CollageScreen(
-            name: 'screen1',
-            title: 'Screen 1',
-            path: '/screen1',
-            column: 0,
-            columnPosition: 0,
-          ),
-        ],
+        screens: [CollageScreen(name: 'screen1', title: 'Screen 1', path: '/screen1', column: 0, columnPosition: 0)],
         cropGeometry: CropGeometry(width: 350, height: 1080, xOffset: 465, yOffset: 0),
         useTitles: true,
         titleFontSize: 24,
@@ -101,15 +69,7 @@ void main() {
       final config = CollageConfig(
         widgetbookUrl: 'http://localhost:45678',
         outputDir: './screenshots',
-        screens: [
-          CollageScreen(
-            name: 'screen1',
-            title: 'Screen 1',
-            path: '/screen1',
-            column: 0,
-            columnPosition: 0,
-          ),
-        ],
+        screens: [CollageScreen(name: 'screen1', title: 'Screen 1', path: '/screen1', column: 0, columnPosition: 0)],
         cropGeometry: CropGeometry(width: 350, height: 1080, xOffset: 465, yOffset: 0),
         useTitles: false,
       );
@@ -135,15 +95,7 @@ void main() {
       final config = CollageConfig(
         widgetbookUrl: 'http://localhost:45678',
         outputDir: './screenshots',
-        screens: [
-          CollageScreen(
-            name: 'screen1',
-            title: 'Screen 1',
-            path: '/screen1',
-            column: 0,
-            columnPosition: 0,
-          ),
-        ],
+        screens: [CollageScreen(name: 'screen1', title: 'Screen 1', path: '/screen1', column: 0, columnPosition: 0)],
         cropGeometry: CropGeometry(width: 350, height: 1080, xOffset: 465, yOffset: 0),
         useTitles: true,
       );
@@ -160,20 +112,8 @@ void main() {
         widgetbookUrl: 'http://localhost:45678',
         outputDir: './screenshots',
         screens: [
-          CollageScreen(
-            name: 'screen1',
-            title: 'Screen 1',
-            path: '/screen1',
-            column: 0,
-            columnPosition: 0,
-          ),
-          CollageScreen(
-            name: 'screen2',
-            title: 'Screen 2',
-            path: '/screen2',
-            column: 0,
-            columnPosition: 1,
-          ),
+          CollageScreen(name: 'screen1', title: 'Screen 1', path: '/screen1', column: 0, columnPosition: 0),
+          CollageScreen(name: 'screen2', title: 'Screen 2', path: '/screen2', column: 0, columnPosition: 1),
         ],
         cropGeometry: CropGeometry(width: 350, height: 1080, xOffset: 465, yOffset: 0),
         useTitles: false,
@@ -199,20 +139,8 @@ void main() {
         widgetbookUrl: 'http://localhost:45678',
         outputDir: './screenshots',
         screens: [
-          CollageScreen(
-            name: 'screen1',
-            title: 'Screen 1',
-            path: '/screen1',
-            column: 0,
-            columnPosition: 0,
-          ),
-          CollageScreen(
-            name: 'screen2',
-            title: 'Screen 2',
-            path: '/screen2',
-            column: 0,
-            columnPosition: 1,
-          ),
+          CollageScreen(name: 'screen1', title: 'Screen 1', path: '/screen1', column: 0, columnPosition: 0),
+          CollageScreen(name: 'screen2', title: 'Screen 2', path: '/screen2', column: 0, columnPosition: 1),
         ],
         cropGeometry: CropGeometry(width: 350, height: 1080, xOffset: 465, yOffset: 0),
         useTitles: false,
@@ -231,20 +159,8 @@ void main() {
         widgetbookUrl: 'http://localhost:45678',
         outputDir: './screenshots',
         screens: [
-          CollageScreen(
-            name: 'screen1',
-            title: 'Screen 1',
-            path: '/screen1',
-            column: 0,
-            columnPosition: 0,
-          ),
-          CollageScreen(
-            name: 'screen2',
-            title: 'Screen 2',
-            path: '/screen2',
-            column: 0,
-            columnPosition: 1,
-          ),
+          CollageScreen(name: 'screen1', title: 'Screen 1', path: '/screen1', column: 0, columnPosition: 0),
+          CollageScreen(name: 'screen2', title: 'Screen 2', path: '/screen2', column: 0, columnPosition: 1),
         ],
         cropGeometry: CropGeometry(width: 350, height: 1080, xOffset: 465, yOffset: 0),
         useTitles: true,
@@ -269,20 +185,8 @@ void main() {
         widgetbookUrl: 'http://localhost:45678',
         outputDir: './screenshots',
         screens: [
-          CollageScreen(
-            name: 'screen1',
-            title: 'Screen 1',
-            path: '/screen1',
-            column: 0,
-            columnPosition: 0,
-          ),
-          CollageScreen(
-            name: 'screen2',
-            title: 'Screen 2',
-            path: '/screen2',
-            column: 1,
-            columnPosition: 0,
-          ),
+          CollageScreen(name: 'screen1', title: 'Screen 1', path: '/screen1', column: 0, columnPosition: 0),
+          CollageScreen(name: 'screen2', title: 'Screen 2', path: '/screen2', column: 1, columnPosition: 0),
         ],
         cropGeometry: CropGeometry(width: 350, height: 1080, xOffset: 465, yOffset: 0),
         useTitles: false,
@@ -305,20 +209,8 @@ void main() {
         widgetbookUrl: 'http://localhost:45678',
         outputDir: './screenshots',
         screens: [
-          CollageScreen(
-            name: 'screen1',
-            title: 'Screen 1',
-            path: '/screen1',
-            column: 0,
-            columnPosition: 0,
-          ),
-          CollageScreen(
-            name: 'screen2',
-            title: 'Screen 2',
-            path: '/screen2',
-            column: 1,
-            columnPosition: 0,
-          ),
+          CollageScreen(name: 'screen1', title: 'Screen 1', path: '/screen1', column: 0, columnPosition: 0),
+          CollageScreen(name: 'screen2', title: 'Screen 2', path: '/screen2', column: 1, columnPosition: 0),
         ],
         cropGeometry: CropGeometry(width: 350, height: 1080, xOffset: 465, yOffset: 0),
         useTitles: false,
@@ -339,15 +231,7 @@ void main() {
       final config = CollageConfig(
         widgetbookUrl: 'http://localhost:45678',
         outputDir: './screenshots',
-        screens: [
-          CollageScreen(
-            name: 'screen1',
-            title: 'Screen 1',
-            path: '/screen1',
-            column: 0,
-            columnPosition: 0,
-          ),
-        ],
+        screens: [CollageScreen(name: 'screen1', title: 'Screen 1', path: '/screen1', column: 0, columnPosition: 0)],
         cropGeometry: CropGeometry(width: 350, height: 1080, xOffset: 465, yOffset: 0),
         useTitles: false,
         columnTops: {0: 0},
@@ -364,15 +248,7 @@ void main() {
       final config = CollageConfig(
         widgetbookUrl: 'http://localhost:45678',
         outputDir: './screenshots',
-        screens: [
-          CollageScreen(
-            name: 'screen1',
-            title: 'Screen 1',
-            path: '/screen1',
-            column: 0,
-            columnPosition: 0,
-          ),
-        ],
+        screens: [CollageScreen(name: 'screen1', title: 'Screen 1', path: '/screen1', column: 0, columnPosition: 0)],
         cropGeometry: CropGeometry(width: 350, height: 1080, xOffset: 465, yOffset: 0),
         useTitles: false,
         columnTops: {0: -50},
@@ -389,15 +265,7 @@ void main() {
       final config = CollageConfig(
         widgetbookUrl: 'http://localhost:45678',
         outputDir: './screenshots',
-        screens: [
-          CollageScreen(
-            name: 'screen1',
-            title: 'Screen 1',
-            path: '/screen1',
-            column: 0,
-            columnPosition: 0,
-          ),
-        ],
+        screens: [CollageScreen(name: 'screen1', title: 'Screen 1', path: '/screen1', column: 0, columnPosition: 0)],
         cropGeometry: CropGeometry(width: 350, height: 1080, xOffset: 465, yOffset: 0),
         useTitles: true,
       );
@@ -415,27 +283,9 @@ void main() {
         widgetbookUrl: 'http://localhost:45678',
         outputDir: './screenshots',
         screens: [
-          CollageScreen(
-            name: 'screen2',
-            title: 'Screen 2',
-            path: '/screen2',
-            column: 0,
-            columnPosition: 2,
-          ),
-          CollageScreen(
-            name: 'screen1',
-            title: 'Screen 1',
-            path: '/screen1',
-            column: 0,
-            columnPosition: 0,
-          ),
-          CollageScreen(
-            name: 'screen3',
-            title: 'Screen 3',
-            path: '/screen3',
-            column: 0,
-            columnPosition: 1,
-          ),
+          CollageScreen(name: 'screen2', title: 'Screen 2', path: '/screen2', column: 0, columnPosition: 2),
+          CollageScreen(name: 'screen1', title: 'Screen 1', path: '/screen1', column: 0, columnPosition: 0),
+          CollageScreen(name: 'screen3', title: 'Screen 3', path: '/screen3', column: 0, columnPosition: 1),
         ],
         cropGeometry: CropGeometry(width: 350, height: 1080, xOffset: 465, yOffset: 0),
         useTitles: false,
@@ -458,15 +308,7 @@ void main() {
       final config = CollageConfig(
         widgetbookUrl: 'http://localhost:45678',
         outputDir: './screenshots',
-        screens: [
-          CollageScreen(
-            name: 'screen1',
-            title: 'Screen 1',
-            path: '/screen1',
-            column: 0,
-            columnPosition: 0,
-          ),
-        ],
+        screens: [CollageScreen(name: 'screen1', title: 'Screen 1', path: '/screen1', column: 0, columnPosition: 0)],
         cropGeometry: CropGeometry(width: 350, height: 1080, xOffset: 465, yOffset: 0),
         horizontalPadding: 50,
       );
@@ -483,20 +325,8 @@ void main() {
         widgetbookUrl: 'http://localhost:45678',
         outputDir: './screenshots',
         screens: [
-          CollageScreen(
-            name: 'screen1',
-            title: 'Screen 1',
-            path: '/screen1',
-            column: 0,
-            columnPosition: 0,
-          ),
-          CollageScreen(
-            name: 'screen2',
-            title: 'Screen 2',
-            path: '/screen2',
-            column: 1,
-            columnPosition: 0,
-          ),
+          CollageScreen(name: 'screen1', title: 'Screen 1', path: '/screen1', column: 0, columnPosition: 0),
+          CollageScreen(name: 'screen2', title: 'Screen 2', path: '/screen2', column: 1, columnPosition: 0),
         ],
         cropGeometry: CropGeometry(width: 350, height: 1080, xOffset: 465, yOffset: 0),
         columnSpacing: 50,

@@ -9,10 +9,7 @@ import 'package:widgetbook_workspace/helpers/design_system_device_frame_wrapper.
 @widgetbook.UseCase(name: 'AnyhooFormSwitch', type: AnyhooFormSwitch, path: 'anyhoo_form_builder_widgets')
 Widget buildAnyhooFormSwitch(BuildContext context) {
   final initialValue = context.knobs.boolean(label: 'Initial value', initialValue: true);
-  return DesignSystemDeviceFrameWrapper.wrapInDeviceFrame(
-    context,
-    _FormSwitchPage(initialValue: initialValue),
-  );
+  return DesignSystemDeviceFrameWrapper.wrapInDeviceFrame(context, _FormSwitchPage(initialValue: initialValue));
 }
 
 class _FormSwitchPage extends StatefulWidget {

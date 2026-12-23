@@ -22,10 +22,8 @@ class _FakeUploadTask extends Fake implements UploadTask {
   TaskSnapshot get snapshot => _snapshot;
 
   @override
-  Future<S> then<S>(
-    FutureOr<S> Function(TaskSnapshot) onValue, {
-    Function? onError,
-  }) => _done.future.then(onValue, onError: onError);
+  Future<S> then<S>(FutureOr<S> Function(TaskSnapshot) onValue, {Function? onError}) =>
+      _done.future.then(onValue, onError: onError);
 }
 
 void main() {
@@ -33,8 +31,7 @@ void main() {
     final ref = _MockReference();
     final snapshot = _MockTaskSnapshot();
     when(() => snapshot.ref).thenReturn(ref);
-    when(ref.getDownloadURL)
-        .thenAnswer((_) async => 'https://example.com/image.jpg');
+    when(ref.getDownloadURL).thenAnswer((_) async => 'https://example.com/image.jpg');
     final upload = _FakeUploadTask(snapshot);
 
     final url = AnyhooFirebaseUploadTask(uploadTask: upload).getDownloadUrl();

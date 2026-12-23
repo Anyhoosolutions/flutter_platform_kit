@@ -3,12 +3,7 @@ import 'package:flutter/material.dart';
 
 /// Kinetic Logic circular progress indicator.
 class AnyhooCircularProgress extends StatelessWidget {
-  const AnyhooCircularProgress({
-    super.key,
-    this.value,
-    this.size = 32,
-    this.strokeWidth = 3,
-  });
+  const AnyhooCircularProgress({super.key, this.value, this.size = 32, this.strokeWidth = 3});
 
   /// Progress from 0–1. When null, shows an indeterminate spinner.
   final double? value;

@@ -1,11 +1,7 @@
 import 'package:anyhoo_auth/public_profile/public_profile.dart';
 
 class PublicProfileState {
-  const PublicProfileState({
-    this.isLoading = false,
-    this.profile,
-    this.errorMessage,
-  });
+  const PublicProfileState({this.isLoading = false, this.profile, this.errorMessage});
 
   final bool isLoading;
 

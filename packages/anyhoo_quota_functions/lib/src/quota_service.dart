@@ -15,20 +15,15 @@ class QuotaService {
   final DocumentStore store;
 
   /// UTC period key for [period]: `YYYY-MM-DD` (daily) or `YYYY-MM` (monthly).
-  static String periodKey([
-    DateTime? now,
-    QuotaPeriod period = QuotaPeriod.monthly,
-  ]) {
+  static String periodKey([DateTime? now, QuotaPeriod period = QuotaPeriod.monthly]) {
     return period.keyFor(now ?? DateTime.now().toUtc());
   }
 
   static String configPath(String type) => 'quotaConfig/$type';
 
-  static String globalPath(String type, String period) =>
-      'quotaGlobal/${type}_$period';
+  static String globalPath(String type, String period) => 'quotaGlobal/${type}_$period';
 
-  static String userPath(String uid, String type, String period) =>
-      'quotaUser/${uid}_${type}_$period';
+  static String userPath(String uid, String type, String period) => 'quotaUser/${uid}_${type}_$period';
 
   /// Ensures config exists (seeds defaults once), then checks and increments.
   ///
@@ -52,10 +47,7 @@ class QuotaService {
     final period = periodKey(now, config.period);
 
     if (!config.enabled) {
-      throw QuotaException(
-        QuotaDenialReason.disabled,
-        'Quota type "$type" is disabled',
-      );
+      throw QuotaException(QuotaDenialReason.disabled, 'Quota type "$type" is disabled');
     }
 
     final userDoc = userPath(uid, type, period);
@@ -64,8 +56,7 @@ class QuotaService {
     final userData = await store.getData(userDoc) ?? <String, dynamic>{};
     final globalData = await store.getData(globalDoc) ?? <String, dynamic>{};
 
-    final userLimit =
-        (userData['limitOverride'] as num?)?.toInt() ?? config.defaultUserLimit;
+    final userLimit = (userData['limitOverride'] as num?)?.toInt() ?? config.defaultUserLimit;
     final userCount = (userData['count'] as num?)?.toInt() ?? 0;
     final globalCount = (globalData['count'] as num?)?.toInt() ?? 0;
 
@@ -91,16 +82,10 @@ class QuotaService {
       'type': type,
       'period': period,
       'count': nextUser,
-      if (userData['limitOverride'] != null)
-        'limitOverride': userData['limitOverride'],
+      if (userData['limitOverride'] != null) 'limitOverride': userData['limitOverride'],
       'updatedAt': updatedAt,
     });
-    await store.setDocument(globalDoc, {
-      'type': type,
-      'period': period,
-      'count': nextGlobal,
-      'updatedAt': updatedAt,
-    });
+    await store.setDocument(globalDoc, {'type': type, 'period': period, 'count': nextGlobal, 'updatedAt': updatedAt});
 
     return QuotaConsumption(
       type: type,
@@ -112,10 +97,7 @@ class QuotaService {
     );
   }
 
-  Future<QuotaConfig> _loadOrSeedConfig(
-    String type, {
-    QuotaConfig? seedIfMissing,
-  }) async {
+  Future<QuotaConfig> _loadOrSeedConfig(String type, {QuotaConfig? seedIfMissing}) async {
     final path = configPath(type);
     final data = await store.getData(path);
     if (data != null) {
@@ -134,10 +116,7 @@ class QuotaService {
       'defaultUserLimit': seed.defaultUserLimit,
     });
     try {
-      await store.createDocument(path, {
-        ...seed.toJson(),
-        'createdAt': DateTime.now().toUtc().toIso8601String(),
-      });
+      await store.createDocument(path, {...seed.toJson(), 'createdAt': DateTime.now().toUtc().toIso8601String()});
       return seed;
     } catch (e) {
       // Another request may have seeded first.

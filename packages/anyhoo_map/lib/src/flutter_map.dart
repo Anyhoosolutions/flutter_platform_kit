@@ -52,9 +52,7 @@ class _FlutterMapViewState extends State<FlutterMapView> {
     final flutter = widget.settings.flutter;
     if (flutter == null) {
       throw FlutterError.fromParts([
-        ErrorSummary(
-          'AnyhooMapType.flutter requires AnyhooMapSettings.flutter.',
-        ),
+        ErrorSummary('AnyhooMapType.flutter requires AnyhooMapSettings.flutter.'),
         ErrorDescription(
           'Pass urlTemplate and userAgentPackageName. Do not use public OSM tiles as a default; '
           'configure a tile host for your app.',
@@ -105,31 +103,17 @@ class _FlutterMapViewState extends State<FlutterMapView> {
   void _onMapReady() {
     _ready = true;
     widget.mapController.attachFlutter(_flutterController, widget.settings);
-    widget.mapController.applyInitialCamera(
-      widget.location,
-      widget.markers,
-      circles: widget.circles,
-    );
+    widget.mapController.applyInitialCamera(widget.location, widget.markers, circles: widget.circles);
   }
 
   void _syncCamera(FlutterMapView oldWidget) {
-    final paddingChanged =
-        oldWidget.settings.cameraPadding != widget.settings.cameraPadding;
+    final paddingChanged = oldWidget.settings.cameraPadding != widget.settings.cameraPadding;
     if (widget.settings.fitToMarkers) {
-      if (AnyhooMapController.markersDiffer(
-            oldWidget.markers,
-            widget.markers,
-          ) ||
-          AnyhooMapController.circlesDiffer(
-            oldWidget.circles,
-            widget.circles,
-          ) ||
+      if (AnyhooMapController.markersDiffer(oldWidget.markers, widget.markers) ||
+          AnyhooMapController.circlesDiffer(oldWidget.circles, widget.circles) ||
           paddingChanged ||
           !oldWidget.settings.fitToMarkers) {
-        widget.mapController.fitMarkers(
-          widget.markers,
-          circles: widget.circles,
-        );
+        widget.mapController.fitMarkers(widget.markers, circles: widget.circles);
       }
       return;
     }
@@ -142,11 +126,7 @@ class _FlutterMapViewState extends State<FlutterMapView> {
     return TileLayer(
       urlTemplate: flutter.urlTemplate,
       userAgentPackageName: flutter.userAgentPackageName,
-      tileProvider:
-          flutter.tileProvider ??
-          NetworkTileProvider(
-            httpClient: _httpClient ??= RetryClient(Client()),
-          ),
+      tileProvider: flutter.tileProvider ?? NetworkTileProvider(httpClient: _httpClient ??= RetryClient(Client())),
     );
   }
 
@@ -160,19 +140,13 @@ class _FlutterMapViewState extends State<FlutterMapView> {
     } else {
       pin = Tooltip(
         message: '${marker.title}\n${marker.description}',
-        child: Icon(
-          Icons.location_on,
-          color: selected ? Colors.blue : Colors.red,
-          size: selected ? 48 : 40,
-        ),
+        child: Icon(Icons.location_on, color: selected ? Colors.blue : Colors.red, size: selected ? 48 : 40),
       );
     }
 
     return GestureDetector(
       key: ValueKey(marker.id),
-      onTap: widget.onMarkerTapped == null
-          ? null
-          : () => widget.onMarkerTapped!(marker.id),
+      onTap: widget.onMarkerTapped == null ? null : () => widget.onMarkerTapped!(marker.id),
       child: pin,
     );
   }
@@ -180,33 +154,20 @@ class _FlutterMapViewState extends State<FlutterMapView> {
   @override
   Widget build(BuildContext context) {
     final flutter = _flutterSettings;
-    final coordinates = AnyhooMapController.fitCoordinates(
-      markers: widget.markers,
-      circles: widget.circles,
-    );
+    final coordinates = AnyhooMapController.fitCoordinates(markers: widget.markers, circles: widget.circles);
     return FlutterMap(
       mapController: _flutterController,
       options: MapOptions(
-        initialCenter: LatLng(
-          widget.location.latitude,
-          widget.location.longitude,
-        ),
+        initialCenter: LatLng(widget.location.latitude, widget.location.longitude),
         initialZoom: widget.settings.initialZoom,
         initialCameraFit: widget.settings.fitToMarkers && coordinates.isNotEmpty
-            ? CameraFit.coordinates(
-                coordinates: coordinates,
-                padding: widget.settings.cameraPadding,
-              )
+            ? CameraFit.coordinates(coordinates: coordinates, padding: widget.settings.cameraPadding)
             : null,
         onMapReady: _onMapReady,
         onTap: widget.onMapTapped == null
             ? null
-            : (tapPosition, point) => widget.onMapTapped!(
-                AnyhooLatLong(
-                  latitude: point.latitude,
-                  longitude: point.longitude,
-                ),
-              ),
+            : (tapPosition, point) =>
+                  widget.onMapTapped!(AnyhooLatLong(latitude: point.latitude, longitude: point.longitude)),
       ),
       children: [
         _tileLayer,
@@ -215,10 +176,7 @@ class _FlutterMapViewState extends State<FlutterMapView> {
             circles: [
               for (final circle in widget.circles)
                 CircleMarker(
-                  point: LatLng(
-                    circle.center.latitude,
-                    circle.center.longitude,
-                  ),
+                  point: LatLng(circle.center.latitude, circle.center.longitude),
                   radius: circle.radiusMeters,
                   useRadiusInMeter: true,
                   color: circle.fillColor,
@@ -235,13 +193,7 @@ class _FlutterMapViewState extends State<FlutterMapView> {
                 point: LatLng(user.latitude, user.longitude),
                 width: 48,
                 height: 48,
-                child: IgnorePointer(
-                  child: Center(
-                    child:
-                        widget.userLocationMarker ??
-                        const AnyhooUserLocationDot(),
-                  ),
-                ),
+                child: IgnorePointer(child: Center(child: widget.userLocationMarker ?? const AnyhooUserLocationDot())),
               ),
             ],
           ),
@@ -249,10 +201,7 @@ class _FlutterMapViewState extends State<FlutterMapView> {
           markers: widget.markers
               .map(
                 (marker) => Marker(
-                  point: LatLng(
-                    marker.location.latitude,
-                    marker.location.longitude,
-                  ),
+                  point: LatLng(marker.location.latitude, marker.location.longitude),
                   width: 48,
                   height: 48,
                   alignment: Alignment.bottomCenter,
@@ -264,10 +213,7 @@ class _FlutterMapViewState extends State<FlutterMapView> {
         if (flutter.attribution != null)
           Padding(
             padding: widget.settings.cameraPadding,
-            child: SimpleAttributionWidget(
-              source: Text(flutter.attribution!),
-              alignment: Alignment.bottomLeft,
-            ),
+            child: SimpleAttributionWidget(source: Text(flutter.attribution!), alignment: Alignment.bottomLeft),
           ),
       ],
     );

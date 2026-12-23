@@ -378,9 +378,7 @@ void main() {
           return cubit;
         },
         act: (cubit) => cubit.createUserWithEmailAndPassword('a@b.com', 'secret1'),
-        expect: () => [
-          isA<AnyhooAuthState<TestUser>>().having((s) => s.isLoading, 'isLoading', true),
-        ],
+        expect: () => [isA<AnyhooAuthState<TestUser>>().having((s) => s.isLoading, 'isLoading', true)],
         verify: (_) => verify(() => mockAuthService.createUserWithEmailAndPassword('a@b.com', 'secret1')).called(1),
       );
 
@@ -686,10 +684,7 @@ void main() {
         ).thenThrow(Exception('weak-password'));
         cubit = AnyhooAuthCubit(authService: mockAuthService, converter: testConverter);
 
-        expect(
-          () => cubit.updatePassword(currentPassword: 'secret', newPassword: 'short'),
-          throwsA(isA<Exception>()),
-        );
+        expect(() => cubit.updatePassword(currentPassword: 'secret', newPassword: 'short'), throwsA(isA<Exception>()));
         expect(cubit.state.errorMessage, contains('weak-password'));
         expect(cubit.state.isLoading, isFalse);
       });

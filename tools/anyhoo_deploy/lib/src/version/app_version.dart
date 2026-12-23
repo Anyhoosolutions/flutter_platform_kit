@@ -2,8 +2,7 @@ enum BumpKind { major, minor, patch }
 
 /// A Flutter-style version: `1.2.3`, `1.2.3-beta.1` or `1.2.3+45`.
 class AppVersion {
-  const AppVersion(this.major, this.minor, this.patch,
-      {this.preRelease, this.build});
+  const AppVersion(this.major, this.minor, this.patch, {this.preRelease, this.build});
 
   final int major;
   final int minor;
@@ -13,8 +12,7 @@ class AppVersion {
   /// The part after `+` (Android versionCode / iOS build number).
   final int? build;
 
-  static final RegExp _pattern =
-      RegExp(r'^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+(\d+))?$');
+  static final RegExp _pattern = RegExp(r'^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+(\d+))?$');
 
   static AppVersion? tryParse(String text) {
     final m = _pattern.firstMatch(text.trim());
@@ -28,23 +26,20 @@ class AppVersion {
     );
   }
 
-  static AppVersion parse(String text) =>
-      tryParse(text) ?? (throw FormatException('Not a version: "$text"'));
+  static AppVersion parse(String text) => tryParse(text) ?? (throw FormatException('Not a version: "$text"'));
 
   /// `1.2.3` or `1.2.3-beta.1`, without the build number.
-  String get name =>
-      '$major.$minor.$patch${preRelease == null ? '' : '-$preRelease'}';
+  String get name => '$major.$minor.$patch${preRelease == null ? '' : '-$preRelease'}';
 
-  AppVersion withBuild(int? build) =>
-      AppVersion(major, minor, patch, preRelease: preRelease, build: build);
+  AppVersion withBuild(int? build) => AppVersion(major, minor, patch, preRelease: preRelease, build: build);
 
   /// Next release. Drops any pre-release suffix and keeps the build number;
   /// the real build number is assigned at deploy time anyway.
   AppVersion bump(BumpKind kind) => switch (kind) {
-        BumpKind.major => AppVersion(major + 1, 0, 0, build: build),
-        BumpKind.minor => AppVersion(major, minor + 1, 0, build: build),
-        BumpKind.patch => AppVersion(major, minor, patch + 1, build: build),
-      };
+    BumpKind.major => AppVersion(major + 1, 0, 0, build: build),
+    BumpKind.minor => AppVersion(major, minor + 1, 0, build: build),
+    BumpKind.patch => AppVersion(major, minor, patch + 1, build: build),
+  };
 
   @override
   String toString() => build == null ? name : '$name+$build';
@@ -62,8 +57,7 @@ class AppVersion {
   int get hashCode => Object.hash(major, minor, patch, preRelease, build);
 }
 
-final RegExp _pubspecVersionLine =
-    RegExp(r'^version:\s*(\S+)[ \t]*$', multiLine: true);
+final RegExp _pubspecVersionLine = RegExp(r'^version:\s*(\S+)[ \t]*$', multiLine: true);
 
 /// Reads the top-level `version:` of a pubspec without a YAML round trip.
 AppVersion readPubspecVersion(String pubspecText) {

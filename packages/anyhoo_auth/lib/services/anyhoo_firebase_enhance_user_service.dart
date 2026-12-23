@@ -29,15 +29,19 @@ class AnyhooFirebaseEnhanceUserService<T extends AnyhooUser> extends AnyhooEnhan
 
     try {
       _log.info('Fetching user data from Firestore collection: $path');
-      final snapshot = await firestore.collection(path).doc(id).get().timeout(
-        const Duration(seconds: 10),
-        onTimeout: () {
-          _log.warning('Firestore read timed out for user $id, using empty data');
-          final timeoutError = TimeoutException('Firestore read timed out', const Duration(seconds: 10));
-          SentryHelper.captureException(timeoutError, fatal: false);
-          throw timeoutError;
-        },
-      );
+      final snapshot = await firestore
+          .collection(path)
+          .doc(id)
+          .get()
+          .timeout(
+            const Duration(seconds: 10),
+            onTimeout: () {
+              _log.warning('Firestore read timed out for user $id, using empty data');
+              final timeoutError = TimeoutException('Firestore read timed out', const Duration(seconds: 10));
+              SentryHelper.captureException(timeoutError, fatal: false);
+              throw timeoutError;
+            },
+          );
 
       final data = snapshot.data() ?? <String, dynamic>{};
       _log.info('Firestore data retrieved: $data');

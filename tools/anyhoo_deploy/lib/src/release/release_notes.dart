@@ -3,27 +3,17 @@ import '../git/git_client.dart';
 import 'tag_trigger.dart';
 
 class ReleaseNoteEntry {
-  const ReleaseNoteEntry({
-    required this.commit,
-    required this.title,
-    this.pullRequest,
-  });
+  const ReleaseNoteEntry({required this.commit, required this.title, this.pullRequest});
 
   final String commit;
   final String title;
   final int? pullRequest;
 
-  String get line => pullRequest == null || title.contains('#$pullRequest')
-      ? title
-      : '$title (#$pullRequest)';
+  String get line => pullRequest == null || title.contains('#$pullRequest') ? title : '$title (#$pullRequest)';
 }
 
 class ReleaseNotes {
-  const ReleaseNotes({
-    required this.entries,
-    this.sinceCommit,
-    this.sinceTag,
-  });
+  const ReleaseNotes({required this.entries, this.sinceCommit, this.sinceTag});
 
   final List<ReleaseNoteEntry> entries;
 
@@ -71,21 +61,19 @@ List<ReleaseNoteEntry> parseLog(String raw) {
     final merge = _mergePr.firstMatch(subject);
     if (parents > 1 && merge != null) {
       // Merge-commit workflow: the PR title is the first body line.
-      final title = body
-          .split('\n')
-          .map((l) => l.trim())
-          .firstWhere((l) => l.isNotEmpty, orElse: () => subject);
-      out.add(ReleaseNoteEntry(
-          commit: commit, title: title, pullRequest: int.parse(merge[1]!)));
+      final title = body.split('\n').map((l) => l.trim()).firstWhere((l) => l.isNotEmpty, orElse: () => subject);
+      out.add(ReleaseNoteEntry(commit: commit, title: title, pullRequest: int.parse(merge[1]!)));
       continue;
     }
     // Squash-merge workflow: the subject already ends with (#123).
     final pr = _trailingPr.firstMatch(subject);
-    out.add(ReleaseNoteEntry(
+    out.add(
+      ReleaseNoteEntry(
         commit: commit,
-        title:
-            pr == null ? subject : subject.substring(0, pr.start).trimRight(),
-        pullRequest: pr == null ? null : int.parse(pr[1]!)));
+        title: pr == null ? subject : subject.substring(0, pr.start).trimRight(),
+        pullRequest: pr == null ? null : int.parse(pr[1]!),
+      ),
+    );
   }
   return out;
 }
@@ -107,13 +95,7 @@ Future<ReleaseNotes> generateReleaseNotes(
 }) async {
   String? tag;
   String? since;
-  final tags = (await git.run([
-    'tag',
-    '--list',
-    recordTagPattern(target, flavor),
-    '--sort=-creatordate',
-  ]))
-      .trim();
+  final tags = (await git.run(['tag', '--list', recordTagPattern(target, flavor), '--sort=-creatordate'])).trim();
   if (tags.isNotEmpty) {
     tag = tags.split('\n').first.trim();
     since = (await git.run(['rev-list', '-n', '1', tag])).trim();
@@ -124,6 +106,5 @@ Future<ReleaseNotes> generateReleaseNotes(
     _logFormat,
     if (since != null) '$since..$ref' else ...['-n', '$fallbackCount', ref],
   ]);
-  return ReleaseNotes(
-      entries: parseLog(raw), sinceCommit: since, sinceTag: tag);
+  return ReleaseNotes(entries: parseLog(raw), sinceCommit: since, sinceTag: tag);
 }

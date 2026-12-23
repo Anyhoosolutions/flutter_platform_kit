@@ -3,12 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Widget host(Widget child) =>
-      Directionality(textDirection: TextDirection.ltr, child: child);
+  Widget host(Widget child) => Directionality(textDirection: TextDirection.ltr, child: child);
 
-  testWidgets('shows a STAGING ribbon over the child by default', (
-    tester,
-  ) async {
+  testWidgets('shows a STAGING ribbon over the child by default', (tester) async {
     await tester.pumpWidget(host(const StagingBanner(child: Text('page'))));
 
     final banner = tester.widget<Banner>(find.byType(Banner));

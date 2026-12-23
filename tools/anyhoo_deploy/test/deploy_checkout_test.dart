@@ -11,8 +11,7 @@ void main() {
     late String wtDir;
     late ProcessGitClient git;
 
-    Future<String> g(List<String> args, [String? cwd]) =>
-        ProcessGitClient(workingDirectory: cwd ?? repo).run(args);
+    Future<String> g(List<String> args, [String? cwd]) => ProcessGitClient(workingDirectory: cwd ?? repo).run(args);
     Future<String> commit(String file, String text) async {
       File(p.join(repo, file)).writeAsStringSync(text);
       await g(['add', '-A']);
@@ -20,15 +19,14 @@ void main() {
       return (await g(['rev-parse', 'HEAD'])).trim();
     }
 
-    Future<DeployCheckout> prepare({String? ref, bool create = true}) =>
-        prepareDeployCheckout(
-          root: repo,
-          git: git,
-          gitIn: (d) => ProcessGitClient(workingDirectory: d),
-          ref: ref,
-          worktreeDir: wtDir,
-          create: create,
-        );
+    Future<DeployCheckout> prepare({String? ref, bool create = true}) => prepareDeployCheckout(
+      root: repo,
+      git: git,
+      gitIn: (d) => ProcessGitClient(workingDirectory: d),
+      ref: ref,
+      worktreeDir: wtDir,
+      create: create,
+    );
 
     setUp(() async {
       base = Directory.systemTemp.createTempSync('anyhoo_checkout_test');
@@ -44,8 +42,7 @@ void main() {
     });
     tearDown(() => base.deleteSync(recursive: true));
 
-    test('checks out HEAD in a new worktree and leaves the repo alone',
-        () async {
+    test('checks out HEAD in a new worktree and leaves the repo alone', () async {
       final first = await commit('a.txt', 'one');
       File(p.join(repo, 'a.txt')).writeAsStringSync('dirty');
       final c = await prepare();
@@ -71,15 +68,12 @@ void main() {
 
       final c = await prepare(ref: 'stack-2');
       expect(c.commit, tip);
-      expect(File(p.join(wtDir, 'b.txt')).existsSync(), isTrue,
-          reason: 'stacked parent is included');
+      expect(File(p.join(wtDir, 'b.txt')).existsSync(), isTrue, reason: 'stacked parent is included');
       expect(File(p.join(wtDir, 'c.txt')).existsSync(), isTrue);
-      expect(File(p.join(wtDir, 'd.txt')).existsSync(), isFalse,
-          reason: 'unrelated branch is not');
+      expect(File(p.join(wtDir, 'd.txt')).existsSync(), isFalse, reason: 'unrelated branch is not');
     });
 
-    test('reuses the worktree, keeping ignored files, dropping stray ones',
-        () async {
+    test('reuses the worktree, keeping ignored files, dropping stray ones', () async {
       File(p.join(repo, '.gitignore')).writeAsStringSync('cache/\n');
       final first = await commit('a.txt', 'one');
       await prepare();
@@ -102,9 +96,9 @@ void main() {
       await commit('a.txt', 'one');
       await g(['checkout', '-q', '-b', 'gitbutler/workspace']);
       await expectLater(
-          prepare(),
-          throwsA(isA<DeployCheckoutException>()
-              .having((e) => e.message, 'message', contains('--commit'))));
+        prepare(),
+        throwsA(isA<DeployCheckoutException>().having((e) => e.message, 'message', contains('--commit'))),
+      );
       // An explicit commit still works from there.
       final c = await prepare(ref: 'main');
       expect(c.worktree, isTrue);
@@ -112,17 +106,14 @@ void main() {
 
     test('rejects unknown refs and a folder that is not a worktree', () async {
       await commit('a.txt', 'one');
-      await expectLater(
-          prepare(ref: 'nope'), throwsA(isA<DeployCheckoutException>()));
+      await expectLater(prepare(ref: 'nope'), throwsA(isA<DeployCheckoutException>()));
       Directory(wtDir).createSync(recursive: true);
       await expectLater(prepare(), throwsA(isA<DeployCheckoutException>()));
     });
 
-    test('create: false needs an existing worktree and does not move it',
-        () async {
+    test('create: false needs an existing worktree and does not move it', () async {
       final first = await commit('a.txt', 'one');
-      await expectLater(
-          prepare(create: false), throwsA(isA<DeployCheckoutException>()));
+      await expectLater(prepare(create: false), throwsA(isA<DeployCheckoutException>()));
       await prepare();
       await commit('a.txt', 'two');
       final c = await prepare(create: false);
@@ -130,8 +121,7 @@ void main() {
       expect(c.root, wtDir);
     });
 
-    test('describing a deploy creates nothing and says where it will run',
-        () async {
+    test('describing a deploy creates nothing and says where it will run', () async {
       final first = await commit('a.txt', 'one');
       final d = await describeDeployCheckout(
         root: repo,
@@ -159,8 +149,7 @@ void main() {
       expect(after.describe(), isNot(contains('created on first use')));
     });
 
-    test('describing under GitButler explains that --commit is needed',
-        () async {
+    test('describing under GitButler explains that --commit is needed', () async {
       await commit('a.txt', 'one');
       await g(['checkout', '-q', '-b', 'gitbutler/workspace']);
       final d = await describeDeployCheckout(
@@ -219,16 +208,8 @@ void main() {
       ..createSync(recursive: true)
       ..writeAsStringSync('AGE-SECRET-KEY-TEST');
 
-    AgeKeyResolution resolve(
-            {Map<String, String> env = const {}, String? configured}) =>
-        resolveAgeKey(
-          root: wt,
-          mainRepo: main,
-          project: 'myapp',
-          environment: env,
-          configured: configured,
-          home: home,
-        );
+    AgeKeyResolution resolve({Map<String, String> env = const {}, String? configured}) =>
+        resolveAgeKey(root: wt, mainRepo: main, project: 'myapp', environment: env, configured: configured, home: home);
 
     setUp(() {
       base = Directory.systemTemp.createTempSync('anyhoo_agekey_test');
@@ -243,8 +224,7 @@ void main() {
     test('nothing found lists where it looked', () {
       final r = resolve();
       expect(r.found, isFalse);
-      expect(r.searched,
-          contains(p.join(home, '.config', 'anyhoo', 'myapp-age-key.txt')));
+      expect(r.searched, contains(p.join(home, '.config', 'anyhoo', 'myapp-age-key.txt')));
       expect(r.searched, contains(p.join(main, 'age-key.txt')));
     });
 
@@ -262,8 +242,7 @@ void main() {
     });
 
     test('config path, then main checkout, then the project-named file', () {
-      final named =
-          touch(p.join(home, '.config', 'anyhoo', 'myapp-age-key.txt'));
+      final named = touch(p.join(home, '.config', 'anyhoo', 'myapp-age-key.txt'));
       expect(resolve().keyFile, named.path);
 
       final inMain = touch(p.join(main, 'age-key.txt'));

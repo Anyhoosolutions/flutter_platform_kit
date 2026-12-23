@@ -7,10 +7,7 @@ void main() {
       const a = AnyhooLatLong(latitude: 0, longitude: 0);
       const b = AnyhooLatLong(latitude: 0, longitude: 1);
 
-      expect(
-        AnyhooLatLong.getDistance(a, b, AnyhooLatLongUnit.kilometer),
-        closeTo(111.19, 0.5),
-      );
+      expect(AnyhooLatLong.getDistance(a, b, AnyhooLatLongUnit.kilometer), closeTo(111.19, 0.5));
     });
 
     test('getDistance converts units', () {
@@ -26,14 +23,8 @@ void main() {
     });
 
     test('equality is by coordinates', () {
-      expect(
-        const AnyhooLatLong(latitude: 1, longitude: 2),
-        const AnyhooLatLong(latitude: 1, longitude: 2),
-      );
-      expect(
-        const AnyhooLatLong(latitude: 1, longitude: 2),
-        isNot(const AnyhooLatLong(latitude: 1, longitude: 3)),
-      );
+      expect(const AnyhooLatLong(latitude: 1, longitude: 2), const AnyhooLatLong(latitude: 1, longitude: 2));
+      expect(const AnyhooLatLong(latitude: 1, longitude: 2), isNot(const AnyhooLatLong(latitude: 1, longitude: 3)));
     });
   });
 }

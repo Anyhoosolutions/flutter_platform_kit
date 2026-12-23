@@ -117,11 +117,7 @@ class _DebugPageState extends State<DebugPage> {
       case _BackendStatus.loaded:
         return [
           _Row(label: strings.versionLabel, value: backend!.version),
-          _Row(
-            label: strings.commitHashLabel,
-            value: backend.commitHashShort,
-            onTap: () => _copy(backend.commitHash),
-          ),
+          _Row(label: strings.commitHashLabel, value: backend.commitHashShort, onTap: () => _copy(backend.commitHash)),
           _Note(sameCommit(widget.build, backend) ? strings.backendSameCommit : strings.backendOtherCommit),
         ];
     }

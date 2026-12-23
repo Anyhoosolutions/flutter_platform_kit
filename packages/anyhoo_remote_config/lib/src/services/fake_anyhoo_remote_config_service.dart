@@ -3,8 +3,7 @@ import 'dart:async';
 import 'package:anyhoo_remote_config/anyhoo_remote_config.dart';
 
 class FakeAnyhooRemoteConfigService implements AnyhooRemoteConfigService {
-  FakeAnyhooRemoteConfigService({Map<String, String>? values})
-    : _values = {...?values};
+  FakeAnyhooRemoteConfigService({Map<String, String>? values}) : _values = {...?values};
 
   final Map<String, String> _values;
   final _configUpdateController = StreamController<void>.broadcast();
@@ -31,8 +30,7 @@ class FakeAnyhooRemoteConfigService implements AnyhooRemoteConfigService {
   }
 
   @override
-  Future<Map<String, String>> getAll() async =>
-      Map<String, String>.from(_values);
+  Future<Map<String, String>> getAll() async => Map<String, String>.from(_values);
 
   @override
   Stream<void> getConfigUpdatesStream() => _configUpdateController.stream;
@@ -43,18 +41,14 @@ class FakeAnyhooRemoteConfigService implements AnyhooRemoteConfigService {
   }
 }
 
-class FakeAnyhooRemoteConfigValues
-    implements AnyhooRemoteConfigValues<FakeAnyhooRemoteConfigValues> {
-  FakeAnyhooRemoteConfigValues([Map<String, String>? values])
-    : values = {...?values};
+class FakeAnyhooRemoteConfigValues implements AnyhooRemoteConfigValues<FakeAnyhooRemoteConfigValues> {
+  FakeAnyhooRemoteConfigValues([Map<String, String>? values]) : values = {...?values};
 
   final Map<String, String> values;
 
   @override
   FakeAnyhooRemoteConfigValues withMap(Map<String, dynamic> map) {
-    return FakeAnyhooRemoteConfigValues(
-      map.map((key, value) => MapEntry(key, value.toString())),
-    );
+    return FakeAnyhooRemoteConfigValues(map.map((key, value) => MapEntry(key, value.toString())));
   }
 
   @override

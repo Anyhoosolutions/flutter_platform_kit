@@ -10,11 +10,7 @@ enum QuotaPeriod {
     return switch (value) {
       'daily' => QuotaPeriod.daily,
       'monthly' => QuotaPeriod.monthly,
-      _ => throw ArgumentError.value(
-        value,
-        'period',
-        'must be "daily" or "monthly"',
-      ),
+      _ => throw ArgumentError.value(value, 'period', 'must be "daily" or "monthly"'),
     };
   }
 
@@ -60,8 +56,7 @@ class QuotaConfig {
   /// Also reads the older `monthlyLimitGlobal` / `defaultUserMonthlyLimit` keys
   /// so config documents seeded before [period] existed keep working.
   factory QuotaConfig.fromJson(String type, Map<String, dynamic> json) {
-    int readInt(String key, String legacyKey) =>
-        ((json[key] ?? json[legacyKey]) as num?)?.toInt() ?? 0;
+    int readInt(String key, String legacyKey) => ((json[key] ?? json[legacyKey]) as num?)?.toInt() ?? 0;
 
     return QuotaConfig(
       type: type,

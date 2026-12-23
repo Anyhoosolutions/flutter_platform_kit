@@ -18,12 +18,7 @@ void appGoldenTest({
         width: config.logicalWidth.toDouble(),
         height: config.logicalHeight.toDouble(),
       ),
-      children: [
-        GoldenTestScenario(
-          name: scenarioName,
-          child: child,
-        ),
-      ],
+      children: [GoldenTestScenario(name: scenarioName, child: child)],
     ),
   );
 }

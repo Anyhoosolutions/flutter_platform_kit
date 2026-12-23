@@ -18,8 +18,7 @@ abstract class AnyhooMapSettings with _$AnyhooMapSettings {
     AnyhooFlutterMapSettings? flutter,
   }) = _AnyhooMapSettings;
 
-  AnyhooGoogleMapSettings get googleOrDefault =>
-      google ?? const AnyhooGoogleMapSettings();
+  AnyhooGoogleMapSettings get googleOrDefault => google ?? const AnyhooGoogleMapSettings();
 }
 
 @freezed

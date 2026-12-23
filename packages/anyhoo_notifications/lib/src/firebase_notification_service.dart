@@ -43,17 +43,11 @@ class FirebaseNotificationService implements NotificationService {
   int _localId = 0;
 
   @override
-  Future<void> initialize({
-    List<NotificationChannelSpec> channels = const [],
-  }) async {
+  Future<void> initialize({List<NotificationChannelSpec> channels = const []}) async {
     _channels = channels;
 
     // iOS: show banners for messages that arrive while the app is open.
-    await _messaging.setForegroundNotificationPresentationOptions(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
+    await _messaging.setForegroundNotificationPresentationOptions(alert: true, badge: true, sound: true);
 
     // Permission is never requested here: the app decides when.
     await _local.initialize(
@@ -71,30 +65,21 @@ class FirebaseNotificationService implements NotificationService {
       },
     );
 
-    final android = _local
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
+    final android = _local.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     for (final channel in channels) {
       await android?.createNotificationChannel(
         AndroidNotificationChannel(
           channel.id,
           channel.name,
           description: channel.description,
-          importance: channel.highImportance
-              ? Importance.high
-              : Importance.defaultImportance,
+          importance: channel.highImportance ? Importance.high : Importance.defaultImportance,
         ),
       );
     }
 
     _subscriptions
       ..add(FirebaseMessaging.onMessage.listen(_onMessage))
-      ..add(
-        FirebaseMessaging.onMessageOpenedApp.listen(
-          (message) => _emitTap(message),
-        ),
-      );
+      ..add(FirebaseMessaging.onMessageOpenedApp.listen((message) => _emitTap(message)));
 
     final initial = await _messaging.getInitialMessage();
     if (initial != null) {
@@ -180,10 +165,7 @@ class FirebaseNotificationService implements NotificationService {
     );
   }
 
-  Future<void> _showLocal(
-    RemoteMessage message,
-    NotificationPayload payload,
-  ) async {
+  Future<void> _showLocal(RemoteMessage message, NotificationPayload payload) async {
     if (payload.title == null && payload.body == null) return;
     final channelId = _channelFor(payload.type);
     try {
@@ -196,9 +178,7 @@ class FirebaseNotificationService implements NotificationService {
             channelId.id,
             channelId.name,
             channelDescription: channelId.description,
-            importance: channelId.highImportance
-                ? Importance.high
-                : Importance.defaultImportance,
+            importance: channelId.highImportance ? Importance.high : Importance.defaultImportance,
             priority: Priority.high,
             icon: androidSmallIcon,
           ),
@@ -215,9 +195,7 @@ class FirebaseNotificationService implements NotificationService {
     for (final channel in _channels) {
       if (channel.id == type) return channel;
     }
-    return _channels.isNotEmpty
-        ? _channels.first
-        : const NotificationChannelSpec(id: 'default', name: 'Notifications');
+    return _channels.isNotEmpty ? _channels.first : const NotificationChannelSpec(id: 'default', name: 'Notifications');
   }
 
   NotificationPayload? _decodeLocalPayload(String? raw) {
@@ -230,13 +208,10 @@ class FirebaseNotificationService implements NotificationService {
     }
   }
 
-  NotificationPermissionStatus _map(
-    AuthorizationStatus status,
-  ) => switch (status) {
+  NotificationPermissionStatus _map(AuthorizationStatus status) => switch (status) {
     AuthorizationStatus.authorized => NotificationPermissionStatus.granted,
     AuthorizationStatus.provisional => NotificationPermissionStatus.provisional,
-    AuthorizationStatus.denied || AuthorizationStatus.deniedPermanently =>
-      NotificationPermissionStatus.denied,
+    AuthorizationStatus.denied || AuthorizationStatus.deniedPermanently => NotificationPermissionStatus.denied,
     AuthorizationStatus.notDetermined => NotificationPermissionStatus.unknown,
   };
 }
