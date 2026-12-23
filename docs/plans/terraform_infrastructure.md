@@ -3,9 +3,10 @@
 This is **not a Flutter or Dart package**. It is a folder of Terraform modules in this repo that each app calls from
 a small `infra/` folder of its own. It follows the same routine as the packages: apps pin one kit commit.
 
-> **Status (2026-12-22):** Steps 1-4 and 6 (README) built and validated offline (`terraform validate`, `plan -refresh=false`
-> on `examples/minimal`). Findings are in `terraform/README.md`. Nothing has been applied to any real project. Step 5
-> (import dry run) and 7 (adoption, glimpseandnudge first) are next.
+> **Status (2026-12-22):** modules built (`firebase_project`, `sentry_project`, `app`). glimpseandnudge prod is imported
+> (plan clean, not applied) and glimpseandnudge staging was created with them. How to write, plan, apply and import is
+> in `terraform/README.md`, with the manual steps. Left: CI, `sentry_alert` migration, `template_standards` infra
+> folder, a helper script for the environment variables.
 
 ## Why
 

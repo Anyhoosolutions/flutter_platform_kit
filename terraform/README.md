@@ -7,83 +7,235 @@ The Firebase CLI keeps owning **what is deployed** (rules, indexes, functions, h
 ```
 modules/
   firebase_project/   project, billing, APIs, apps, Firestore, Storage, Hosting sites, Auth, App Check
-  sentry_project/     project, default key (DSN), "new issue" alert
-  app/                one Firebase project for one environment (use this one)
+  sentry_project/     project, default key (DSN), optional "new issue" alert
+  app/                one Firebase project for one environment (use this one; add sentry_project next to it)
 examples/minimal/     `terraform validate` / `plan -refresh=false` target, never applied
 scripts/render_app_config.sh   turns `terraform output -json app` into .firebaserc / DSN / options values
 ```
 
-## Step 1 findings (verified 2026-12-22 against the provider schemas, google-beta 8.12, jianyuan/sentry 0.19)
+Working examples: glimpseandnudge `infra/prod` (an existing project, imported) and `infra/staging` (a new project).
+
+## One-time setup (per machine)
+
+- Terraform `>= 1.5`, `gcloud`, `jq`.
+- `gcloud auth application-default login` with an account that can create projects and use the billing account.
+- A Sentry token, only if the app uses Sentry: an internal integration (Organization Settings, Developer Settings,
+  Custom Integrations) with Project: Admin, Team: Read, Organization: Read, Alerts: Read & Write. Keep it in the app's
+  sops secrets and export it as `SENTRY_AUTH_TOKEN` before running Terraform. Never put it in a `.tfvars` file.
+
+Shared pieces that already exist, hand made (not in Terraform):
+
+| What | Id |
+|---|---|
+| Project that holds Terraform state and is the API quota project | `anyhoo-infra` |
+| State bucket (private, versioned) | `gs://anyhoo-infra-tfstate`, one prefix per app and environment |
+| Billing account used for new projects | `01216C-07D71C-7BA626` (the other one is at its project limit) |
+
+## Writing the Terraform files in an app
+
+Each environment is its own folder with one `main.tf` and its own state:
+
+```
+<app>/infra/
+  prod/main.tf
+  staging/main.tf
+```
+
+`infra/staging/main.tf` for a new project:
+
+```hcl
+terraform {
+  required_version = ">= 1.5"
+
+  backend "gcs" {
+    bucket = "anyhoo-infra-tfstate"
+    prefix = "<app>/staging"          # unique per app and environment
+  }
+
+  required_providers {
+    google-beta = { source = "hashicorp/google-beta" }
+  }
+}
+
+provider "google-beta" {
+  user_project_override = true
+  billing_project       = "anyhoo-infra"   # must already exist, so never the project being created
+}
+
+variable "billing_account" {
+  type    = string
+  default = "01216C-07D71C-7BA626"
+}
+
+module "app" {
+  # Pin a kit commit, never a branch. Update the ref to take kit changes.
+  source = "github.com/Anyhoosolutions/flutter_platform_kit//terraform/modules/app?ref=<commit>"
+
+  name            = "<app>"
+  environment     = "staging"                      # staging or prod; prod gets deletion protection
+  project_id      = "<app>-staging"
+  display_name    = "<app> staging"
+  billing_account = var.billing_account
+
+  features = {                                     # list every key you set; the rest keep the Anyhoo default
+    auth_google    = false                         # true only with google_oauth_client, see "Manual steps"
+    auth_email     = true
+    auth_anonymous = true
+    firestore      = true
+    storage        = true
+    hosting        = true
+    functions      = true
+    remote_config  = true
+    app_check      = false
+    messaging      = false
+    analytics      = true
+  }
+  auth_email_password = true
+
+  apps = {
+    android = "com.example.app.staging"            # cannot be changed later, only deleted and recreated
+    ios     = "com.example.app.staging"
+    web     = true
+  }
+
+  firestore_location            = "nam5"           # cannot be changed later
+  storage_location              = "US-CENTRAL1"
+  create_default_storage_bucket = true             # new projects only; leave out when importing an existing bucket
+  hosting_sites                 = ["<app>-staging-widgetbook"]   # extra sites; the default site exists already
+}
+
+output "app" {
+  value     = module.app.app
+  sensitive = true
+}
+```
+
+Rules of thumb:
+
+- **One folder per environment, one state per folder.** Staging and prod differ only in variables.
+- **Sentry is separate.** Add `provider "sentry" {}` and a `module "sentry"` (`modules/sentry_project`) only when the
+  app uses it. The Sentry provider checks its token when it starts, so every run in that folder then needs
+  `SENTRY_AUTH_TOKEN`.
+- **`features` is validated.** A typo in a key fails at `plan`. A switched-off feature also leaves its APIs alone.
+- **Quota project.** `user_project_override` sends API calls through `anyhoo-infra`, so any API Terraform calls
+  must also be enabled there. When a new feature fails with "API has not been used in project anyhoo-infra", run
+  `gcloud services enable <api> --project anyhoo-infra` and retry (waiting does not help).
+- **Existing projects are imported, never created.** See below.
+
+## Run the plan and apply
+
+```bash
+cd <app>/infra/staging
+export GOOGLE_PROJECT=anyhoo-infra
+export SENTRY_AUTH_TOKEN=...          # only if the folder uses Sentry
+terraform init                         # first time, and after changing the module ref (add -upgrade)
+terraform plan                         # read-only
+```
+
+Read the plan before anything else:
+
+- Look at the last line (`Plan: N to add, N to change, N to destroy`).
+- Stop on any `destroy`, `must be replaced` or `is tainted`. Do not apply.
+- A short list, one line per change:
+  ```bash
+  terraform plan -out=tfplan
+  terraform show -json tfplan | jq -r '.resource_changes[] | select(.change.actions != ["no-op"]) | "\(.change.actions | join(","))\t\(.address)"'
+  ```
+
+Apply exactly what you reviewed:
+
+```bash
+terraform plan -out=tfplan
+terraform apply tfplan
+terraform plan                         # should now say "No changes"
+```
+
+For prod, apply in small pieces with `-target`, then run a full plan until it says "No changes".
+
+If an apply fails halfway, run `terraform plan` before anything else. A resource that was created but failed
+afterwards is marked **tainted** and the next apply would destroy and recreate it. A project id cannot be reused after
+deletion, so run `terraform untaint <address>` first when the real thing is fine.
+
+Get the values the app needs:
+
+```bash
+terraform output -json app | jq .                    # ids, bucket, web config (sensitive)
+<kit>/terraform/scripts/render_app_config.sh options # web FirebaseOptions as JSON
+```
+
+## Importing an existing project (prod)
+
+Existing projects are imported before the first plan, then each diff is decided by hand (adopt into the module, or
+`ignore_changes`). Do not "just apply".
+
+```bash
+P=<project-id>
+M=module.app.module.firebase
+terraform import $M.google_project.this projects/$P
+terraform import $M.google_firebase_project.this projects/$P
+terraform import "$M.google_firestore_database.default[0]" "projects/$P/databases/(default)"
+terraform import "$M.google_storage_bucket.default[0]" "$P/$P.firebasestorage.app"
+terraform import "$M.google_firebase_storage_bucket.default[0]" "projects/$P/buckets/$P.firebasestorage.app"
+terraform import "$M.google_firebase_android_app.this[0]" "projects/$P/androidApps/<full app id>"
+terraform import "$M.google_firebase_apple_app.this[0]" "projects/$P/iosApps/<full app id>"
+terraform import "$M.google_firebase_web_app.this[0]" "projects/$P/webApps/<full app id>"
+terraform import "$M.google_firebase_hosting_site.extra[\"<site>\"]" "projects/$P/sites/<site>"
+terraform import "$M.google_identity_platform_config.this[0]" "projects/$P/config"
+# every API that is already on, so the plan does not list them as adds:
+terraform import "$M.google_project_service.this[\"firestore.googleapis.com\"]" "$P/firestore.googleapis.com"
+terraform import module.sentry.sentry_project.this <org-slug>/<project-slug>   # if Sentry is used
+```
+
+Leave `create_default_storage_bucket` out (false) so the bucket stays a plain, imported one. The region of an
+existing bucket must be passed as `storage_location`. Set `features` to what the project really uses first (for
+example Auth email with password), so the plan does not turn things off. The module already ignores fields that are
+managed outside Terraform: Android SHA fingerprints, app display names, bucket access mode and class, labels,
+authorized domains.
+
+## Manual steps (not Terraform)
+
+| Step | Where | Why |
+|---|---|---|
+| Billing account must have room for another project | Cloud console, Billing | an account has a project limit; new projects fail to link |
+| Google sign-in OAuth client (id and secret) | Cloud console, APIs and Services, Credentials | the Identity Platform provider needs them; pass them as `google_oauth_client` (sensitive) and set `auth_google = true` |
+| Apple sign-in | Apple Developer, `tools/apple_setup` | needs a generated client secret; not modelled |
+| Android SHA-1/SHA-256 fingerprints | Firebase console, Project settings | Google sign-in and App Check; Terraform ignores them |
+| Play Integrity link, reCAPTCHA site key | Play Console, Cloud console | App Check providers need them; the module only sets service enforcement and App Attest |
+| Google Analytics property link | Firebase console, Integrations | no Terraform resource; the module only enables the API |
+| Authorized domains for Auth | Firebase console, Authentication | added when a custom domain is connected; ignored by Terraform |
+| Custom domains for Hosting | Firebase console, Hosting | |
+| **App Distribution testers and groups** | Firebase CLI or console | the provider has no App Distribution resources. Use `firebase appdistribution:group:create <name> --project <id>` and `firebase appdistribution:testers:add --group-alias <name> a@b.com` |
+| Sentry token | Sentry organization settings | see One-time setup |
+| Deploy rules, indexes, functions, hosting, Remote Config template | `anyhoo_deploy` / Firebase CLI | Terraform only creates the empty project |
+| `firebase_options`, `google-services.json`, plist in the app and its sops secrets | the app | take values from `terraform output -json app`; `flutterfire configure` can still be used for the native files |
+
+## What the modules cover
 
 | Thing | Terraform? | Notes |
 |---|---|---|
-| Project, billing | yes | `google_project` + `billing_account` (needs someone with billing rights) |
+| Project, billing | yes | `google_project` + `billing_account`; the default network is left alone (deleting it needs the Compute API) |
 | Enable Firebase, APIs | yes | `google_firebase_project`, `google_project_service` |
-| Android, iOS, web apps | yes | `google_firebase_{android,apple,web}_app`; config data sources return `google-services.json`, the plist and the web config |
-| Firestore database | yes | `google_firestore_database`; location cannot change afterwards |
-| Rules, indexes | no | CLI deploys them (resources exist but would fight the CLI) |
-| Storage bucket | yes | `google_storage_bucket` named `<project>.firebasestorage.app` + `google_firebase_storage_bucket` |
-| Hosting sites | yes, extra sites | the default site is created by Firebase; content is deployed by the CLI |
-| Auth: email link, anonymous | yes | `google_identity_platform_config` |
-| Auth: Google | partly | the IdP config is Terraform, but the OAuth client id/secret are made by hand and passed as `google_oauth_client` |
-| Auth: Apple | no | needs a generated client secret JWT; stays manual / `tools/apple_setup` |
-| Remote Config template | resource exists, **not used** | the app deploys `remoteconfig.template.json` with the CLI; two owners would fight. Only the API is enabled |
-| App Check | partly | service enforcement and App Attest are created. Play Integrity (needs Play linking) and reCAPTCHA (needs a site key) are manual |
-| Messaging (FCM) | API only | there is no FCM resource; enabling the APIs is all there is |
-| Analytics / Crashlytics | API only | linking a Google Analytics property is a console step |
-| Sentry project, DSN, alert | yes | `sentry_issue_alert` is deprecated in 0.19 in favour of `sentry_alert` (monitor based); migrate when the old one is removed |
-| `firebase_options_*.dart` | web yes, native partly | Terraform gives app ids, api key and bucket; keep `flutterfire configure` for the native files until a generator is worth it |
+| Android, iOS, web apps | yes | config data sources return `google-services.json`, the plist and the web config |
+| Firestore database | yes | location cannot change afterwards; delete protection on in prod |
+| Rules, indexes | no | the CLI deploys them |
+| Storage bucket | yes | new projects: `google_firebase_storage_default_bucket`; existing: imported plain bucket |
+| Hosting sites | extra sites | the default site is created by Firebase; content is deployed by the CLI |
+| Auth: email, anonymous | yes | `google_identity_platform_config` |
+| Auth: Google | partly | needs the hand made OAuth client |
+| Auth: Apple | no | manual |
+| Remote Config template | resource exists, not used | the app deploys `remoteconfig.template.json` with the CLI; two owners would fight; only the API is enabled |
+| App Check | partly | service enforcement and App Attest |
+| Messaging (FCM), Analytics, Crashlytics | API only | no resources |
+| App Distribution | no | not in the provider |
+| Sentry project, DSN | yes | `sentry_issue_alert` is deprecated in provider 0.19; migrate to `sentry_alert` later |
 
-## Use it
+Provider versions checked 2026-12-22: google-beta 8.12, jianyuan/sentry 0.19.
 
-```hcl
-# infra/staging/main.tf
-terraform {
-  required_version = ">= 1.5"
-  required_providers {
-    google-beta = { source = "hashicorp/google-beta" }
-    sentry      = { source = "jianyuan/sentry" }
-  }
-  backend "gcs" {
-    bucket = "anyhoo-infra-tfstate"
-    prefix = "<app>/staging"
-  }
-}
+## Gotchas learned
 
-provider "google-beta" { user_project_override = true }
-provider "sentry" {}                 # SENTRY_AUTH_TOKEN from the environment
-
-module "app" {
-  source = "github.com/Anyhoosolutions/flutter_platform_kit//terraform/modules/app?ref=<commit>"
-  name   = "<app>"
-  environment = "staging"
-  # ...
-}
-```
-
-Credentials: `gcloud auth application-default login` (needs Owner on the project or org rights to create it) and
-`export SENTRY_AUTH_TOKEN=...`. Never put tokens in `.tfvars`.
-
-### Existing project (import, do not create)
-
-Prod projects already exist, so import first and read the plan before anything else:
-
-```
-terraform import module.app.module.firebase.google_project.this projects/<project-id>
-terraform import module.app.module.firebase.google_firebase_project.this projects/<project-id>
-terraform import 'module.app.module.firebase.google_firestore_database.default[0]' projects/<project-id>/databases/(default)
-terraform import 'module.app.module.firebase.google_storage_bucket.default[0]' <project-id>/<bucket>
-terraform plan
-```
-
-The first plan after an import shows diffs. Decide each one by hand (adopt into the module, or `ignore_changes`).
-Look for `destroy` and `replace` and do not apply while there is one. `deletion_protection` is on for `prod`.
-Apps and extra Hosting sites also need importing (`projects/<id>/androidApps/<app-id>` and so on, see the provider
-docs for each resource).
-
-## Not done yet
-
-- State bucket (`anyhoo-infra`) is a hand-made prerequisite.
-- CI (`fmt`, `validate`, `plan` on PR).
-- Identity Platform: creating the config on a project that only uses plain Firebase Auth upgrades it to Identity
-  Platform. Check the plan on an imported project before applying.
+- A Sentry provider with a bad or missing token fails every run, even without Sentry resources. Keep it out of
+  folders that do not use Sentry.
+- Creating the Identity Platform config on a project that only used plain Firebase Auth upgrades it to Identity
+  Platform.
+- Imported prod resources show diffs from fields the module does not model; the module ignores the known ones.
+- Local Terraform is 1.5.7; do not rely on newer language features.
