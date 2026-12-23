@@ -12,7 +12,7 @@ import 'build_info.dart';
 /// - [debugAvailable] is true (the app's remote flag allows it for this user) and the version has been tapped
 ///   [unlockTaps] times. The unlock lasts for this page only.
 ///
-/// With neither, tapping the version does nothing and the entry cannot appear.
+/// With neither, tapping the version [unlockTaps] times shows a snackbar saying debug tools are not available.
 class AboutPage extends StatefulWidget {
   const AboutPage({
     super.key,
@@ -51,8 +51,17 @@ class _AboutPageState extends State<AboutPage> {
   bool _unlocked = false;
 
   void _onVersionTap() {
-    if (!widget.debugAvailable || _unlocked) return;
+    if (_unlocked || widget.alwaysShowDebug) return;
     _taps++;
+    if (!widget.debugAvailable) {
+      // Say so once, after the same number of taps that would have unlocked it.
+      if (_taps == widget.unlockTaps) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(content: Text(widget.strings.debugUnavailable), duration: const Duration(seconds: 2)),
+        );
+      }
+      return;
+    }
     if (_taps >= widget.unlockTaps) {
       setState(() => _unlocked = true);
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(

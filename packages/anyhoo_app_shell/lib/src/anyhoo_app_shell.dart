@@ -31,6 +31,7 @@ class AnyhooAppShell<
     super.key,
     required this.spec,
     required this.isStaging,
+    this.bannerLocation = BannerLocation.bottomStart,
     required this.authCubit,
     required this.arguments,
     required this.repositories,
@@ -40,6 +41,10 @@ class AnyhooAppShell<
 
   final AppShellSpec<AppUser, AppRemoteConfigValues, AppRepositories, ThemeVariant, AppRouterConfig> spec;
   final bool isStaging;
+
+  /// Where the staging ribbon sits. Apps whose top bar has controls in a corner can move it.
+  final BannerLocation bannerLocation;
+
   final AnyhooAuthCubit<AppUser> authCubit;
   final Arguments arguments;
   final AppRepositories repositories;
@@ -81,7 +86,7 @@ class _AnyhooAppShellState<
         routerConfig: _router,
         builder: (context, child) {
           final page = spec.materialAppBuilder?.call(context, child) ?? child ?? const SizedBox.shrink();
-          return widget.isStaging ? StagingBanner(child: page) : page;
+          return widget.isStaging ? StagingBanner(location: widget.bannerLocation, child: page) : page;
         },
       ),
     );
