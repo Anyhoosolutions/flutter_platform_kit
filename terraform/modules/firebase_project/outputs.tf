@@ -16,7 +16,7 @@ output "firestore_location" {
 }
 
 output "storage_bucket" {
-  value = local.f.storage ? google_storage_bucket.default[0].name : null
+  value = !local.f.storage ? null : var.create_default_storage_bucket ? "${var.project_id}.firebasestorage.app" : google_storage_bucket.default[0].name
 }
 
 output "android_app_id" {

@@ -98,3 +98,9 @@ variable "auth_email_password" {
   type        = bool
   default     = false
 }
+
+variable "create_default_storage_bucket" {
+  description = "True for a new project: Firebase creates the default <project>.firebasestorage.app bucket. False when importing an existing bucket."
+  type        = bool
+  default     = false
+}

@@ -154,9 +154,10 @@ resource "google_firestore_database" "default" {
 
 # ---- Storage ------------------------------------------------------------------------------------------------------
 
+# Existing projects: the bucket already exists and is imported as a plain bucket.
 resource "google_storage_bucket" "default" {
   provider = google-beta
-  count    = local.f.storage ? 1 : 0
+  count    = local.f.storage && !var.create_default_storage_bucket ? 1 : 0
 
   project                     = google_firebase_project.this.project
   name                        = "${var.project_id}.firebasestorage.app"
@@ -174,10 +175,22 @@ resource "google_storage_bucket" "default" {
 
 resource "google_firebase_storage_bucket" "default" {
   provider = google-beta
-  count    = local.f.storage ? 1 : 0
+  count    = local.f.storage && !var.create_default_storage_bucket ? 1 : 0
 
   project   = google_firebase_project.this.project
   bucket_id = google_storage_bucket.default[0].name
+}
+
+# New projects: Firebase must create the <project>.firebasestorage.app bucket itself; a plain bucket with that name is
+# refused.
+resource "google_firebase_storage_default_bucket" "default" {
+  provider = google-beta
+  count    = local.f.storage && var.create_default_storage_bucket ? 1 : 0
+
+  project  = google_firebase_project.this.project
+  location = local.storage_location
+
+  depends_on = [google_project_service.this]
 }
 
 # ---- Hosting ------------------------------------------------------------------------------------------------------
