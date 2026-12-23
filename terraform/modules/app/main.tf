@@ -14,6 +14,7 @@ module "firebase" {
   features            = var.features
   apps                = var.apps
   firestore_location  = var.firestore_location
+  storage_location    = var.storage_location
   hosting_sites       = var.hosting_sites
   deletion_protection = local.is_prod # the only difference between environments
 

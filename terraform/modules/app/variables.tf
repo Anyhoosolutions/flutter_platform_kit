@@ -93,3 +93,9 @@ variable "sentry" {
   })
   default = null
 }
+
+variable "storage_location" {
+  description = "Cloud Storage bucket location. Defaults to the multi-region matching firestore_location. Set it when importing a bucket in a single region (for example US-CENTRAL1)."
+  type        = string
+  default     = null
+}
