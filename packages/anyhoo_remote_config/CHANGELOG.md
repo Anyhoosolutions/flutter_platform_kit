@@ -1,3 +1,8 @@
+## 0.0.5
+
+* Add `AnyhooRemoteConfigService.refresh()` (fetch on demand, e.g. when the app resumes). Own implementations of the
+  interface must add it.
+
 ## 0.0.4
 
 * Activate cached Remote Config immediately and fetch in the background

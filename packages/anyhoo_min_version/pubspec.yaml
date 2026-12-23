@@ -1,0 +1,30 @@
+name: anyhoo_min_version
+resolution: workspace
+description: "Force-update gate for Anyhoo apps: compares the app version with a minimum in Remote Config and shows an update screen or banner."
+version: 0.0.1
+homepage: https://github.com/anyhoosolutions/flutter_platform_kit/tree/main/packages/anyhoo_min_version
+publish_to: none
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.4 " # Or the corresponding Flutter version
+
+dependencies:
+  anyhoo_remote_config:
+    path: ../anyhoo_remote_config
+  bloc: ^9.1.0
+  equatable: ^2.0.8
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  logging: ^1.3.0
+  url_launcher: ^6.3.1
+
+dev_dependencies:
+  bloc_test: ^10.0.0
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

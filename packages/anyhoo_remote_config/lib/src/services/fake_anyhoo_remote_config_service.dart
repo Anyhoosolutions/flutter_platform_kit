@@ -22,6 +22,14 @@ class FakeAnyhooRemoteConfigService implements AnyhooRemoteConfigService {
   @override
   Future<void> setupRemoteConfig() async {}
 
+  /// How many times [refresh] was called.
+  int refreshCount = 0;
+
+  @override
+  Future<void> refresh() async {
+    refreshCount++;
+  }
+
   @override
   Future<Map<String, String>> getAll() async =>
       Map<String, String>.from(_values);
