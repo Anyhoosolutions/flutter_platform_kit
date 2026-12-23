@@ -42,8 +42,9 @@ resource "google_project" "this" {
   org_id          = var.org_id
   billing_account = var.billing_account
 
-  auto_create_network = false
-  deletion_policy     = var.deletion_protection ? "PREVENT" : "DELETE"
+  deletion_policy = var.deletion_protection ? "PREVENT" : "DELETE"
+
+  # The default network is left alone: deleting it needs the Compute Engine API, which new projects do not have on.
 
   # Firebase and the console add labels of their own.
   lifecycle {
