@@ -98,7 +98,7 @@ void main() {
     final bundled = await RulesBuilder.bundled();
     expect(
       bundled.availableFragments,
-      containsAll(['auth', 'access_ids', 'collaboration']),
+      containsAll(['auth', 'access_ids', 'collaboration', 'notifications']),
     );
     final out = bundled.build(
       bundled.availableFragments.map((n) => '// @include $n').join('\n'),
@@ -106,5 +106,6 @@ void main() {
     );
     expect(out, contains('function hasAccess(doc)'));
     expect(out, contains('match /inviteCodes/{code}'));
+    expect(out, contains('match /users/{userId}/devices/{installId}'));
   });
 }

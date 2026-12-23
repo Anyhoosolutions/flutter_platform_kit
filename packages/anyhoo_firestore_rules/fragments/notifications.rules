@@ -1,0 +1,40 @@
+// Needs: auth
+// Opt-in: rules for push notification data. Include it inside `match /databases/{database}/documents`.
+// It adds two blocks, and only these two paths:
+//   users/{userId}/devices/{installId}      one registration per app install (see anyhoo_notifications_models)
+//   users/{userId}/settings/notifications   which categories the user wants pushes for
+// Only the signed-in user can read or write their own. The server (Admin SDK) bypasses rules, so the
+// sender in anyhoo_notifications_functions can read both and delete dead registrations.
+// If the app already has a `users/{userId}/{document=**}` rule, it overlaps with these blocks: Firestore
+// allows a request when any matching rule allows it, so check that the app's rule is not wider than you want.
+function validDeviceRegistration(data, installId) {
+  return data.keys().hasOnly(['installId', 'token', 'platform', 'appVersion', 'locale', 'createdAt', 'lastSeenAt', 'notificationsEnabled'])
+    && data.keys().hasAll(['installId', 'token', 'platform', 'appVersion', 'locale', 'createdAt', 'lastSeenAt'])
+    && data.installId == installId
+    && data.token is string && data.token.size() > 0 && data.token.size() <= 4096
+    && data.platform in ['android', 'ios', 'web']
+    && data.appVersion is string && data.appVersion.size() <= 64
+    && data.locale is string && data.locale.size() <= 35
+    && data.createdAt is timestamp
+    && data.lastSeenAt is timestamp
+    && data.get('notificationsEnabled', true) is bool;
+}
+
+function validNotificationPreferences(data) {
+  return data.keys().hasOnly(['categories'])
+    && data.get('categories', {}) is map
+    && data.get('categories', {}).size() <= 100;
+}
+
+match /users/{userId}/devices/{installId} {
+  allow read, delete: if isOwner(userId);
+  allow create: if isOwner(userId) && validDeviceRegistration(request.resource.data, installId);
+  allow update: if isOwner(userId)
+    && validDeviceRegistration(request.resource.data, installId)
+    && request.resource.data.createdAt == resource.data.createdAt;
+}
+
+match /users/{userId}/settings/notifications {
+  allow read, delete: if isOwner(userId);
+  allow create, update: if isOwner(userId) && validNotificationPreferences(request.resource.data);
+}

@@ -66,11 +66,16 @@ changes `rules/app.rules` or bumps the package `ref`.
 | `auth` | | `isAuthenticated()`, `isOwner(userId)` |
 | `access_ids` | `auth` | `hasAccess(doc)` (the signed-in user is in `doc.data.accessIds`), `accessIdsUnchanged()` |
 | `collaboration` | `auth`, `access_ids` | `canManageCollaboration(ownerId)`, `collaborationRolesUnchanged()`, `grantedByUnchanged()`, and the `inviteCodes` and `inviteAcceptances` match blocks |
+| `notifications` | `auth` | `validDeviceRegistration(data, installId)`, `validNotificationPreferences(data)`, and the `users/{userId}/devices/{installId}` and `users/{userId}/settings/notifications` match blocks |
 
 Fragments mostly hold *functions*. Firestore allows a request when any matching rule allows it, so a shared `match`
-block can widen access by accident. Only `collaboration` has `match` blocks, and an app opts in by including it. Rules
+block can widen access by accident. Only `collaboration` and `notifications` have `match` blocks, and an app opts in by including them. Rules
 for each collection (and the `collaboration/info` document under it) stay in the app.
 See [anyhoo_collaboration](../../docs/anyhoo_collaboration/README.md) for how `accessIds` is kept up to date.
+
+`notifications` only covers the two notification paths, and only the signed-in user can touch them (the server bypasses
+rules). If an app already has a broad `users/{userId}/{document=**}` rule it overlaps, since any matching rule that
+allows a request wins: check that it is not wider than you want. The fields match `anyhoo_notifications_models`.
 
 ## CI guard
 
