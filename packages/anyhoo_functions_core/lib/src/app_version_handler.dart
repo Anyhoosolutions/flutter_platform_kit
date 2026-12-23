@@ -27,8 +27,6 @@ AppVersion deployedAppVersion(Map<String, String> stamp) => AppVersion(
 /// final getAppVersion = appVersionHandler(deployedVersion);
 /// ```
 Handler appVersionHandler(Map<String, String> stamp) {
-  return (Request request) async => Response.ok(
-    jsonEncode(deployedAppVersion(stamp).toJson()),
-    headers: const {'content-type': 'application/json'},
-  );
+  return (Request request) async =>
+      Response.ok(jsonEncode(deployedAppVersion(stamp).toJson()), headers: const {'content-type': 'application/json'});
 }

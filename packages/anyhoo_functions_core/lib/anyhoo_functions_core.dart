@@ -4,6 +4,7 @@
 /// that only needs the interface and the in-memory store does not import the Admin SDK.
 library;
 
+export 'src/app_check_auth.dart';
 export 'src/app_version_handler.dart';
 export 'src/document_store.dart';
 export 'src/in_memory_document_store.dart';

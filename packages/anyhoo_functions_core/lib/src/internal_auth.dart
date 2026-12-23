@@ -11,10 +11,7 @@ Response? rejectUnlessInternal(Request request, String secret) {
     return Response(405);
   }
   if (secret.isEmpty || request.headers['authorization'] != 'Bearer $secret') {
-    return Response.unauthorized(
-      jsonEncode({'error': 'unauthorized'}),
-      headers: {'content-type': 'application/json'},
-    );
+    return Response.unauthorized(jsonEncode({'error': 'unauthorized'}), headers: {'content-type': 'application/json'});
   }
   return null;
 }

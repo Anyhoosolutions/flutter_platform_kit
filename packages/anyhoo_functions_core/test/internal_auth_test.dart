@@ -2,11 +2,8 @@ import 'package:anyhoo_functions_core/anyhoo_functions_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shelf/shelf.dart';
 
-Request request(String method, {String? authorization}) => Request(
-  method,
-  Uri.parse('http://localhost/purge'),
-  headers: {'authorization': ?authorization},
-);
+Request request(String method, {String? authorization}) =>
+    Request(method, Uri.parse('http://localhost/purge'), headers: {'authorization': ?authorization});
 
 void main() {
   test('a non-POST request is 405', () {
