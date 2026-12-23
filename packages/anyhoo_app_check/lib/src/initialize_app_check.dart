@@ -19,7 +19,7 @@ final _log = Logger('AppCheck');
 ///
 /// It does nothing, and returns false, with fake data and with the Firebase emulators (they do not enforce App
 /// Check). It never throws, as App Check failing must not stop the app from starting: in monitor mode a missing
-/// token is harmless, and once a service is enforced its calls fail with `permission-denied`. A failure is logged
+/// token is harmless, and once a service is enforced its requests fail with `permission-denied`. A failure is logged
 /// and reported. Returns true when App Check was activated.
 ///
 /// [platform] is for tests; the default talks to `FirebaseAppCheck`. Use `FirebaseAppCheckPlatform(app: ...)` if

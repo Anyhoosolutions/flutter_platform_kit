@@ -1,5 +1,5 @@
 /// Firebase App Check for Anyhoo apps: activation with per-platform providers, debug providers and a token for
-/// plain HTTP calls.
+/// plain HTTP requests.
 library;
 
 // Apps build their own AppCheckProviders without depending on firebase_app_check themselves.

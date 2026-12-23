@@ -1,7 +1,8 @@
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 
-/// The few `firebase_app_check` calls this package makes, behind an interface so tests can fake them.
+/// The three `FirebaseAppCheck` methods this package uses (`activate`, `setTokenAutoRefreshEnabled`, `getToken`).
+/// Code calls this interface instead of the plugin, so tests can swap in a fake.
 abstract interface class AppCheckPlatform {
   /// Activates App Check. The plugin uses the provider of the platform it runs on.
   Future<void> activate({

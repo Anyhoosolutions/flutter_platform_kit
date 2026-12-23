@@ -36,7 +36,7 @@ await initializeAppCheck(
   Never commit a token; read it from a `--dart-define`.
 - Using a second Firebase app (the emulator project id case)? Pass `platform: FirebaseAppCheckPlatform(app: app)`.
 
-For HTTP calls to our own functions that are not callables (callables send the token themselves):
+For HTTP requests to our own functions that are not callables (callables send the token themselves):
 
 ```dart
 final response = await client.post(uri, headers: {...await appCheckHeaders(), 'content-type': 'application/json'});

@@ -9,7 +9,7 @@ const appCheckHeaderName = 'X-Firebase-AppCheck';
 
 /// The current App Check token, or null when there is none or fetching it failed (never throws).
 ///
-/// For HTTP calls to our own functions that are not callables. Callables send the token themselves.
+/// For HTTP requests to our own functions that are not callables. Callables send the token themselves.
 Future<String?> appCheckToken({AppCheckPlatform? platform}) async {
   try {
     final token = await (platform ?? FirebaseAppCheckPlatform()).getToken();
