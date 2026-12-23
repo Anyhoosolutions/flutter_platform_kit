@@ -9,7 +9,8 @@ import 'package:flutter/material.dart';
 ///
 /// [ThemeVariant] is the app's own enum listing its themes (its palettes), for
 /// example `enum AppThemeVariant { ocean, forest }`.
-class ThemeSettingsCubit<ThemeVariant extends Enum> extends Cubit<ThemeSettingsState<ThemeVariant>> {
+class ThemeSettingsCubit<ThemeVariant extends Enum>
+    extends Cubit<ThemeSettingsState<ThemeVariant>> {
   ThemeSettingsCubit(this._repository) : super(_repository.load());
 
   final ThemeSettingsRepository<ThemeVariant> _repository;

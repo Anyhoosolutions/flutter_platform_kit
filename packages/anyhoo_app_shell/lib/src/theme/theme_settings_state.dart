@@ -7,17 +7,27 @@ import 'package:flutter/material.dart';
 /// package only needs its values and their names, never what they mean.
 @immutable
 class ThemeSettingsState<ThemeVariant extends Enum> {
-  const ThemeSettingsState({required this.variant, this.mode = ThemeMode.system});
+  const ThemeSettingsState({
+    required this.variant,
+    this.mode = ThemeMode.system,
+  });
 
   final ThemeVariant variant;
   final ThemeMode mode;
 
-  ThemeSettingsState<ThemeVariant> copyWith({ThemeVariant? variant, ThemeMode? mode}) =>
-      ThemeSettingsState<ThemeVariant>(variant: variant ?? this.variant, mode: mode ?? this.mode);
+  ThemeSettingsState<ThemeVariant> copyWith({
+    ThemeVariant? variant,
+    ThemeMode? mode,
+  }) => ThemeSettingsState<ThemeVariant>(
+    variant: variant ?? this.variant,
+    mode: mode ?? this.mode,
+  );
 
   @override
   bool operator ==(Object other) =>
-      other is ThemeSettingsState<ThemeVariant> && other.variant == variant && other.mode == mode;
+      other is ThemeSettingsState<ThemeVariant> &&
+      other.variant == variant &&
+      other.mode == mode;
 
   @override
   int get hashCode => Object.hash(variant, mode);

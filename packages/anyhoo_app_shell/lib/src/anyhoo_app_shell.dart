@@ -39,7 +39,14 @@ class AnyhooAppShell<
     required this.themeSettingsCubit,
   });
 
-  final AppShellSpec<AppUser, AppRemoteConfigValues, AppRepositories, ThemeVariant, AppRouterConfig> spec;
+  final AppShellSpec<
+    AppUser,
+    AppRemoteConfigValues,
+    AppRepositories,
+    ThemeVariant,
+    AppRouterConfig
+  >
+  spec;
   final bool isStaging;
 
   /// Where the staging ribbon sits. Apps whose top bar has controls in a corner can move it.
@@ -52,8 +59,23 @@ class AnyhooAppShell<
   final ThemeSettingsCubit<ThemeVariant> themeSettingsCubit;
 
   @override
-  State<AnyhooAppShell<AppUser, AppRemoteConfigValues, AppRepositories, ThemeVariant, AppRouterConfig>> createState() =>
-      _AnyhooAppShellState<AppUser, AppRemoteConfigValues, AppRepositories, ThemeVariant, AppRouterConfig>();
+  State<
+    AnyhooAppShell<
+      AppUser,
+      AppRemoteConfigValues,
+      AppRepositories,
+      ThemeVariant,
+      AppRouterConfig
+    >
+  >
+  createState() =>
+      _AnyhooAppShellState<
+        AppUser,
+        AppRemoteConfigValues,
+        AppRepositories,
+        ThemeVariant,
+        AppRouterConfig
+      >();
 }
 
 class _AnyhooAppShellState<
@@ -63,7 +85,16 @@ class _AnyhooAppShellState<
   ThemeVariant extends Enum,
   AppRouterConfig extends RouterConfig<Object>
 >
-    extends State<AnyhooAppShell<AppUser, AppRemoteConfigValues, AppRepositories, ThemeVariant, AppRouterConfig>> {
+    extends
+        State<
+          AnyhooAppShell<
+            AppUser,
+            AppRemoteConfigValues,
+            AppRepositories,
+            ThemeVariant,
+            AppRouterConfig
+          >
+        > {
   late final AppRouterConfig _router;
 
   @override
@@ -76,20 +107,29 @@ class _AnyhooAppShellState<
   Widget build(BuildContext context) {
     final spec = widget.spec;
 
-    final materialApp = BlocBuilder<ThemeSettingsCubit<ThemeVariant>, ThemeSettingsState<ThemeVariant>>(
-      builder: (context, themeSettings) => MaterialApp.router(
-        title: widget.isStaging ? '${spec.title} (Staging)' : spec.title,
-        theme: spec.theme.lightTheme(themeSettings.variant),
-        darkTheme: spec.theme.darkTheme(themeSettings.variant),
-        themeMode: themeSettings.mode,
-        locale: spec.locale.localeOf?.call(context),
-        routerConfig: _router,
-        builder: (context, child) {
-          final page = spec.materialAppBuilder?.call(context, child) ?? child ?? const SizedBox.shrink();
-          return widget.isStaging ? StagingBanner(location: widget.bannerLocation, child: page) : page;
-        },
-      ),
-    );
+    final materialApp =
+        BlocBuilder<
+          ThemeSettingsCubit<ThemeVariant>,
+          ThemeSettingsState<ThemeVariant>
+        >(
+          builder: (context, themeSettings) => MaterialApp.router(
+            title: widget.isStaging ? '${spec.title} (Staging)' : spec.title,
+            theme: spec.theme.lightTheme(themeSettings.variant),
+            darkTheme: spec.theme.darkTheme(themeSettings.variant),
+            themeMode: themeSettings.mode,
+            locale: spec.locale.localeOf?.call(context),
+            routerConfig: _router,
+            builder: (context, child) {
+              final page =
+                  spec.materialAppBuilder?.call(context, child) ??
+                  child ??
+                  const SizedBox.shrink();
+              return widget.isStaging
+                  ? StagingBanner(location: widget.bannerLocation, child: page)
+                  : page;
+            },
+          ),
+        );
 
     final app = BlocProvider<AnyhooAuthCubit<AppUser>>.value(
       value: widget.authCubit,
@@ -102,16 +142,26 @@ class _AnyhooAppShellState<
             // A new key makes every provider below start again for the new user.
             key: ValueKey(userId),
             providers: [
-              RepositoryProvider<AppRepositories>.value(value: widget.repositories),
+              RepositoryProvider<AppRepositories>.value(
+                value: widget.repositories,
+              ),
               RepositoryProvider<Arguments>.value(value: widget.arguments),
               ...?spec.providers.repositories?.call(widget.repositories),
             ],
             child: MultiBlocProvider(
               providers: [
-                BlocProvider<AnyhooAuthCubit<AppUser>>.value(value: widget.authCubit),
-                BlocProvider<LoggingCubit>.value(value: widget.spec.logging.cubit),
-                BlocProvider<RemoteConfigCubit<AppRemoteConfigValues>>.value(value: widget.remoteConfigCubit),
-                BlocProvider<ThemeSettingsCubit<ThemeVariant>>.value(value: widget.themeSettingsCubit),
+                BlocProvider<AnyhooAuthCubit<AppUser>>.value(
+                  value: widget.authCubit,
+                ),
+                BlocProvider<LoggingCubit>.value(
+                  value: widget.spec.logging.cubit,
+                ),
+                BlocProvider<RemoteConfigCubit<AppRemoteConfigValues>>.value(
+                  value: widget.remoteConfigCubit,
+                ),
+                BlocProvider<ThemeSettingsCubit<ThemeVariant>>.value(
+                  value: widget.themeSettingsCubit,
+                ),
                 ...?spec.providers.blocs?.call(widget.authCubit),
               ],
               child: materialApp,

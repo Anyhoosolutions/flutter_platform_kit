@@ -26,14 +26,23 @@ Future<void> bootstrapApp<
   ThemeVariant extends Enum,
   AppRouterConfig extends RouterConfig<Object>
 >({
-  required AppEnvironment<AppUser, AppRemoteConfigValues, AppRepositories> environment,
-  required AppShellSpec<AppUser, AppRemoteConfigValues, AppRepositories, ThemeVariant, AppRouterConfig> spec,
+  required AppEnvironment<AppUser, AppRemoteConfigValues, AppRepositories>
+  environment,
+  required AppShellSpec<
+    AppUser,
+    AppRemoteConfigValues,
+    AppRepositories,
+    ThemeVariant,
+    AppRouterConfig
+  >
+  spec,
   ThemeSettingsRepository<ThemeVariant>? themeSettingsRepository,
   BannerLocation bannerLocation = BannerLocation.bottomStart,
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  Future<void> start() => _start(environment, spec, themeSettingsRepository, bannerLocation);
+  Future<void> start() =>
+      _start(environment, spec, themeSettingsRepository, bannerLocation);
 
   final runWithErrorReporting = spec.runWithErrorReporting;
   if (runWithErrorReporting == null) {
@@ -51,7 +60,14 @@ Future<void> _start<
   AppRouterConfig extends RouterConfig<Object>
 >(
   AppEnvironment<AppUser, AppRemoteConfigValues, AppRepositories> environment,
-  AppShellSpec<AppUser, AppRemoteConfigValues, AppRepositories, ThemeVariant, AppRouterConfig> spec,
+  AppShellSpec<
+    AppUser,
+    AppRemoteConfigValues,
+    AppRepositories,
+    ThemeVariant,
+    AppRouterConfig
+  >
+  spec,
   ThemeSettingsRepository<ThemeVariant>? themeSettingsRepository,
   BannerLocation bannerLocation,
 ) async {
@@ -75,15 +91,22 @@ Future<void> _start<
         ),
   );
 
-  final app = AnyhooAppShell<AppUser, AppRemoteConfigValues, AppRepositories, ThemeVariant, AppRouterConfig>(
-    spec: spec,
-    isStaging: environment.isStaging,
-    bannerLocation: bannerLocation,
-    authCubit: authCubit,
-    arguments: arguments,
-    repositories: repositories,
-    remoteConfigCubit: remoteConfigCubit,
-    themeSettingsCubit: themeSettingsCubit,
-  );
+  final app =
+      AnyhooAppShell<
+        AppUser,
+        AppRemoteConfigValues,
+        AppRepositories,
+        ThemeVariant,
+        AppRouterConfig
+      >(
+        spec: spec,
+        isStaging: environment.isStaging,
+        bannerLocation: bannerLocation,
+        authCubit: authCubit,
+        arguments: arguments,
+        repositories: repositories,
+        remoteConfigCubit: remoteConfigCubit,
+        themeSettingsCubit: themeSettingsCubit,
+      );
   runApp(spec.locale.wrapRoot?.call(app) ?? app);
 }

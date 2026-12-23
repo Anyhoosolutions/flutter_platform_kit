@@ -25,11 +25,25 @@ class StagingBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Banner(
-      message: message,
-      location: location,
-      color: color ?? Colors.orange.shade800,
-      child: child,
+    // The ribbon is drawn inside the safe area, so it does not end up under the status bar, a notch or the
+    // home indicator. The page itself still fills the whole screen.
+    return Stack(
+      textDirection: Directionality.of(context),
+      children: [
+        child,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Padding(
+              padding: MediaQuery.paddingOf(context),
+              child: Banner(
+                message: message,
+                location: location,
+                color: color ?? Colors.orange.shade800,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

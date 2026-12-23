@@ -65,8 +65,14 @@ void main() {
           navigatorKey: navigator,
           home: Navigator(
             pages: [
-              InstantPage<void>(key: const ValueKey('a'), child: const Text('instant')),
-              SlidePage<void>(key: const ValueKey('b'), child: opaqueShellBody(const Text('slide'))),
+              InstantPage<void>(
+                key: const ValueKey('a'),
+                child: const Text('instant'),
+              ),
+              SlidePage<void>(
+                key: const ValueKey('b'),
+                child: opaqueShellBody(const Text('slide')),
+              ),
             ],
             onDidRemovePage: (_) {},
           ),

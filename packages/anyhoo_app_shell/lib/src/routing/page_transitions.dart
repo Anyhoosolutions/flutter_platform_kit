@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 /// Opaque fill so a page sliding in does not show the page underneath.
 Widget opaqueShellBody(Widget child) {
   return Builder(
-    builder: (context) => ColoredBox(color: Theme.of(context).scaffoldBackgroundColor, child: child),
+    builder: (context) => ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: child,
+    ),
   );
 }
 
@@ -44,7 +47,10 @@ class SlidePage<T> extends Page<T> {
           reverseCurve: Curves.easeInCubic,
         );
         return SlideTransition(
-          position: Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero).animate(curved),
+          position: Tween<Offset>(
+            begin: const Offset(1, 0),
+            end: Offset.zero,
+          ).animate(curved),
           child: child,
         );
       },

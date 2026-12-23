@@ -67,7 +67,9 @@ class _TestRouter extends RouterConfig<Object> {
 
 class _Parser extends RouteInformationParser<Object> {
   @override
-  Future<Object> parseRouteInformation(RouteInformation routeInformation) async => routeInformation.uri;
+  Future<Object> parseRouteInformation(
+    RouteInformation routeInformation,
+  ) async => routeInformation.uri;
 }
 
 class _Delegate extends RouterDelegate<Object> with ChangeNotifier {
@@ -95,7 +97,8 @@ class _Flavor implements AppFlavor {
   final bool isStaging;
 }
 
-class _FlavoredEnv extends FlavoredAppEnvironment<_User, _Config, _Repositories> {
+class _FlavoredEnv
+    extends FlavoredAppEnvironment<_User, _Config, _Repositories> {
   _FlavoredEnv(this.flavorProfile);
 
   @override
@@ -111,7 +114,8 @@ class _FlavoredEnv extends FlavoredAppEnvironment<_User, _Config, _Repositories>
   Future<AnyhooAuthCubit<_User>> getAuthCubit() => throw UnimplementedError();
 
   @override
-  Future<RemoteConfigCubit<_Config>> createRemoteConfigCubit() => throw UnimplementedError();
+  Future<RemoteConfigCubit<_Config>> createRemoteConfigCubit() =>
+      throw UnimplementedError();
 }
 
 void main() {
@@ -137,10 +141,15 @@ void main() {
       logoutDelay: Duration.zero,
       userDataGenerator: (email) => {'id': 'user-for-$email'},
     );
-    authCubit = AnyhooAuthCubit<_User>(authService: authService, converter: _UserConverter());
+    authCubit = AnyhooAuthCubit<_User>(
+      authService: authService,
+      converter: _UserConverter(),
+    );
     repositories = _Repositories();
     themeCubit = ThemeSettingsCubit<_Variant>(
-      InMemoryThemeSettingsRepository(const ThemeSettingsState(variant: _Variant.navy)),
+      InMemoryThemeSettingsRepository(
+        const ThemeSettingsState(variant: _Variant.navy),
+      ),
     );
     events = [];
     perUserThingsCreated = 0;
@@ -166,7 +175,11 @@ void main() {
           variants: _Variant.values,
           fallbackVariant: _Variant.navy,
           lightTheme: (variant) => ThemeData(
-            colorScheme: ColorScheme.fromSeed(seedColor: variant == _Variant.navy ? Colors.indigo : Colors.green),
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: variant == _Variant.navy
+                  ? Colors.indigo
+                  : Colors.green,
+            ),
           ),
           darkTheme: (variant) => ThemeData.dark(),
         ),
@@ -183,7 +196,11 @@ void main() {
         routerBuilder: (auth) {
           events.add('router built');
           return _TestRouter((context) {
-            final userId = context.watch<AnyhooAuthCubit<_User>>().state.user?.id;
+            final userId = context
+                .watch<AnyhooAuthCubit<_User>>()
+                .state
+                .user
+                ?.id;
             // Everything the shell provides, and what the app added on top.
             context.read<_Repositories>();
             context.read<Arguments>();
@@ -191,12 +208,18 @@ void main() {
             context.read<RemoteConfigCubit<_Config>>();
             context.read<ThemeSettingsCubit<_Variant>>();
             context.read<_PerUserThing>();
-            return Text('user: ${userId ?? 'nobody'}', textDirection: TextDirection.ltr);
+            return Text(
+              'user: ${userId ?? 'nobody'}',
+              textDirection: TextDirection.ltr,
+            );
           });
         },
         providers: ProvidersInfo(
           repositories: (repositories) => [
-            RepositoryProvider<_PerUserThing>(create: (_) => _PerUserThing(() => perUserThingsCreated++)..created()),
+            RepositoryProvider<_PerUserThing>(
+              create: (_) =>
+                  _PerUserThing(() => perUserThingsCreated++)..created(),
+            ),
           ],
         ),
         wrapApp: (context, router, app) {
@@ -216,7 +239,9 @@ void main() {
     );
   }
 
-  testWidgets('provides the shell cubits and the app providers to the router', (tester) async {
+  testWidgets('provides the shell cubits and the app providers to the router', (
+    tester,
+  ) async {
     await tester.pumpWidget(buildShell());
     await tester.pumpAndSettle();
 
@@ -226,18 +251,24 @@ void main() {
     expect(find.byKey(const Key('wrapper')), findsOneWidget);
   });
 
-  testWidgets('builds the router once and keeps the wrapper across sign-in changes', (tester) async {
-    await tester.pumpWidget(buildShell());
-    await tester.pumpAndSettle();
-    final wrapperBefore = tester.element(find.byKey(const Key('wrapper')));
+  testWidgets(
+    'builds the router once and keeps the wrapper across sign-in changes',
+    (tester) async {
+      await tester.pumpWidget(buildShell());
+      await tester.pumpAndSettle();
+      final wrapperBefore = tester.element(find.byKey(const Key('wrapper')));
 
-    await signIn(tester);
-    await tester.pumpAndSettle();
+      await signIn(tester);
+      await tester.pumpAndSettle();
 
-    expect(find.text('user: user-for-a@b.c'), findsOneWidget);
-    expect(events.where((e) => e == 'router built'), hasLength(1));
-    expect(tester.element(find.byKey(const Key('wrapper'))), same(wrapperBefore));
-  });
+      expect(find.text('user: user-for-a@b.c'), findsOneWidget);
+      expect(events.where((e) => e == 'router built'), hasLength(1));
+      expect(
+        tester.element(find.byKey(const Key('wrapper'))),
+        same(wrapperBefore),
+      );
+    },
+  );
 
   testWidgets('tells the repositories who is signed in', (tester) async {
     await tester.pumpWidget(buildShell());
@@ -252,7 +283,9 @@ void main() {
     expect(repositories.boundUsers.last, isNull);
   });
 
-  testWidgets('rebuilds the app providers for each signed-in user', (tester) async {
+  testWidgets('rebuilds the app providers for each signed-in user', (
+    tester,
+  ) async {
     await tester.pumpWidget(buildShell());
     await tester.pumpAndSettle();
     final createdSignedOut = perUserThingsCreated;
@@ -266,14 +299,22 @@ void main() {
   testWidgets('adds (Staging) to the title only in staging', (tester) async {
     await tester.pumpWidget(buildShell());
     await tester.pumpAndSettle();
-    expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).title, 'Test app');
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).title,
+      'Test app',
+    );
 
     await tester.pumpWidget(buildShell(isStaging: true));
     await tester.pumpAndSettle();
-    expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).title, 'Test app (Staging)');
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).title,
+      'Test app (Staging)',
+    );
   });
 
-  testWidgets('shows the staging banner over the pages only in staging', (tester) async {
+  testWidgets('shows the staging banner over the pages only in staging', (
+    tester,
+  ) async {
     await tester.pumpWidget(buildShell());
     await tester.pumpAndSettle();
     expect(find.byType(StagingBanner), findsNothing);

@@ -7,7 +7,9 @@ enum _Variant { navy, forest }
 
 void main() {
   group('SharedPreferencesThemeSettingsRepository', () {
-    Future<SharedPreferencesThemeSettingsRepository<_Variant>> create([Map<String, Object> saved = const {}]) async {
+    Future<SharedPreferencesThemeSettingsRepository<_Variant>> create([
+      Map<String, Object> saved = const {},
+    ]) async {
       SharedPreferences.setMockInitialValues(saved);
       return SharedPreferencesThemeSettingsRepository.create<_Variant>(
         variants: _Variant.values,
@@ -18,7 +20,10 @@ void main() {
     test('loads the fallback and system mode when nothing is saved', () async {
       final repository = await create();
 
-      expect(repository.load(), const ThemeSettingsState(variant: _Variant.navy));
+      expect(
+        repository.load(),
+        const ThemeSettingsState(variant: _Variant.navy),
+      );
     });
 
     test('loads saved values', () async {
@@ -27,7 +32,13 @@ void main() {
         SharedPreferencesThemeSettingsRepository.modeKey: 'dark',
       });
 
-      expect(repository.load(), const ThemeSettingsState(variant: _Variant.forest, mode: ThemeMode.dark));
+      expect(
+        repository.load(),
+        const ThemeSettingsState(
+          variant: _Variant.forest,
+          mode: ThemeMode.dark,
+        ),
+      );
     });
 
     test('falls back when the saved names no longer exist', () async {
@@ -36,7 +47,10 @@ void main() {
         SharedPreferencesThemeSettingsRepository.modeKey: 'sepia',
       });
 
-      expect(repository.load(), const ThemeSettingsState(variant: _Variant.navy));
+      expect(
+        repository.load(),
+        const ThemeSettingsState(variant: _Variant.navy),
+      );
     });
 
     test('saves by name', () async {
@@ -45,27 +59,52 @@ void main() {
       await repository.saveVariant(_Variant.forest);
       await repository.saveMode(ThemeMode.light);
 
-      expect(repository.load(), const ThemeSettingsState(variant: _Variant.forest, mode: ThemeMode.light));
+      expect(
+        repository.load(),
+        const ThemeSettingsState(
+          variant: _Variant.forest,
+          mode: ThemeMode.light,
+        ),
+      );
     });
   });
 
   group('ThemeSettingsCubit', () {
     test('starts from the saved settings', () {
       final cubit = ThemeSettingsCubit<_Variant>(
-        InMemoryThemeSettingsRepository(const ThemeSettingsState(variant: _Variant.forest, mode: ThemeMode.dark)),
+        InMemoryThemeSettingsRepository(
+          const ThemeSettingsState(
+            variant: _Variant.forest,
+            mode: ThemeMode.dark,
+          ),
+        ),
       );
 
-      expect(cubit.state, const ThemeSettingsState(variant: _Variant.forest, mode: ThemeMode.dark));
+      expect(
+        cubit.state,
+        const ThemeSettingsState(
+          variant: _Variant.forest,
+          mode: ThemeMode.dark,
+        ),
+      );
     });
 
     test('emits and saves a changed variant and mode', () async {
-      final repository = InMemoryThemeSettingsRepository<_Variant>(const ThemeSettingsState(variant: _Variant.navy));
+      final repository = InMemoryThemeSettingsRepository<_Variant>(
+        const ThemeSettingsState(variant: _Variant.navy),
+      );
       final cubit = ThemeSettingsCubit<_Variant>(repository);
 
       await cubit.setVariant(_Variant.forest);
       await cubit.setMode(ThemeMode.dark);
 
-      expect(cubit.state, const ThemeSettingsState(variant: _Variant.forest, mode: ThemeMode.dark));
+      expect(
+        cubit.state,
+        const ThemeSettingsState(
+          variant: _Variant.forest,
+          mode: ThemeMode.dark,
+        ),
+      );
       expect(repository.state, cubit.state);
     });
 
@@ -87,7 +126,8 @@ void main() {
 }
 
 class _CountingRepository extends InMemoryThemeSettingsRepository<_Variant> {
-  _CountingRepository() : super(const ThemeSettingsState(variant: _Variant.navy));
+  _CountingRepository()
+    : super(const ThemeSettingsState(variant: _Variant.navy));
 
   int saves = 0;
 

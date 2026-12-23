@@ -20,7 +20,11 @@ abstract interface class ThemeSettingsRepository<ThemeVariant extends Enum> {
 /// users who picked it to [fallback]. Reordering or adding values is safe.
 class SharedPreferencesThemeSettingsRepository<ThemeVariant extends Enum>
     implements ThemeSettingsRepository<ThemeVariant> {
-  SharedPreferencesThemeSettingsRepository(this._prefs, {required this.variants, required this.fallback});
+  SharedPreferencesThemeSettingsRepository(
+    this._prefs, {
+    required this.variants,
+    required this.fallback,
+  });
 
   static const variantKey = 'theme_settings.variant';
   static const modeKey = 'theme_settings.mode';
@@ -33,7 +37,8 @@ class SharedPreferencesThemeSettingsRepository<ThemeVariant extends Enum>
   /// Used when nothing is saved or the saved name no longer exists.
   final ThemeVariant fallback;
 
-  static Future<SharedPreferencesThemeSettingsRepository<ThemeVariant>> create<ThemeVariant extends Enum>({
+  static Future<SharedPreferencesThemeSettingsRepository<ThemeVariant>>
+  create<ThemeVariant extends Enum>({
     required List<ThemeVariant> variants,
     required ThemeVariant fallback,
   }) async => SharedPreferencesThemeSettingsRepository<ThemeVariant>(
@@ -47,20 +52,28 @@ class SharedPreferencesThemeSettingsRepository<ThemeVariant extends Enum>
     final variantName = _prefs.getString(variantKey);
     final modeName = _prefs.getString(modeKey);
     return ThemeSettingsState<ThemeVariant>(
-      variant: variants.firstWhere((variant) => variant.name == variantName, orElse: () => fallback),
-      mode: ThemeMode.values.firstWhere((mode) => mode.name == modeName, orElse: () => ThemeMode.system),
+      variant: variants.firstWhere(
+        (variant) => variant.name == variantName,
+        orElse: () => fallback,
+      ),
+      mode: ThemeMode.values.firstWhere(
+        (mode) => mode.name == modeName,
+        orElse: () => ThemeMode.system,
+      ),
     );
   }
 
   @override
-  Future<void> saveVariant(ThemeVariant variant) => _prefs.setString(variantKey, variant.name);
+  Future<void> saveVariant(ThemeVariant variant) =>
+      _prefs.setString(variantKey, variant.name);
 
   @override
   Future<void> saveMode(ThemeMode mode) => _prefs.setString(modeKey, mode.name);
 }
 
 /// Keeps theme settings in memory only. For tests and goldens.
-class InMemoryThemeSettingsRepository<ThemeVariant extends Enum> implements ThemeSettingsRepository<ThemeVariant> {
+class InMemoryThemeSettingsRepository<ThemeVariant extends Enum>
+    implements ThemeSettingsRepository<ThemeVariant> {
   InMemoryThemeSettingsRepository(this.state);
 
   ThemeSettingsState<ThemeVariant> state;
@@ -69,8 +82,10 @@ class InMemoryThemeSettingsRepository<ThemeVariant extends Enum> implements Them
   ThemeSettingsState<ThemeVariant> load() => state;
 
   @override
-  Future<void> saveVariant(ThemeVariant variant) async => state = state.copyWith(variant: variant);
+  Future<void> saveVariant(ThemeVariant variant) async =>
+      state = state.copyWith(variant: variant);
 
   @override
-  Future<void> saveMode(ThemeMode mode) async => state = state.copyWith(mode: mode);
+  Future<void> saveMode(ThemeMode mode) async =>
+      state = state.copyWith(mode: mode);
 }
