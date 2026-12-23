@@ -8,7 +8,7 @@ The Firebase CLI keeps owning **what is deployed** (rules, indexes, functions, h
 modules/
   firebase_project/   project, billing, APIs, apps, Firestore, Storage, Hosting sites, Auth, App Check
   sentry_project/     project, default key (DSN), "new issue" alert
-  app/                one Firebase project + optional Sentry project for one environment (use this one)
+  app/                one Firebase project for one environment (use this one)
 examples/minimal/     `terraform validate` / `plan -refresh=false` target, never applied
 scripts/render_app_config.sh   turns `terraform output -json app` into .firebaserc / DSN / options values
 ```
