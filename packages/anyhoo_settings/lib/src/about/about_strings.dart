@@ -7,6 +7,7 @@ class AboutStrings {
     required this.licenses,
     required this.debugTools,
     required this.debugUnlocked,
+    required this.debugUnavailable,
   });
 
   final String header;
@@ -21,6 +22,9 @@ class AboutStrings {
 
   /// Snackbar shown when the seventh tap on the version unlocks the debug entry.
   final String debugUnlocked;
+
+  /// Snackbar shown when the version is tapped repeatedly but debug tools are not available to this user.
+  final String debugUnavailable;
 }
 
 /// Strings for [DebugPage].

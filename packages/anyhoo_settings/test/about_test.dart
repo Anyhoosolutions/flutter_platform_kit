@@ -17,6 +17,7 @@ const _aboutStrings = AboutStrings(
   licenses: 'Licenses',
   debugTools: 'Debug tools',
   debugUnlocked: 'Debug tools unlocked',
+  debugUnavailable: 'Debug tools are not available',
 );
 
 const _debugStrings = DebugStrings(
@@ -98,11 +99,14 @@ void main() {
       expect(find.text('Debug tools unlocked'), findsOneWidget);
     });
 
-    testWidgets('taps do nothing when the flag is off', (tester) async {
+    testWidgets('seven taps say it is not available when the flag is off', (tester) async {
       await _pump(tester, AboutPage(strings: _aboutStrings, build: _app, onOpenDebug: () {}));
 
-      await _tapVersion(tester, 20);
+      await _tapVersion(tester, 6);
+      expect(find.text('Debug tools are not available'), findsNothing);
 
+      await _tapVersion(tester, 1);
+      expect(find.text('Debug tools are not available'), findsOneWidget);
       expect(find.byKey(const Key('about-debug')), findsNothing);
     });
 

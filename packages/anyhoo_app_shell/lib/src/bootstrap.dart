@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 /// 6. `runApp` with [AnyhooAppShell].
 ///
 /// Pass [themeSettingsRepository] to replace the on-device storage of the theme, for tests.
+/// Pass [bannerLocation] to move the staging ribbon.
 Future<void> bootstrapApp<
   AppUser extends AnyhooUser,
   AppRemoteConfigValues extends AnyhooRemoteConfigValues<AppRemoteConfigValues>,
@@ -28,10 +29,11 @@ Future<void> bootstrapApp<
   required AppEnvironment<AppUser, AppRemoteConfigValues, AppRepositories> environment,
   required AppShellSpec<AppUser, AppRemoteConfigValues, AppRepositories, ThemeVariant, AppRouterConfig> spec,
   ThemeSettingsRepository<ThemeVariant>? themeSettingsRepository,
+  BannerLocation bannerLocation = BannerLocation.bottomStart,
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  Future<void> start() => _start(environment, spec, themeSettingsRepository);
+  Future<void> start() => _start(environment, spec, themeSettingsRepository, bannerLocation);
 
   final runWithErrorReporting = spec.runWithErrorReporting;
   if (runWithErrorReporting == null) {
@@ -51,6 +53,7 @@ Future<void> _start<
   AppEnvironment<AppUser, AppRemoteConfigValues, AppRepositories> environment,
   AppShellSpec<AppUser, AppRemoteConfigValues, AppRepositories, ThemeVariant, AppRouterConfig> spec,
   ThemeSettingsRepository<ThemeVariant>? themeSettingsRepository,
+  BannerLocation bannerLocation,
 ) async {
   await spec.locale.init?.call();
 
@@ -75,6 +78,7 @@ Future<void> _start<
   final app = AnyhooAppShell<AppUser, AppRemoteConfigValues, AppRepositories, ThemeVariant, AppRouterConfig>(
     spec: spec,
     isStaging: environment.isStaging,
+    bannerLocation: bannerLocation,
     authCubit: authCubit,
     arguments: arguments,
     repositories: repositories,
