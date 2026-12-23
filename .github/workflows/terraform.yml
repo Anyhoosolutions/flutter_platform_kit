@@ -1,0 +1,40 @@
+name: Terraform
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "terraform/**"
+      - ".github/workflows/terraform.yml"
+
+jobs:
+  terraform:
+    name: fmt and validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          # The version the modules are developed with; required_version is ">= 1.5".
+          terraform_version: "1.5.7"
+          terraform_wrapper: false
+
+      - name: Formatted (run `terraform fmt -recursive terraform` to fix)
+        run: terraform fmt -check -recursive -diff terraform
+
+      - name: Validate every module and the example
+        run: |
+          set -euo pipefail
+          for dir in terraform/modules/firebase_project terraform/modules/sentry_project terraform/examples/minimal; do
+            echo "::group::$dir"
+            terraform -chdir="$dir" init -backend=false -input=false -no-color
+            terraform -chdir="$dir" validate -no-color
+            echo "::endgroup::"
+          done
+
+      - name: The helper scripts parse
+        run: |
+          bash -n terraform/scripts/tf.sh
+          bash -n terraform/scripts/render_app_config.sh
