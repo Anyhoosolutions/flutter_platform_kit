@@ -1,7 +1,7 @@
 # anyhoo_notifications
 
-Push notifications with FCM for Flutter apps: permission, device registration, message streams and a background
-handler. The settings UI (`NotificationSettingsSection`) is added in the next PR of the stack; routing stays in the app.
+Push notifications with FCM for Flutter apps: permission, device registration, message streams, a background handler
+and a settings section. Routing stays in the app.
 Plan: `docs/plans/anyhoo_notifications.md`. Models are in `anyhoo_notifications_models`.
 
 ## What is in it
@@ -14,6 +14,8 @@ Plan: `docs/plans/anyhoo_notifications.md`. Models are in `anyhoo_notifications_
 | `InstallIdStore` | One random id per install, kept in shared preferences |
 | `NotificationChannelSpec` | An Android channel the app declares (the package has none built in) |
 | `anyhooBackgroundMessageHandler` | Top-level function Firebase requires, with no app logic |
+| `NotificationSettingsSection` + `NotificationSettingsCubit` | Master toggle, one toggle per `NotificationCategory` the app passes in, and a button to the system settings when permission was refused |
+| `NotificationPreferencesRepository` | Stores the per-category choices at `users/{uid}/settings/notifications` (Firestore and in-memory) |
 
 ## Using it
 
@@ -40,6 +42,26 @@ registrar.bindToAuth(authCubit.stream.map((s) => s.user?.id));
 service.onTap.listen((payload) => router.go(routeFor(payload)));
 ```
 
+### The settings section
+
+```dart
+BlocProvider(
+  create: (_) => NotificationSettingsCubit(
+    service: service,
+    registrar: registrar, // already started for this user
+    preferences: FirestoreNotificationPreferencesRepository(firestoreService: firestore),
+    categories: appCategories, // your NotificationCategory list
+  )..load(uid),
+  child: NotificationSettingsSection(
+    strings: const NotificationSettingsStrings(/* all required */),
+    categoryLabel: (category) => labelFor(category.id), // localised by the app
+  ),
+)
+```
+
+The master switch asks for permission the first time it is turned on. After a refusal the section shows the message and
+a button to the system settings; call `cubit.refreshPermission()` when the app resumes, so a grant made there is picked up.
+
 ## Rules to follow
 
 - **Do not ask for permission on start.** iOS only prompts once. Call `requestPermission()` after the user has seen why
@@ -59,6 +81,8 @@ Web: `firebase-messaging-sw.js`.
 
 ## What is tested
 
-The registrar, install id, permission status, fake service and Firestore repository paths have unit tests.
+The registrar, install id, permission status, fake service, Firestore repository paths, the settings cubit and the
+settings section have unit and widget tests. A widgetbook story (`widgetbook/lib/anyhoo_notifications`) shows the
+section for each permission status.
 `FirebaseNotificationService` has none: `firebase_messaging` and `flutter_local_notifications` are singletons with no
 fake, and **delivery has not been run on a device**.
