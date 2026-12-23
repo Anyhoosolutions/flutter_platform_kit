@@ -49,6 +49,13 @@ class NotificationRegistrar {
   /// The user this install is registered for, or null.
   String? get uid => _uid;
 
+  /// This install's stored registration, or null when there is none.
+  Future<DeviceRegistration?> currentRegistration() async {
+    final uid = _uid;
+    if (uid == null) return null;
+    return _repository.get(uid, await _installIds.getOrCreate());
+  }
+
   /// Starts keeping [uid] registered. Safe to call again for the same user, for
   /// example on every app start. Switching to another user unregisters the first.
   /// Never throws: a failure is logged and tried again next time.

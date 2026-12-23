@@ -47,6 +47,10 @@ dependencies:
     path: ../packages/anyhoo_models
   anyhoo_min_version:
     path: ../packages/anyhoo_min_version
+  anyhoo_notifications:
+    path: ../packages/anyhoo_notifications
+  anyhoo_notifications_models:
+    path: ../packages/anyhoo_notifications_models
 
 dev_dependencies:
   flutter_test:

@@ -19,6 +19,9 @@ dependencies:
   firebase_messaging: ^16.7.1
   flutter_local_notifications: ^18.0.1
   shared_preferences: ^2.5.6
+  flutter_bloc: ^9.1.2
+  anyhoo_design_system:
+    path: ../anyhoo_design_system
 
 dev_dependencies:
   flutter_test:

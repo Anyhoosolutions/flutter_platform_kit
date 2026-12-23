@@ -60,6 +60,8 @@ import 'package:widgetbook_workspace/anyhoo_image_selector/image_selector_widget
     as _widgetbook_workspace_anyhoo_image_selector_image_selector_widget;
 import 'package:widgetbook_workspace/anyhoo_min_version/version_gate.dart'
     as _widgetbook_workspace_anyhoo_min_version_version_gate;
+import 'package:widgetbook_workspace/anyhoo_notifications/notification_settings_section.dart'
+    as _widgetbook_workspace_anyhoo_notifications_notification_settings_section;
 import 'package:widgetbook_workspace/anyhoo_search_bar/anyhoo_search_bar.dart'
     as _widgetbook_workspace_anyhoo_search_bar_anyhoo_search_bar;
 import 'package:widgetbook_workspace/anyhoo_shimmer/shimmer.dart'
@@ -427,6 +429,22 @@ final directories = <_widgetbook.WidgetbookNode>[
             name: 'Update required',
             builder:
                 _widgetbook_workspace_anyhoo_min_version_version_gate.required,
+          ),
+        ],
+      ),
+    ],
+  ),
+  _widgetbook.WidgetbookFolder(
+    name: 'anyhoo_notifications',
+    children: [
+      _widgetbook.WidgetbookComponent(
+        name: 'NotificationSettingsSection',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'NotificationSettingsSection',
+            builder:
+                _widgetbook_workspace_anyhoo_notifications_notification_settings_section
+                    .build,
           ),
         ],
       ),
