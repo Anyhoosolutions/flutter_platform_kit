@@ -23,7 +23,15 @@ module "app" {
   billing_account = var.billing_account
   apps            = { android = "com.example.app", ios = "com.example.app", web = true }
   hosting_sites   = ["example-staging-widgetbook"]
-  sentry          = { organization = "my-org", team = "my-team" }
+}
+
+# Optional. Needs SENTRY_AUTH_TOKEN; apps without Sentry leave this out (and the sentry provider).
+module "sentry" {
+  source = "../../modules/sentry_project"
+
+  organization = "my-org"
+  team         = "my-team"
+  name         = "example-staging"
 }
 
 output "app" {

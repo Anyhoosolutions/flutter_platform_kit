@@ -21,12 +21,3 @@ module "firebase" {
   google_oauth_client   = var.google_oauth_client
   app_check_enforcement = var.app_check_enforcement
 }
-
-module "sentry" {
-  source = "../sentry_project"
-  count  = var.sentry == null ? 0 : 1
-
-  organization = var.sentry.organization
-  team         = var.sentry.team
-  name         = "${var.name}-${var.environment}"
-}

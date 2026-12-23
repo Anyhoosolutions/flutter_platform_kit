@@ -12,6 +12,5 @@ output "app" {
     ios_app_id     = module.firebase.ios_app_id
     web_app_id     = module.firebase.web_app_id
     web_config     = module.firebase.web_config
-    sentry_dsn     = var.sentry == null ? null : module.sentry[0].dsn
   }
 }
