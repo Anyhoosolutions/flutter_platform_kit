@@ -163,6 +163,11 @@ resource "google_storage_bucket" "default" {
   uniform_bucket_level_access = true
   force_destroy               = !var.deletion_protection
 
+  # Buckets that predate the module may use ACLs or a legacy class; do not flip those on import.
+  lifecycle {
+    ignore_changes = [uniform_bucket_level_access, storage_class]
+  }
+
   depends_on = [google_project_service.this]
 }
 
