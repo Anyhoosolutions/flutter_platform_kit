@@ -90,3 +90,8 @@ variable "storage_location" {
   type        = string
   default     = null
 }
+
+variable "auth_email_password" {
+  type    = bool
+  default = false
+}

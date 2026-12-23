@@ -47,7 +47,7 @@ resource "google_project" "this" {
 
   # Firebase and the console add labels of their own.
   lifecycle {
-    ignore_changes = [labels]
+    ignore_changes = [labels, auto_create_network]
   }
 }
 
@@ -77,6 +77,11 @@ resource "google_firebase_android_app" "this" {
   display_name    = "${var.display_name} Android"
   package_name    = var.apps.android
   deletion_policy = "DELETE"
+
+  # SHA fingerprints are added from the console / Play signing; names predate the module.
+  lifecycle {
+    ignore_changes = [sha1_hashes, sha256_hashes, display_name]
+  }
 }
 
 resource "google_firebase_apple_app" "this" {
@@ -87,6 +92,10 @@ resource "google_firebase_apple_app" "this" {
   display_name    = "${var.display_name} iOS"
   bundle_id       = var.apps.ios
   deletion_policy = "DELETE"
+
+  lifecycle {
+    ignore_changes = [display_name, app_store_id, team_id]
+  }
 }
 
 resource "google_firebase_web_app" "this" {
@@ -96,6 +105,10 @@ resource "google_firebase_web_app" "this" {
   project         = google_firebase_project.this.project
   display_name    = "${var.display_name} Web"
   deletion_policy = "DELETE"
+
+  lifecycle {
+    ignore_changes = [display_name]
+  }
 }
 
 data "google_firebase_web_app_config" "this" {
@@ -183,7 +196,7 @@ resource "google_identity_platform_config" "this" {
   sign_in {
     email {
       enabled           = local.f.auth_email
-      password_required = false # email link / passwordless
+      password_required = var.auth_email_password
     }
     anonymous {
       enabled = local.f.auth_anonymous
@@ -192,7 +205,7 @@ resource "google_identity_platform_config" "this" {
 
   # Domains are added in the console when a custom domain is connected.
   lifecycle {
-    ignore_changes = [authorized_domains]
+    ignore_changes = [authorized_domains, autodelete_anonymous_users, sign_in[0].phone_number]
   }
 
   depends_on = [google_project_service.this]

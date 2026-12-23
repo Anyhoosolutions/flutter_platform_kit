@@ -92,3 +92,9 @@ variable "app_check_enforcement" {
     error_message = "app_check_enforcement must be UNENFORCED, ENFORCED or OFF."
   }
 }
+
+variable "auth_email_password" {
+  description = "Email sign-in requires a password. False means email link only."
+  type        = bool
+  default     = false
+}
