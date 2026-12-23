@@ -25,6 +25,7 @@ workspace:
   - packages/anyhoo_image_selector
   - packages/anyhoo_logging
   - packages/anyhoo_map
+  - packages/anyhoo_min_version
   - packages/anyhoo_onboarding
   - packages/anyhoo_quota_functions
   - packages/anyhoo_remote_config

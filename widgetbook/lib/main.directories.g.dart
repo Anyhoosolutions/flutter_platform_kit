@@ -58,6 +58,8 @@ import 'package:widgetbook_workspace/anyhoo_form_builder_widgets/anyhoo_form_swi
     as _widgetbook_workspace_anyhoo_form_builder_widgets_anyhoo_form_switch;
 import 'package:widgetbook_workspace/anyhoo_image_selector/image_selector_widget.dart'
     as _widgetbook_workspace_anyhoo_image_selector_image_selector_widget;
+import 'package:widgetbook_workspace/anyhoo_min_version/version_gate.dart'
+    as _widgetbook_workspace_anyhoo_min_version_version_gate;
 import 'package:widgetbook_workspace/anyhoo_search_bar/anyhoo_search_bar.dart'
     as _widgetbook_workspace_anyhoo_search_bar_anyhoo_search_bar;
 import 'package:widgetbook_workspace/anyhoo_shimmer/shimmer.dart'
@@ -400,6 +402,31 @@ final directories = <_widgetbook.WidgetbookNode>[
             builder:
                 _widgetbook_workspace_anyhoo_image_selector_image_selector_widget
                     .build,
+          ),
+        ],
+      ),
+    ],
+  ),
+  _widgetbook.WidgetbookFolder(
+    name: 'anyhoo_min_version',
+    children: [
+      _widgetbook.WidgetbookComponent(
+        name: 'VersionGate',
+        useCases: [
+          _widgetbook.WidgetbookUseCase(
+            name: 'Allowed',
+            builder:
+                _widgetbook_workspace_anyhoo_min_version_version_gate.allowed,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'Update recommended',
+            builder: _widgetbook_workspace_anyhoo_min_version_version_gate
+                .recommended,
+          ),
+          _widgetbook.WidgetbookUseCase(
+            name: 'Update required',
+            builder:
+                _widgetbook_workspace_anyhoo_min_version_version_gate.required,
           ),
         ],
       ),

@@ -56,6 +56,9 @@ class FirebaseAnyhooRemoteConfigService implements AnyhooRemoteConfigService {
     }
   }
 
+  @override
+  Future<void> refresh() => _fetchInBackground();
+
   void _notify() {
     if (!_configUpdateController.isClosed) {
       _configUpdateController.add(null);

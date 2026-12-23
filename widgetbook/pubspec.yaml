@@ -45,6 +45,8 @@ dependencies:
     path: ../packages/anyhoo_widget_extension_methods
   anyhoo_models:
     path: ../packages/anyhoo_models
+  anyhoo_min_version:
+    path: ../packages/anyhoo_min_version
 
 dev_dependencies:
   flutter_test:
