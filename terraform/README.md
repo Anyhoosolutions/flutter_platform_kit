@@ -77,8 +77,8 @@ variable "billing_account" {
 }
 
 module "app" {
-  # Pin a kit commit, never a branch. Update the ref to take kit changes.
-  source = "github.com/Anyhoosolutions/flutter_platform_kit//terraform/modules/app?ref=<commit>"
+  # Pin a kit tag (terraform-vN), never a branch. Bump it on purpose, see "Versions and tags".
+  source = "github.com/Anyhoosolutions/flutter_platform_kit//terraform/modules/app?ref=terraform-v1"
 
   name            = "<app>"
   environment     = "staging"                      # staging or prod; prod gets deletion protection
@@ -130,6 +130,34 @@ Rules of thumb:
   must also be enabled there. When a new feature fails with "API has not been used in project anyhoo-infra", run
   `gcloud services enable <api> --project anyhoo-infra` and retry (waiting does not help).
 - **Existing projects are imported, never created.** See below.
+
+## Versions and tags
+
+Apps pin a kit **tag**, `?ref=terraform-vN`, never `main` (a branch changes under you: the same app code would plan
+differently next month) and not a bare commit hash from a PR branch (those disappear when the branch is deleted).
+Tags are named `terraform-v1`, `terraform-v2`, and so on, one per released change to anything under `terraform/`.
+
+**When you change anything under `terraform/` in the kit:**
+
+1. Merge the PR into `main` first. Never tag a commit from a branch: a squash merge makes a new commit, and the
+   branch commit is not in `main`'s history.
+2. Create the next tag on the merge commit. A tag is never moved or deleted once apps use it.
+   ```bash
+   git fetch origin && git tag terraform-vN <merge-commit> && git push origin terraform-vN
+   # or, without a local checkout:
+   gh api repos/Anyhoosolutions/flutter_platform_kit/git/refs -f ref=refs/tags/terraform-vN -f sha=<merge-commit>
+   ```
+3. Add a line to the list below: the tag, what changed, and whether an existing app can plan differently
+   (a changed resource, a new required input).
+
+**To take a new tag in an app:** change the `?ref=` in `infra/<env>/main.tf`, run `tf.sh init -upgrade` and
+`tf.sh plan` in **staging first**, read the plan (it should show no changes unless you want some), then the same for
+prod. Do it in its own PR, so the module diff and the plan are reviewed together. `terraform init` caches the module
+in `.terraform/`, so the new ref only takes effect after `init`.
+
+| Tag | Commit | What it contains |
+|---|---|---|
+| `terraform-v1` | `4078f87` | `firebase_project`, `sentry_project`, `app` modules, `tf.sh`, `render_app_config.sh` |
 
 ## Run the plan and apply
 

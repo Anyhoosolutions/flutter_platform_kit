@@ -58,3 +58,10 @@ Parallel branches would conflict on it. Central reads the pull request instead:
    updating the description.
 3. When you want my review, mark the PR **ready for review** (it then shows as `Review`) and tell me.
 4. A merged PR shows as `Done`. Nothing else for you to do.
+
+## Terraform modules (`terraform/`)
+
+Apps pin a kit tag (`?ref=terraform-vN`). After any change under `terraform/` is merged to `main`, create the next
+`terraform-vN` tag on the merge commit and add it to the table in `terraform/README.md` ("Versions and tags"). Never
+move or delete a tag, and never tag a PR branch commit (a squash merge makes a new commit). Say in the PR description
+that a tag is needed.
