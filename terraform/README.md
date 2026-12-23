@@ -10,6 +10,7 @@ modules/
   sentry_project/     project, default key (DSN), optional "new issue" alert
   app/                one Firebase project for one environment (use this one; add sentry_project next to it)
 examples/minimal/     `terraform validate` / `plan -refresh=false` target, never applied
+scripts/tf.sh                  init / plan / apply with the shared setup (project, Sentry token), see below
 scripts/render_app_config.sh   turns `terraform output -json app` into .firebaserc / DSN / options values
 ```
 
@@ -19,9 +20,17 @@ Working examples: glimpseandnudge `infra/prod` (an existing project, imported) a
 
 - Terraform `>= 1.5`, `gcloud`, `jq`.
 - `gcloud auth application-default login` with an account that can create projects and use the billing account.
-- A Sentry token, only if the app uses Sentry: an internal integration (Organization Settings, Developer Settings,
-  Custom Integrations) with Project: Admin, Team: Read, Organization: Read, Alerts: Read & Write. Keep it in the app's
-  sops secrets and export it as `SENTRY_AUTH_TOKEN` before running Terraform. Never put it in a `.tfvars` file.
+- A Sentry token, only if the app uses Sentry. One shared token for all apps: an internal integration (Organization
+  Settings, Developer Settings, Custom Integrations) with Project: Admin, Team: Read, Organization: Read, Alerts:
+  Read & Write. It lives on your machine only, **not** in any app's sops `.env` (a new app has no `.env.enc` yet, and
+  the token is an org-wide admin secret that should not reach every repo's CI). Keep it in
+  `~/.config/anyhoo/sentry-token`, and make that directory root-only if you like:
+  ```bash
+  sudo mkdir -p ~/.config/anyhoo && sudo chown root ~/.config/anyhoo && sudo chmod 700 ~/.config/anyhoo
+  sudo sh -c 'cat > ~/.config/anyhoo/sentry-token' && sudo chmod 600 ~/.config/anyhoo/sentry-token   # paste, then Ctrl-D
+  ```
+  `scripts/tf.sh` reads it (with `sudo` when you cannot read it directly) and exports `SENTRY_AUTH_TOKEN` for that one
+  run. Never put it in a `.tfvars` file.
 
 Shared pieces that already exist, hand made (not in Terraform):
 
@@ -124,31 +133,36 @@ Rules of thumb:
 
 ## Run the plan and apply
 
+Use the helper script from the environment folder. It sets `GOOGLE_PROJECT=anyhoo-infra`, loads the Sentry token when
+the folder uses Sentry, saves the plan, prints one line per change, and refuses to apply a plan that destroys or
+replaces anything (unless `ALLOW_DESTROY=1`).
+
 ```bash
 cd <app>/infra/staging
+TF=<kit>/terraform/scripts/tf.sh
+$TF init            # first time, and after changing the module ref (add -upgrade)
+$TF plan            # read-only; saves tfplan
+$TF apply           # applies exactly the saved tfplan, then checks that a new plan says "No changes"
+```
+
+The same by hand:
+
+```bash
 export GOOGLE_PROJECT=anyhoo-infra
 export SENTRY_AUTH_TOKEN=...          # only if the folder uses Sentry
-terraform init                         # first time, and after changing the module ref (add -upgrade)
-terraform plan                         # read-only
+terraform init
+terraform plan -out=tfplan
+terraform apply tfplan
 ```
 
 Read the plan before anything else:
 
 - Look at the last line (`Plan: N to add, N to change, N to destroy`).
 - Stop on any `destroy`, `must be replaced` or `is tainted`. Do not apply.
-- A short list, one line per change:
-  ```bash
-  terraform plan -out=tfplan
-  terraform show -json tfplan | jq -r '.resource_changes[] | select(.change.actions != ["no-op"]) | "\(.change.actions | join(","))\t\(.address)"'
-  ```
+- `tf.sh plan` ends with a short list, one line per change. Without the script:
+  `terraform show -json tfplan | jq -r '.resource_changes[] | select(.change.actions != ["no-op"]) | "\(.change.actions | join(","))\t\(.address)"'`
 
-Apply exactly what you reviewed:
-
-```bash
-terraform plan -out=tfplan
-terraform apply tfplan
-terraform plan                         # should now say "No changes"
-```
+Apply exactly what you reviewed (`tf.sh apply` does this and the final check for you).
 
 For prod, apply in small pieces with `-target`, then run a full plan until it says "No changes".
 
@@ -205,7 +219,7 @@ authorized domains.
 | Authorized domains for Auth | Firebase console, Authentication | added when a custom domain is connected; ignored by Terraform |
 | Custom domains for Hosting | Firebase console, Hosting | |
 | **App Distribution testers and groups** | Firebase CLI or console | the provider has no App Distribution resources. Use `firebase appdistribution:group:create <name> --project <id>` and `firebase appdistribution:testers:add --group-alias <name> a@b.com` |
-| Sentry token | Sentry organization settings | see One-time setup |
+| Sentry token (one shared, root-only file) | Sentry organization settings | see One-time setup |
 | Deploy rules, indexes, functions, hosting, Remote Config template | `anyhoo_deploy` / Firebase CLI | Terraform only creates the empty project |
 | `firebase_options`, `google-services.json`, plist in the app and its sops secrets | the app | take values from `terraform output -json app`; `flutterfire configure` can still be used for the native files |
 
