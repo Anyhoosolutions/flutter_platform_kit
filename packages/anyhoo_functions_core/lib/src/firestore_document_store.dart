@@ -22,24 +22,18 @@ class FirestoreDocumentStore implements DocumentStore {
   }
 
   @override
-  Future<T> getDocument<T>(
-    String path,
-    T Function(Map<String, dynamic>) fromJson,
-  ) async {
+  Future<T> getDocument<T>(String path, T Function(Map<String, dynamic>) fromJson) async {
     final data = await getData(path);
     if (data == null) throw Exception('Document not found: $path');
     return fromJson(data);
   }
 
   @override
-  Future<void> updateDocument(String path, Map<String, dynamic> data) =>
-      _firestore.doc(path).update(data);
+  Future<void> updateDocument(String path, Map<String, dynamic> data) => _firestore.doc(path).update(data);
 
   @override
-  Future<void> createDocument(String path, Map<String, dynamic> data) =>
-      _firestore.doc(path).create(data);
+  Future<void> createDocument(String path, Map<String, dynamic> data) => _firestore.doc(path).create(data);
 
   @override
-  Future<void> setDocument(String path, Map<String, dynamic> data) =>
-      _firestore.doc(path).set(data);
+  Future<void> setDocument(String path, Map<String, dynamic> data) => _firestore.doc(path).set(data);
 }

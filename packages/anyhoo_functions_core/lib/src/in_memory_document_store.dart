@@ -6,10 +6,7 @@ class InMemoryDocumentStore implements DocumentStore {
   final Map<String, Map<String, dynamic>> documents = {};
 
   @override
-  Future<T> getDocument<T>(
-    String path,
-    T Function(Map<String, dynamic>) fromJson,
-  ) async {
+  Future<T> getDocument<T>(String path, T Function(Map<String, dynamic>) fromJson) async {
     final data = documents[path];
     if (data == null) {
       throw Exception('Document not found: $path');
