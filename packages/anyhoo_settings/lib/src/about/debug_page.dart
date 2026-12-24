@@ -16,6 +16,7 @@ class DebugPage extends StatefulWidget {
     required this.build,
     this.loadBackend,
     this.extraSections = const [],
+    this.showHeader = true,
   });
 
   final DebugStrings strings;
@@ -25,6 +26,9 @@ class DebugPage extends StatefulWidget {
   final Future<BuildInfo> Function()? loadBackend;
 
   final List<Widget> extraSections;
+
+  /// Draw the page's own headline. Turn off when the app's top bar already shows the title.
+  final bool showHeader;
 
   @override
   State<DebugPage> createState() => _DebugPageState();
@@ -76,8 +80,7 @@ class _DebugPageState extends State<DebugPage> {
     return ListView(
       padding: const EdgeInsets.all(DesignTokens.spacingMd),
       children: [
-        strings.title.headline(),
-        const SizedBox(height: DesignTokens.spacingMd),
+        if (widget.showHeader) ...[strings.title.headline(), const SizedBox(height: DesignTokens.spacingMd)],
         _Row(label: strings.commitHashLabel, value: app.commitHashShort, onTap: () => _copy(app.commitHash)),
         _Row(label: strings.branchLabel, value: app.branch),
         const SizedBox(height: DesignTokens.spacingMd),

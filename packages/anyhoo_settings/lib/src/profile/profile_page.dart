@@ -14,12 +14,15 @@ import 'profile_strings.dart';
 ///
 /// Needs a [ProfileCubit] (already loaded) and an `AnyhooAuthCubit<T>` above it in the tree.
 class ProfilePage<T extends AnyhooUser> extends StatelessWidget {
-  const ProfilePage({super.key, required this.strings, this.extraSections = const []});
+  const ProfilePage({super.key, required this.strings, this.extraSections = const [], this.showHeader = true});
 
   final ProfileStrings strings;
 
   /// App-specific widgets shown right under the profile card.
   final List<Widget> extraSections;
+
+  /// Draw the page's own headline. Turn off when the app's top bar already shows the title.
+  final bool showHeader;
 
   @override
   Widget build(BuildContext context) {
@@ -32,8 +35,7 @@ class ProfilePage<T extends AnyhooUser> extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.all(DesignTokens.spacingMd),
           children: [
-            strings.header.headline(),
-            const SizedBox(height: DesignTokens.spacingMd),
+            if (showHeader) ...[strings.header.headline(), const SizedBox(height: DesignTokens.spacingMd)],
             AnyhooProfileCard(
               name: state.displayName.isEmpty ? strings.nameNotSet : state.displayName,
               handle: _handle(state),
