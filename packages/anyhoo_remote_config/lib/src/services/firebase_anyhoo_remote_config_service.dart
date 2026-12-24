@@ -27,10 +27,7 @@ class FirebaseAnyhooRemoteConfigService implements AnyhooRemoteConfigService {
   Future<void> setupRemoteConfig() async {
     _log.info('Setting up remote config');
     await _remoteConfig.setConfigSettings(
-      RemoteConfigSettings(
-        fetchTimeout: fetchTimeout,
-        minimumFetchInterval: minimumFetchInterval,
-      ),
+      RemoteConfigSettings(fetchTimeout: fetchTimeout, minimumFetchInterval: minimumFetchInterval),
     );
     await _remoteConfig.setDefaults(_defaults);
     await _remoteConfig.activate();
@@ -67,9 +64,7 @@ class FirebaseAnyhooRemoteConfigService implements AnyhooRemoteConfigService {
 
   @override
   Future<Map<String, String>> getAll() async {
-    final allValues = _remoteConfig.getAll().map(
-      (key, value) => MapEntry(key, value.asString()),
-    );
+    final allValues = _remoteConfig.getAll().map((key, value) => MapEntry(key, value.asString()));
     _log.info('All remote config: $allValues');
     return allValues;
   }

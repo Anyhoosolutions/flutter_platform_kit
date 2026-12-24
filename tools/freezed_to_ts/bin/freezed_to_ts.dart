@@ -1,5 +1,7 @@
 import 'package:args/args.dart';
+
 import 'dart:io';
+
 import 'package:freezed_to_ts/freezed_to_ts.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
@@ -68,11 +70,7 @@ void main(List<String> arguments) async {
   }
 }
 
-Future<void> _processFile(
-  File file,
-  String? outputDir,
-  FreezedToTsConverter converter,
-) async {
+Future<void> _processFile(File file, String? outputDir, FreezedToTsConverter converter) async {
   final content = await file.readAsString();
   // Process files with either freezed classes or enums
   if (!content.contains('@freezed') && !content.contains('enum ')) return;

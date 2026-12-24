@@ -7,12 +7,7 @@ part 'collaboration_state.freezed.dart';
 enum CollaborationAction { copy, qrCode }
 
 class CollaborationState extends Equatable {
-  const CollaborationState({
-    this.data,
-    this.errorMessage,
-    this.isLoading = false,
-    this.isCollaborated = false,
-  });
+  const CollaborationState({this.data, this.errorMessage, this.isLoading = false, this.isCollaborated = false});
 
   final CollaborationStateData? data;
   final String? errorMessage;
@@ -27,14 +22,9 @@ class CollaborationState extends Equatable {
 
 @freezed
 sealed class CollaborationStateData with _$CollaborationStateData {
-  factory CollaborationStateData.loadedItem(CollaborativeDocument document) =
-      CollaborationStateDataLoadedItem;
-  factory CollaborationStateData.creatingLink(
-    CollaborativeDocument document,
-    CollaborationRole role,
-  ) = CollaborationStateDataCreatingLink;
-  factory CollaborationStateData.linkCreated(
-    String link,
-    CollaborationAction? action,
-  ) = CollaborationStateDataLinkCreated;
+  factory CollaborationStateData.loadedItem(CollaborativeDocument document) = CollaborationStateDataLoadedItem;
+  factory CollaborationStateData.creatingLink(CollaborativeDocument document, CollaborationRole role) =
+      CollaborationStateDataCreatingLink;
+  factory CollaborationStateData.linkCreated(String link, CollaborationAction? action) =
+      CollaborationStateDataLinkCreated;
 }

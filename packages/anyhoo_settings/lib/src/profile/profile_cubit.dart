@@ -9,11 +9,8 @@ import 'profile_user_adapter.dart';
 final _log = Logger('ProfileCubit');
 
 class ProfileCubit<T extends AnyhooUser> extends Cubit<ProfileState> {
-  ProfileCubit({
-    required this._publicProfiles,
-    required this._authCubit,
-    required this._adapter,
-  }) : super(const ProfileState());
+  ProfileCubit({required this._publicProfiles, required this._authCubit, required this._adapter})
+    : super(const ProfileState());
 
   final PublicProfileCubit _publicProfiles;
   final AnyhooAuthCubit<T> _authCubit;

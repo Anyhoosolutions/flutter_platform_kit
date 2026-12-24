@@ -14,12 +14,7 @@ enum SendSkipReason {
 
 /// What one send did.
 class SendSummary {
-  const SendSummary({
-    this.sent = 0,
-    this.failed = 0,
-    this.removed = 0,
-    this.skipped,
-  });
+  const SendSummary({this.sent = 0, this.failed = 0, this.removed = 0, this.skipped});
 
   /// Messages FCM accepted.
   final int sent;
@@ -43,12 +38,8 @@ class SendSummary {
 /// Sends a push to a user's devices, the way apps should: only for categories the user wants, only
 /// to devices that are switched on, and removing registrations whose token FCM says is dead.
 class NotificationSender {
-  NotificationSender({
-    required this._store,
-    required this._devices,
-    required this._fcm,
-    DateTime Function()? now,
-  }) : _now = now ?? DateTime.now;
+  NotificationSender({required this._store, required this._devices, required this._fcm, DateTime Function()? now})
+    : _now = now ?? DateTime.now;
 
   /// FCM accepts at most this many messages per `sendEach`.
   static const batchSize = 500;
@@ -71,9 +62,7 @@ class NotificationSender {
     NotificationPayload message, {
     required NotificationCategory category,
   }) async {
-    final preferencesData = await _store.getData(
-      notificationPreferencesPath(uid),
-    );
+    final preferencesData = await _store.getData(notificationPreferencesPath(uid));
     final preferences = preferencesData == null
         ? const NotificationPreferences()
         : NotificationPreferences.fromJson(preferencesData);

@@ -65,9 +65,7 @@ void main() {
 
   test('saving a name before the first share updates sign-in only', () async {
     final profiles = MemoryPublicProfileRepository();
-    final accounts = FakeAuthCubit(
-      const TestUser(id: 'user-1', email: 'ada@example.com', providerIds: ['password']),
-    );
+    final accounts = FakeAuthCubit(const TestUser(id: 'user-1', email: 'ada@example.com', providerIds: ['password']));
     final cubit = _cubit(profiles, accounts);
     addTearDown(cubit.close);
 

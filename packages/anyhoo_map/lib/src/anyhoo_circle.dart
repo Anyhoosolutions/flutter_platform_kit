@@ -32,20 +32,11 @@ class AnyhooCircle {
       return [center];
     }
     final dLat = radiusMeters / metersPerDegreeLatitude;
-    final cosLat = math
-        .cos(center.latitude * math.pi / 180)
-        .abs()
-        .clamp(0.01, 1.0);
+    final cosLat = math.cos(center.latitude * math.pi / 180).abs().clamp(0.01, 1.0);
     final dLng = radiusMeters / (metersPerDegreeLatitude * cosLat);
     return [
-      AnyhooLatLong(
-        latitude: center.latitude - dLat,
-        longitude: center.longitude - dLng,
-      ),
-      AnyhooLatLong(
-        latitude: center.latitude + dLat,
-        longitude: center.longitude + dLng,
-      ),
+      AnyhooLatLong(latitude: center.latitude - dLat, longitude: center.longitude - dLng),
+      AnyhooLatLong(latitude: center.latitude + dLat, longitude: center.longitude + dLng),
     ];
   }
 
@@ -62,12 +53,5 @@ class AnyhooCircle {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    center,
-    radiusMeters,
-    fillColor,
-    strokeColor,
-    strokeWidth,
-  );
+  int get hashCode => Object.hash(id, center, radiusMeters, fillColor, strokeColor, strokeWidth);
 }

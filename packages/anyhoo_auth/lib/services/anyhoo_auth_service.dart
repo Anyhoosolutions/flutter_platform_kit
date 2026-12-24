@@ -100,10 +100,7 @@ abstract class AnyhooAuthService {
   /// Reauthenticates with [currentPassword] and sets [newPassword].
   ///
   /// Throws [AnyhooAuthException] with `wrong-password` or `weak-password`.
-  Future<void> updatePassword({
-    required String currentPassword,
-    required String newPassword,
-  });
+  Future<void> updatePassword({required String currentPassword, required String newPassword});
 
   /// Deletes the signed-in Firebase Auth user.
   ///

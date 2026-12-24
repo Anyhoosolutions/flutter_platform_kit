@@ -33,10 +33,7 @@ class _AnyhooNavigationGalleryState extends State<AnyhooNavigationGallery> {
             'Checkout Progress'.headline(size: HeadlineSize.small).pad(b: 8),
             AnyhooCardShell(
               padding: const EdgeInsets.all(DesignTokens.spacingLg),
-              child: const AnyhooStepper(
-                steps: ['Account', 'Shipping', 'Payment'],
-                currentStep: 1,
-              ),
+              child: const AnyhooStepper(steps: ['Account', 'Shipping', 'Payment'], currentStep: 1),
             ),
             const SizedBox(height: DesignTokens.spacingLg),
 
@@ -50,9 +47,7 @@ class _AnyhooNavigationGalleryState extends State<AnyhooNavigationGallery> {
                   child: Text(
                     'The design tokens are provided in the theme configuration. '
                     'Use AnyhooTheme.light() / dark() and DesignTokens for spacing and radii.',
-                    style: AnyhooTypography.body(BodySize.medium).copyWith(
-                      color: surface.secondaryText,
-                    ),
+                    style: AnyhooTypography.body(BodySize.medium).copyWith(color: surface.secondaryText),
                   ),
                 ),
                 const AnyhooExpansionPanel(
@@ -71,8 +66,7 @@ class _AnyhooNavigationGalleryState extends State<AnyhooNavigationGallery> {
             AnyhooEmptyState(
               icon: Icons.search_off,
               title: 'No Results Found',
-              message:
-                  "We couldn't find any components matching your search criteria. Try adjusting your filters.",
+              message: "We couldn't find any components matching your search criteria. Try adjusting your filters.",
               actionLabel: 'Try Again',
               onAction: () {},
             ),

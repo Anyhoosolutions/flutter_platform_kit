@@ -35,13 +35,19 @@ void main() {
       // When initialValue is provided, the FutureBuilder should be present (indicating image preview)
       // We check immediately after pumpWidget, before any pumping that would trigger image loading
       final futureBuilderFinder = find.byType(FutureBuilder<Widget>);
-      expect(futureBuilderFinder, findsWidgets,
-          reason: 'FutureBuilder should be present when initialValue is provided, indicating image preview is shown');
+      expect(
+        futureBuilderFinder,
+        findsWidgets,
+        reason: 'FutureBuilder should be present when initialValue is provided, indicating image preview is shown',
+      );
 
       // Verify that the placeholder container is NOT shown
       final emptyImageFinder = find.byKey(const Key('empty-image'));
-      expect(emptyImageFinder, findsNothing,
-          reason: 'Empty placeholder should not be shown when initialValue is provided');
+      expect(
+        emptyImageFinder,
+        findsNothing,
+        reason: 'Empty placeholder should not be shown when initialValue is provided',
+      );
 
       // Verify that action buttons are NOT shown when image is displayed
       final galleryButtonFinder = find.byIcon(Icons.photo_library);

@@ -8,40 +8,24 @@ class SentryConfig {
   final String project;
   final Map<String, String> projectAliases;
 
-  SentryConfig({
-    required this.token,
-    required this.org,
-    required this.project,
-    this.projectAliases = const {},
-  });
+  SentryConfig({required this.token, required this.org, required this.project, this.projectAliases = const {}});
 
   /// Load config by merging (in priority order):
   /// 1. CLI flags (highest)
   /// 2. Environment variables
   /// 3. ~/.sentryrc file (lowest)
-  static SentryConfig load({
-    String? tokenFlag,
-    String? orgFlag,
-    String? projectFlag,
-  }) {
+  static SentryConfig load({String? tokenFlag, String? orgFlag, String? projectFlag}) {
     final rcConfig = _loadRcFile();
 
     // Token: flag > env > rc
-    final token = tokenFlag ??
-        Platform.environment['SENTRY_AUTH_TOKEN'] ??
-        rcConfig['token'] as String? ??
-        '';
+    final token = tokenFlag ?? Platform.environment['SENTRY_AUTH_TOKEN'] ?? rcConfig['token'] as String? ?? '';
 
     // Org: flag > env > rc
-    final org = orgFlag ??
-        Platform.environment['SENTRY_ORG'] ??
-        rcConfig['org'] as String? ??
-        '';
+    final org = orgFlag ?? Platform.environment['SENTRY_ORG'] ?? rcConfig['org'] as String? ?? '';
 
     // Project aliases from rc
     final aliasesRaw = rcConfig['projects'] as Map<String, dynamic>? ?? {};
-    final aliases =
-        aliasesRaw.map((key, value) => MapEntry(key, value.toString()));
+    final aliases = aliasesRaw.map((key, value) => MapEntry(key, value.toString()));
 
     // Project: flag (resolve alias) > env > rc default
     final defaultProject = rcConfig['default_project'] as String? ?? '';
@@ -49,16 +33,10 @@ class SentryConfig {
     if (projectFlag != null) {
       project = aliases[projectFlag] ?? projectFlag;
     } else {
-      project =
-          Platform.environment['SENTRY_PROJECT'] ?? defaultProject;
+      project = Platform.environment['SENTRY_PROJECT'] ?? defaultProject;
     }
 
-    return SentryConfig(
-      token: token,
-      org: org,
-      project: project,
-      projectAliases: aliases,
-    );
+    return SentryConfig(token: token, org: org, project: project, projectAliases: aliases);
   }
 
   /// Validate that required fields are present.

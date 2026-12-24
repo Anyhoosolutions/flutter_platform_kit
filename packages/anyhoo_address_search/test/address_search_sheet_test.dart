@@ -24,8 +24,7 @@ void main() {
           value: repository,
           child: Builder(
             builder: (context) => TextButton(
-              onPressed: () async =>
-                  onDone(await AddressSearchSheet.show(context)),
+              onPressed: () async => onDone(await AddressSearchSheet.show(context)),
               child: const Text('open'),
             ),
           ),
@@ -36,21 +35,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('searching shows results and tapping one returns it', (
-    tester,
-  ) async {
+  testWidgets('searching shows results and tapping one returns it', (tester) async {
     GeocodingResult? picked;
-    await openSheet(
-      tester,
-      FakeGeocodingRepository(delay: Duration.zero),
-      (r) => picked = r,
-    );
+    await openSheet(tester, FakeGeocodingRepository(delay: Duration.zero), (r) => picked = r);
 
     expect(find.text('Enter an address and tap Search.'), findsOneWidget);
-    await tester.enterText(
-      find.byKey(AddressSearchKeys.queryField),
-      'stockholm',
-    );
+    await tester.enterText(find.byKey(AddressSearchKeys.queryField), 'stockholm');
     await tester.tap(find.byKey(AddressSearchKeys.searchButton));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(AddressSearchKeys.result(0)));
@@ -59,18 +49,13 @@ void main() {
     expect(picked?.displayName, 'Stockholm, Sweden');
   });
 
-  testWidgets('shows the quota message when the user limit is reached', (
-    tester,
-  ) async {
+  testWidgets('shows the quota message when the user limit is reached', (tester) async {
     await openSheet(tester, _ThrowingRepository(), (_) {});
 
     await tester.enterText(find.byKey(AddressSearchKeys.queryField), 'x');
     await tester.tap(find.byKey(AddressSearchKeys.searchButton));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text("You have reached today's address search limit."),
-      findsOneWidget,
-    );
+    expect(find.text("You have reached today's address search limit."), findsOneWidget);
   });
 }

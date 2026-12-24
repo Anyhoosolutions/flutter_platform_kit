@@ -5,21 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('QuotaService.periodKey', () {
     test('uses UTC year-month by default', () {
-      expect(
-        QuotaService.periodKey(DateTime.utc(2026, 11, 9, 23, 59)),
-        '2026-11',
-      );
+      expect(QuotaService.periodKey(DateTime.utc(2026, 11, 9, 23, 59)), '2026-11');
       expect(QuotaService.periodKey(DateTime.utc(2026, 1, 1)), '2026-01');
     });
 
     test('uses UTC year-month-day for daily quotas', () {
-      expect(
-        QuotaService.periodKey(
-          DateTime.utc(2026, 11, 9, 23, 59),
-          QuotaPeriod.daily,
-        ),
-        '2026-11-09',
-      );
+      expect(QuotaService.periodKey(DateTime.utc(2026, 11, 9, 23, 59), QuotaPeriod.daily), '2026-11-09');
     });
 
     test('converts local times to UTC first', () {
@@ -54,16 +45,8 @@ void main() {
       enforceUserLimit: enforceUserLimit,
     );
 
-    Future<void> expectDenied(
-      Future<Object?> call,
-      QuotaDenialReason reason,
-    ) async {
-      await expectLater(
-        call,
-        throwsA(
-          isA<QuotaException>().having((e) => e.reason, 'reason', reason),
-        ),
-      );
+    Future<void> expectDenied(Future<Object?> call, QuotaDenialReason reason) async {
+      await expectLater(call, throwsA(isA<QuotaException>().having((e) => e.reason, 'reason', reason)));
     }
 
     test('seeds the config once, charges, and reports the counts', () async {
@@ -122,17 +105,9 @@ void main() {
 
     test('a daily config counts per day', () async {
       await consume(
-        seedIfMissing: const QuotaConfig(
-          type: type,
-          globalLimit: 5,
-          defaultUserLimit: 2,
-          period: QuotaPeriod.daily,
-        ),
+        seedIfMissing: const QuotaConfig(type: type, globalLimit: 5, defaultUserLimit: 2, period: QuotaPeriod.daily),
       );
-      expect(
-        store.documents.containsKey('quotaUser/u1_thing_2026-11-09'),
-        isTrue,
-      );
+      expect(store.documents.containsKey('quotaUser/u1_thing_2026-11-09'), isTrue);
     });
 
     test('denies a disabled type without counting', () async {
@@ -144,10 +119,7 @@ void main() {
       };
 
       await expectDenied(consume(), QuotaDenialReason.disabled);
-      expect(
-        store.documents.keys.where((k) => k.startsWith('quotaUser')),
-        isEmpty,
-      );
+      expect(store.documents.keys.where((k) => k.startsWith('quotaUser')), isEmpty);
     });
 
     test('denies at the user limit and leaves the count alone', () async {
@@ -172,10 +144,7 @@ void main() {
       await consume(uid: 'a', amount: 2);
       await consume(uid: 'b', amount: 2);
 
-      await expectDenied(
-        consume(uid: 'c', amount: 2),
-        QuotaDenialReason.globalLimit,
-      );
+      await expectDenied(consume(uid: 'c', amount: 2), QuotaDenialReason.globalLimit);
       expect(store.documents['quotaGlobal/thing_2026-11']!['count'], 4);
     });
 
@@ -187,65 +156,43 @@ void main() {
     });
 
     test('limitOverride replaces the default user limit and is kept', () async {
-      store.documents['quotaUser/u1_thing_2026-11'] = {
-        'count': 2,
-        'limitOverride': 10,
-      };
+      store.documents['quotaUser/u1_thing_2026-11'] = {'count': 2, 'limitOverride': 10};
 
       final result = await consume();
       expect(result.userLimit, 10);
       expect(result.userCount, 3);
-      expect(
-        store.documents['quotaUser/u1_thing_2026-11']!['limitOverride'],
-        10,
-      );
+      expect(store.documents['quotaUser/u1_thing_2026-11']!['limitOverride'], 10);
     });
 
-    test(
-      'enforceUserLimit false skips the user limit but not the global one',
-      () async {
-        await consume(amount: 2);
-        final result = await consume(enforceUserLimit: false);
-        expect(result.userCount, 3);
+    test('enforceUserLimit false skips the user limit but not the global one', () async {
+      await consume(amount: 2);
+      final result = await consume(enforceUserLimit: false);
+      expect(result.userCount, 3);
 
-        await consume(uid: 'u2', amount: 2);
-        await expectDenied(
-          consume(enforceUserLimit: false),
-          QuotaDenialReason.globalLimit,
-        );
-      },
-    );
+      await consume(uid: 'u2', amount: 2);
+      await expectDenied(consume(enforceUserLimit: false), QuotaDenialReason.globalLimit);
+    });
 
     test('a new period starts from zero', () async {
       await consume();
       await consume();
 
-      final result = await service.consume(
-        type: type,
-        uid: 'u1',
-        seedIfMissing: seed,
-        now: DateTime.utc(2026, 12, 1),
-      );
+      final result = await service.consume(type: type, uid: 'u1', seedIfMissing: seed, now: DateTime.utc(2026, 12, 1));
       expect(result.period, '2026-12');
       expect(result.userCount, 1);
     });
 
-    test(
-      'losing the seeding race uses the config the other request wrote',
-      () async {
-        final racing = _RacingStore(store, {
-          'type': type,
-          'globalLimit': 100,
-          'defaultUserLimit': 10,
-          'period': 'monthly',
-          'enabled': true,
-        });
-        final result = await QuotaService(
-          store: racing,
-        ).consume(type: type, uid: 'u1', seedIfMissing: seed, now: now);
-        expect(result.globalLimit, 100);
-      },
-    );
+    test('losing the seeding race uses the config the other request wrote', () async {
+      final racing = _RacingStore(store, {
+        'type': type,
+        'globalLimit': 100,
+        'defaultUserLimit': 10,
+        'period': 'monthly',
+        'enabled': true,
+      });
+      final result = await QuotaService(store: racing).consume(type: type, uid: 'u1', seedIfMissing: seed, now: now);
+      expect(result.globalLimit, 100);
+    });
   });
 }
 
@@ -266,16 +213,12 @@ class _RacingStore implements DocumentStore {
   Future<Map<String, dynamic>?> getData(String path) => _inner.getData(path);
 
   @override
-  Future<T> getDocument<T>(
-    String path,
-    T Function(Map<String, dynamic>) fromJson,
-  ) => _inner.getDocument(path, fromJson);
+  Future<T> getDocument<T>(String path, T Function(Map<String, dynamic>) fromJson) =>
+      _inner.getDocument(path, fromJson);
 
   @override
-  Future<void> setDocument(String path, Map<String, dynamic> data) =>
-      _inner.setDocument(path, data);
+  Future<void> setDocument(String path, Map<String, dynamic> data) => _inner.setDocument(path, data);
 
   @override
-  Future<void> updateDocument(String path, Map<String, dynamic> data) =>
-      _inner.updateDocument(path, data);
+  Future<void> updateDocument(String path, Map<String, dynamic> data) => _inner.updateDocument(path, data);
 }

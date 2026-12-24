@@ -1,12 +1,6 @@
 /// One push to one device token.
 class FcmMessage {
-  const FcmMessage({
-    required this.token,
-    required this.data,
-    this.title,
-    this.body,
-    this.channelId,
-  });
+  const FcmMessage({required this.token, required this.data, this.title, this.body, this.channelId});
 
   final String token;
 

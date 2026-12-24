@@ -3,12 +3,7 @@
 /// FCM data values are always strings, so [data] is `Map<String, String>`. There are
 /// no route names here: the app maps [type] and [data] to navigation itself.
 class NotificationPayload {
-  const NotificationPayload({
-    required this.type,
-    this.data = const {},
-    this.title,
-    this.body,
-  });
+  const NotificationPayload({required this.type, this.data = const {}, this.title, this.body});
 
   /// Data key that carries [type].
   static const typeKey = 'type';
@@ -39,9 +34,7 @@ class NotificationPayload {
     for (final entry in raw.entries) {
       final value = entry.value;
       if (value == null) continue;
-      if (entry.key == typeKey ||
-          entry.key == titleKey ||
-          entry.key == bodyKey) {
+      if (entry.key == typeKey || entry.key == titleKey || entry.key == bodyKey) {
         continue;
       }
       data[entry.key] = value.toString();
@@ -56,12 +49,7 @@ class NotificationPayload {
   }
 
   /// The inverse of [fromRemoteMessageData], for the sender.
-  Map<String, String> toRemoteMessageData() => {
-    ...data,
-    typeKey: type,
-    titleKey: ?title,
-    bodyKey: ?body,
-  };
+  Map<String, String> toRemoteMessageData() => {...data, typeKey: type, titleKey: ?title, bodyKey: ?body};
 
   @override
   bool operator ==(Object other) =>
@@ -73,14 +61,8 @@ class NotificationPayload {
       other.data.entries.every((e) => data[e.key] == e.value);
 
   @override
-  int get hashCode => Object.hash(
-    type,
-    title,
-    body,
-    Object.hashAllUnordered(
-      data.entries.map((e) => Object.hash(e.key, e.value)),
-    ),
-  );
+  int get hashCode =>
+      Object.hash(type, title, body, Object.hashAllUnordered(data.entries.map((e) => Object.hash(e.key, e.value))));
 
   @override
   String toString() => 'NotificationPayload($type, $data)';

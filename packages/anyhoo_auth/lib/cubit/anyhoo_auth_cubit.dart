@@ -45,7 +45,7 @@ class AnyhooAuthCubit<T extends AnyhooUser> extends Cubit<AnyhooAuthState<T>> {
   StreamSubscription<Map<String, dynamic>?>? _authStateSubscription;
 
   AnyhooAuthCubit({required this.authService, required this.converter, this.enhanceUserServices = const []})
-      : super(AnyhooAuthState<T>(user: null)) {
+    : super(AnyhooAuthState<T>(user: null)) {
     init();
   }
 
@@ -105,10 +105,7 @@ class AnyhooAuthCubit<T extends AnyhooUser> extends Cubit<AnyhooAuthState<T>> {
       _log.severe('Error logging in with email and password', e);
       _log.info('stackTrace: $stackTrace');
       SentryHelper.captureException(e, stackTrace: stackTrace, fatal: false);
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString(),
-      ));
+      emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
       rethrow;
     }
   }
@@ -130,19 +127,12 @@ class AnyhooAuthCubit<T extends AnyhooUser> extends Cubit<AnyhooAuthState<T>> {
       if (!(e is AnyhooAuthException && _expectedCreateCodes.contains(e.code))) {
         SentryHelper.captureException(e, stackTrace: stackTrace, fatal: false);
       }
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString(),
-      ));
+      emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
       rethrow;
     }
   }
 
-  static const _expectedCreateCodes = {
-    AnyhooAuthException.emailAlreadyInUse,
-    'weak-password',
-    'invalid-email',
-  };
+  static const _expectedCreateCodes = {AnyhooAuthException.emailAlreadyInUse, 'weak-password', 'invalid-email'};
 
   /// Send a password reset email. Rethrows the service error (an
   /// [AnyhooAuthException] with `invalid-email` for a malformed address).
@@ -173,10 +163,7 @@ class AnyhooAuthCubit<T extends AnyhooUser> extends Cubit<AnyhooAuthState<T>> {
     } catch (e, stackTrace) {
       _log.severe('Error logging in with Google', e);
       SentryHelper.captureException(e, stackTrace: stackTrace, fatal: false);
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString(),
-      ));
+      emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
       rethrow;
     }
   }
@@ -192,10 +179,7 @@ class AnyhooAuthCubit<T extends AnyhooUser> extends Cubit<AnyhooAuthState<T>> {
     } catch (e, stackTrace) {
       _log.severe('Error logging in with Apple', e);
       SentryHelper.captureException(e, stackTrace: stackTrace, fatal: false);
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString(),
-      ));
+      emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
       rethrow;
     }
   }
@@ -211,10 +195,7 @@ class AnyhooAuthCubit<T extends AnyhooUser> extends Cubit<AnyhooAuthState<T>> {
     } catch (e, stackTrace) {
       _log.severe('Error logging in with anonymous', e);
       SentryHelper.captureException(e, stackTrace: stackTrace, fatal: false);
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString(),
-      ));
+      emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
       rethrow;
     }
   }
@@ -248,10 +229,7 @@ class AnyhooAuthCubit<T extends AnyhooUser> extends Cubit<AnyhooAuthState<T>> {
     }
   }
 
-  static const _expectedLinkCodes = {
-    AnyhooAuthException.credentialAlreadyInUse,
-    AnyhooAuthException.emailAlreadyInUse,
-  };
+  static const _expectedLinkCodes = {AnyhooAuthException.credentialAlreadyInUse, AnyhooAuthException.emailAlreadyInUse};
 
   /// Log out the current user.
   Future<void> logout() async {
@@ -265,10 +243,7 @@ class AnyhooAuthCubit<T extends AnyhooUser> extends Cubit<AnyhooAuthState<T>> {
     } catch (e, stackTrace) {
       _log.severe('Error logging out', e);
       SentryHelper.captureException(e, stackTrace: stackTrace, fatal: false);
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString(),
-      ));
+      emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
       rethrow;
     }
   }
@@ -331,10 +306,7 @@ class AnyhooAuthCubit<T extends AnyhooUser> extends Cubit<AnyhooAuthState<T>> {
     }
   }
 
-  Future<void> updatePassword({
-    required String currentPassword,
-    required String newPassword,
-  }) async {
+  Future<void> updatePassword({required String currentPassword, required String newPassword}) async {
     _log.info('Updating password');
     emit(state.copyWith(isLoading: true, errorMessage: null));
     try {

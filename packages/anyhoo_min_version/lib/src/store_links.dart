@@ -33,24 +33,16 @@ class StoreLinks {
       ...switch (platform) {
         MinVersionPlatform.android when androidPackage != null => [
           Uri.parse('market://details?id=$androidPackage'),
-          Uri.parse(
-            'https://play.google.com/store/apps/details?id=$androidPackage',
-          ),
+          Uri.parse('https://play.google.com/store/apps/details?id=$androidPackage'),
         ],
-        MinVersionPlatform.ios when appleId != null => [
-          Uri.parse('https://apps.apple.com/app/id$appleId'),
-        ],
+        MinVersionPlatform.ios when appleId != null => [Uri.parse('https://apps.apple.com/app/id$appleId')],
         _ => const <Uri>[],
       },
     ];
   }
 
   /// Tries each candidate in order. Returns whether one opened.
-  Future<bool> open(
-    MinVersionPlatform platform, {
-    String? override,
-    @visibleForTesting UrlOpener? opener,
-  }) async {
+  Future<bool> open(MinVersionPlatform platform, {String? override, @visibleForTesting UrlOpener? opener}) async {
     final open = opener ?? _defaultOpener;
     for (final uri in candidates(platform, override: override)) {
       if (await open(uri)) return true;

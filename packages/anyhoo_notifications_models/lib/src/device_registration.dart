@@ -33,6 +33,5 @@ abstract class DeviceRegistration with _$DeviceRegistration {
     @Default(true) bool notificationsEnabled,
   }) = _DeviceRegistration;
 
-  factory DeviceRegistration.fromJson(Map<String, dynamic> json) =>
-      _$DeviceRegistrationFromJson(json);
+  factory DeviceRegistration.fromJson(Map<String, dynamic> json) => _$DeviceRegistrationFromJson(json);
 }

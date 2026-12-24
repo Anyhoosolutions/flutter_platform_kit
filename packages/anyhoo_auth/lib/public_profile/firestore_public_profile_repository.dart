@@ -10,20 +10,13 @@ class FirestorePublicProfileRepository implements PublicProfileRepository {
 
   @override
   Future<PublicProfile?> get(String userId) async {
-    final snapshot = await _firestore
-        .collection(PublicProfile.collection)
-        .doc(userId)
-        .get();
+    final snapshot = await _firestore.collection(PublicProfile.collection).doc(userId).get();
     return _fromSnapshot(snapshot);
   }
 
   @override
   Stream<PublicProfile?> watch(String userId) {
-    return _firestore
-        .collection(PublicProfile.collection)
-        .doc(userId)
-        .snapshots()
-        .map(_fromSnapshot);
+    return _firestore.collection(PublicProfile.collection).doc(userId).snapshots().map(_fromSnapshot);
   }
 
   @override
@@ -34,9 +27,7 @@ class FirestorePublicProfileRepository implements PublicProfileRepository {
         .set(profile.toJson(), SetOptions(merge: true));
   }
 
-  PublicProfile? _fromSnapshot(
-    DocumentSnapshot<Map<String, dynamic>> snapshot,
-  ) {
+  PublicProfile? _fromSnapshot(DocumentSnapshot<Map<String, dynamic>> snapshot) {
     final data = snapshot.data();
     if (!snapshot.exists || data == null) {
       return null;

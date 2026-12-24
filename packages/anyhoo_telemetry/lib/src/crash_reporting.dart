@@ -9,7 +9,8 @@ abstract interface class CrashReporter {
 }
 
 class FirebaseCrashReporter implements CrashReporter {
-  FirebaseCrashReporter({FirebaseCrashlytics? crashlytics}) : _crashlytics = crashlytics ?? FirebaseCrashlytics.instance;
+  FirebaseCrashReporter({FirebaseCrashlytics? crashlytics})
+    : _crashlytics = crashlytics ?? FirebaseCrashlytics.instance;
 
   final FirebaseCrashlytics _crashlytics;
 

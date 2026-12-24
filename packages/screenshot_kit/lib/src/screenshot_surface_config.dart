@@ -18,27 +18,15 @@ class ScreenshotSurfaceConfig {
 
   factory ScreenshotSurfaceConfig.fromEnvironment() {
     return ScreenshotSurfaceConfig.fromDartDefines(
-      logicalWidth: const int.fromEnvironment(
-        ScreenshotDefineKeys.logicalWidth,
-        defaultValue: _defaultLogicalWidth,
-      ),
-      logicalHeight: const int.fromEnvironment(
-        ScreenshotDefineKeys.logicalHeight,
-        defaultValue: _defaultLogicalHeight,
-      ),
-      brightnessName: const String.fromEnvironment(
-        ScreenshotDefineKeys.brightness,
-        defaultValue: 'light',
-      ),
+      logicalWidth: const int.fromEnvironment(ScreenshotDefineKeys.logicalWidth, defaultValue: _defaultLogicalWidth),
+      logicalHeight: const int.fromEnvironment(ScreenshotDefineKeys.logicalHeight, defaultValue: _defaultLogicalHeight),
+      brightnessName: const String.fromEnvironment(ScreenshotDefineKeys.brightness, defaultValue: 'light'),
       devicePixelRatio: _devicePixelRatioFromEnvironment(),
     );
   }
 
   static double _devicePixelRatioFromEnvironment() {
-    const raw = String.fromEnvironment(
-      ScreenshotDefineKeys.devicePixelRatio,
-      defaultValue: '',
-    );
+    const raw = String.fromEnvironment(ScreenshotDefineKeys.devicePixelRatio, defaultValue: '');
     if (raw.isEmpty) {
       return _defaultDevicePixelRatio;
     }
@@ -69,11 +57,9 @@ class ScreenshotSurfaceConfig {
   final Brightness brightness;
   final double devicePixelRatio;
 
-  ThemeMode get themeMode =>
-      brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light;
+  ThemeMode get themeMode => brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light;
 
-  Size get logicalSize =>
-      Size(logicalWidth.toDouble(), logicalHeight.toDouble());
+  Size get logicalSize => Size(logicalWidth.toDouble(), logicalHeight.toDouble());
 
   static Brightness _parseBrightness(String raw) {
     switch (raw.trim().toLowerCase()) {

@@ -25,12 +25,7 @@ class ThemeSettingsStrings {
 /// A settings card with a theme dropdown and a light/dark/system dropdown, reading and writing the app's
 /// `ThemeSettingsCubit<V>`. [V] is the app's enum of themes; [variantLabel] names each one.
 class ThemeSettingsSection<V extends Enum> extends StatelessWidget {
-  const ThemeSettingsSection({
-    super.key,
-    required this.strings,
-    required this.variants,
-    required this.variantLabel,
-  });
+  const ThemeSettingsSection({super.key, required this.strings, required this.variants, required this.variantLabel});
 
   final ThemeSettingsStrings strings;
 

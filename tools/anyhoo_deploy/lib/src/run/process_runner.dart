@@ -33,10 +33,8 @@ class SystemProcessRunner implements ProcessRunner {
       onLine?.call('Could not start "${command.first}": ${e.message}');
       return 127;
     }
-    Future<void> pump(Stream<List<int>> s) => s
-        .transform(utf8.decoder)
-        .transform(const LineSplitter())
-        .forEach((l) => onLine?.call(l));
+    Future<void> pump(Stream<List<int>> s) =>
+        s.transform(utf8.decoder).transform(const LineSplitter()).forEach((l) => onLine?.call(l));
     await Future.wait([pump(process.stdout), pump(process.stderr)]);
     return process.exitCode;
   }

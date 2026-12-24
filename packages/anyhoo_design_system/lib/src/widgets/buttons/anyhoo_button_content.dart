@@ -3,12 +3,7 @@ import 'package:flutter/material.dart';
 
 /// Shared label + optional icons for Kinetic action buttons.
 class AnyhooButtonContent extends StatelessWidget {
-  const AnyhooButtonContent({
-    super.key,
-    required this.label,
-    this.leadingIcon,
-    this.trailingIcon,
-  });
+  const AnyhooButtonContent({super.key, required this.label, this.leadingIcon, this.trailingIcon});
 
   final String label;
   final IconData? leadingIcon;
@@ -20,10 +15,7 @@ class AnyhooButtonContent extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (leadingIcon != null) ...[
-          Icon(leadingIcon, size: 20),
-          const SizedBox(width: DesignTokens.spacingXs),
-        ],
+        if (leadingIcon != null) ...[Icon(leadingIcon, size: 20), const SizedBox(width: DesignTokens.spacingXs)],
         Flexible(
           child: Text(
             label,
@@ -32,10 +24,7 @@ class AnyhooButtonContent extends StatelessWidget {
             maxLines: 1,
           ),
         ),
-        if (trailingIcon != null) ...[
-          const SizedBox(width: DesignTokens.spacingXs),
-          Icon(trailingIcon, size: 20),
-        ],
+        if (trailingIcon != null) ...[const SizedBox(width: DesignTokens.spacingXs), Icon(trailingIcon, size: 20)],
       ],
     );
   }

@@ -52,27 +52,20 @@ void main() {
     });
 
     test('an explicit choice wins over the default', () {
-      final prefs = const NotificationPreferences()
-          .setEnabled('on', false)
-          .setEnabled('off', true);
+      final prefs = const NotificationPreferences().setEnabled('on', false).setEnabled('off', true);
       expect(prefs.isEnabled(on), isFalse);
       expect(prefs.isEnabled(off), isTrue);
     });
 
     test('setEnabled keeps other choices', () {
-      final prefs = const NotificationPreferences(
-        categories: {'a': true},
-      ).setEnabled('b', false);
+      final prefs = const NotificationPreferences(categories: {'a': true}).setEnabled('b', false);
       expect(prefs.categories, {'a': true, 'b': false});
     });
 
     test('round-trips through json and an empty document is valid', () {
       final prefs = const NotificationPreferences().setEnabled('a', false);
       expect(NotificationPreferences.fromJson(prefs.toJson()), prefs);
-      expect(
-        NotificationPreferences.fromJson(<String, dynamic>{}).categories,
-        isEmpty,
-      );
+      expect(NotificationPreferences.fromJson(<String, dynamic>{}).categories, isEmpty);
     });
   });
 
@@ -100,18 +93,8 @@ void main() {
     });
 
     test('toRemoteMessageData is the inverse of parsing', () {
-      const payload = NotificationPayload(
-        type: 'a',
-        data: {'k': 'v'},
-        title: 't',
-        body: 'b',
-      );
-      expect(
-        NotificationPayload.fromRemoteMessageData(
-          payload.toRemoteMessageData(),
-        ),
-        payload,
-      );
+      const payload = NotificationPayload(type: 'a', data: {'k': 'v'}, title: 't', body: 'b');
+      expect(NotificationPayload.fromRemoteMessageData(payload.toRemoteMessageData()), payload);
     });
 
     test('optional text is left out of the message data when absent', () {
@@ -127,10 +110,7 @@ void main() {
     });
 
     test('preferences', () {
-      expect(
-        notificationPreferencesPath('u1'),
-        'users/u1/settings/notifications',
-      );
+      expect(notificationPreferencesPath('u1'), 'users/u1/settings/notifications');
     });
   });
 }

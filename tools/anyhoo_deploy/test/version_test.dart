@@ -34,8 +34,7 @@ environment:
       expect(out, pubspec.replaceFirst('0.0.1+95', '0.1.0+95'));
     });
     test('ignores indented version keys', () {
-      expect(() => readPubspecVersion('dependencies:\n  version: 1.0.0\n'),
-          throwsFormatException);
+      expect(() => readPubspecVersion('dependencies:\n  version: 1.0.0\n'), throwsFormatException);
     });
   });
 
@@ -46,20 +45,14 @@ environment:
       expect(n.source, BuildNumberSource.appDistribution);
     });
     test('pubspec wins when higher', () {
-      expect(
-          resolveMobileBuildNumber(pubspecBuild: 200, latestRemote: 120).value,
-          201);
+      expect(resolveMobileBuildNumber(pubspecBuild: 200, latestRemote: 120).value, 201);
     });
     test('explicit must beat latest', () {
       expect(
-          () => resolveMobileBuildNumber(
-              pubspecBuild: 1, latestRemote: 120, explicit: 120),
-          throwsA(isA<BuildNumberException>()));
-      expect(
-          resolveMobileBuildNumber(
-                  pubspecBuild: 1, latestRemote: 120, explicit: 130)
-              .value,
-          130);
+        () => resolveMobileBuildNumber(pubspecBuild: 1, latestRemote: 120, explicit: 120),
+        throwsA(isA<BuildNumberException>()),
+      );
+      expect(resolveMobileBuildNumber(pubspecBuild: 1, latestRemote: 120, explicit: 130).value, 130);
     });
     test('failed lookup falls back with a warning', () {
       final n = resolveMobileBuildNumber(pubspecBuild: 95, runNumber: 7);
@@ -80,8 +73,7 @@ environment:
       expect(webReleaseId(when, 'abc1234'), '202612070509.abc1234');
     });
     test('version label keeps the semver', () {
-      expect(webVersionLabel(AppVersion.parse('1.2.3+99'), when, 'abc1234'),
-          '1.2.3+202612070509.abc1234');
+      expect(webVersionLabel(AppVersion.parse('1.2.3+99'), when, 'abc1234'), '1.2.3+202612070509.abc1234');
     });
   });
 }

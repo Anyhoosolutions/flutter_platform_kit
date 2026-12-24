@@ -43,9 +43,7 @@ void main() {
     expect(tappedId, 'pin-1');
   });
 
-  testWidgets('selected marker uses a different default pin color', (
-    tester,
-  ) async {
+  testWidgets('selected marker uses a different default pin color', (tester) async {
     await tester.pumpWidget(
       _wrap(
         AnyhooMap(
@@ -72,29 +70,20 @@ void main() {
     );
     await tester.pump();
 
-    final icons = tester
-        .widgetList<Icon>(find.byIcon(Icons.location_on))
-        .toList();
+    final icons = tester.widgetList<Icon>(find.byIcon(Icons.location_on)).toList();
     expect(icons, hasLength(2));
     expect(icons.any((icon) => icon.color == Colors.blue), isTrue);
     expect(icons.any((icon) => icon.color == Colors.red), isTrue);
   });
 
-  testWidgets('fitToMarkers builds with camera padding and no network tiles', (
-    tester,
-  ) async {
+  testWidgets('fitToMarkers builds with camera padding and no network tiles', (tester) async {
     await tester.pumpWidget(
       _wrap(
         AnyhooMap(
           mapType: AnyhooMapType.flutter,
           location: const AnyhooLatLong(latitude: 0, longitude: 0),
           markers: const [
-            AnyhooMarker(
-              id: 'a',
-              location: AnyhooLatLong(latitude: 0, longitude: 0),
-              title: 'A',
-              description: '',
-            ),
+            AnyhooMarker(id: 'a', location: AnyhooLatLong(latitude: 0, longitude: 0), title: 'A', description: ''),
             AnyhooMarker(
               id: 'b',
               location: AnyhooLatLong(latitude: 0.02, longitude: 0.02),
@@ -130,16 +119,9 @@ void main() {
             ),
           ],
           circles: const [
-            AnyhooCircle(
-              id: 'radius',
-              center: AnyhooLatLong(latitude: 0, longitude: 0),
-              radiusMeters: 1609.34,
-            ),
+            AnyhooCircle(id: 'radius', center: AnyhooLatLong(latitude: 0, longitude: 0), radiusMeters: 1609.34),
           ],
-          settings: AnyhooMapSettings(
-            fitToMarkers: true,
-            flutter: _testSettings.flutter,
-          ),
+          settings: AnyhooMapSettings(fitToMarkers: true, flutter: _testSettings.flutter),
         ),
       ),
     );
@@ -148,9 +130,7 @@ void main() {
     expect(find.byType(AnyhooMap), findsOneWidget);
   });
 
-  testWidgets('user location shows a dot that is not a tappable marker', (
-    tester,
-  ) async {
+  testWidgets('user location shows a dot that is not a tappable marker', (tester) async {
     final tapped = <String>[];
     await tester.pumpWidget(
       _wrap(

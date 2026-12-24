@@ -18,8 +18,7 @@ class ConfigException implements Exception {
   final List<ConfigIssue> issues;
 
   @override
-  String toString() =>
-      'Invalid deploy config:\n${issues.map((i) => '  - $i').join('\n')}';
+  String toString() => 'Invalid deploy config:\n${issues.map((i) => '  - $i').join('\n')}';
 }
 
 /// Value that scaffolding tools leave behind for a human to complete.

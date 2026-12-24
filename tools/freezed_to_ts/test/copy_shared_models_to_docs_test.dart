@@ -22,14 +22,8 @@ void main() {
       final result = copier.generate(testDataPath);
 
       expect(result, startsWith('# Shared Models'));
-      expect(
-        result,
-        contains('Dart model definitions extracted from freezed shared models'),
-      );
-      expect(
-        result,
-        contains('Use these as a reference for backend and frontend contracts.'),
-      );
+      expect(result, contains('Dart model definitions extracted from freezed shared models'));
+      expect(result, contains('Use these as a reference for backend and frontend contracts.'));
     });
 
     test('output has ## sections per source file with ```dart code blocks', () {

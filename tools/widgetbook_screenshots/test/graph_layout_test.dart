@@ -8,14 +8,7 @@ void main() {
       final config = Config(
         widgetbookUrl: 'http://localhost:45678',
         outputDir: './screenshots',
-        screens: [
-          Screen(
-            name: 'home',
-            title: 'Home',
-            path: '/home',
-            navigatesTo: [],
-          ),
-        ],
+        screens: [Screen(name: 'home', title: 'Home', path: '/home', navigatesTo: [])],
         cropGeometry: CropGeometry(width: 515, height: 1080, xOffset: 700, yOffset: 0),
       );
 
@@ -278,8 +271,11 @@ void main() {
 
         // Check that the first node in the level starts at the expected Y position
         final firstNode = nodesInLevel.first;
-        expect(firstNode.y, equals(expectedStartY),
-            reason: 'Level $level should be centered around midpoint $expectedMidpoint');
+        expect(
+          firstNode.y,
+          equals(expectedStartY),
+          reason: 'Level $level should be centered around midpoint $expectedMidpoint',
+        );
       }
     });
   });

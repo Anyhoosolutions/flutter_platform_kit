@@ -69,11 +69,7 @@ void main() {
   });
 }
 
-Future<void> _pumpProfile(
-  WidgetTester tester,
-  FakeAuthCubit accounts, {
-  List<Widget> extraSections = const [],
-}) async {
+Future<void> _pumpProfile(WidgetTester tester, FakeAuthCubit accounts, {List<Widget> extraSections = const []}) async {
   final publicProfiles = PublicProfileCubit(repository: MemoryPublicProfileRepository(), userId: accounts.user.id);
   final cubit = ProfileCubit<TestUser>(publicProfiles: publicProfiles, authCubit: accounts, adapter: testAdapter);
   addTearDown(cubit.close);

@@ -17,12 +17,10 @@ void main() {
       expect(t.version.build, 99);
     });
     test('remoteconfig prefix', () {
-      expect(TagTrigger.tryParse('remoteconfig_v1.0.0')!.only,
-          DeployTarget.remoteconfig);
+      expect(TagTrigger.tryParse('remoteconfig_v1.0.0')!.only, DeployTarget.remoteconfig);
     });
     test('prereleases are fine', () {
-      expect(TagTrigger.tryParse('web_v2.0.0-beta.1')!.version.preRelease,
-          'beta.1');
+      expect(TagTrigger.tryParse('web_v2.0.0-beta.1')!.version.preRelease, 'beta.1');
     });
     test('record tags and junk are not triggers', () {
       expect(TagTrigger.tryParse('deployed/android/prod/1.2.3+45'), isNull);
@@ -37,19 +35,17 @@ void main() {
       expect(TagTrigger.tryParse('v1.0.0')!.deploymentsFor(config).length, 3);
     });
     test('platform tag deploys only that platform', () {
-      expect(TagTrigger.tryParse('android_v1.0.0')!.deploymentsFor(config),
-          [const TagDeploy(DeployTarget.android, 'prod')]);
+      expect(TagTrigger.tryParse('android_v1.0.0')!.deploymentsFor(config), [
+        const TagDeploy(DeployTarget.android, 'prod'),
+      ]);
     });
     test('platform with no entry fails loudly', () {
-      expect(
-          () => TagTrigger.tryParse('backend_v1.0.0')!.deploymentsFor(config),
-          throwsStateError);
+      expect(() => TagTrigger.tryParse('backend_v1.0.0')!.deploymentsFor(config), throwsStateError);
     });
   });
 
   test('record tags never look like triggers', () {
-    final name =
-        recordTagName(DeployTarget.web, 'prod', '1.2.3+202612070509.abc1234');
+    final name = recordTagName(DeployTarget.web, 'prod', '1.2.3+202612070509.abc1234');
     expect(name, 'deployed/web/prod/1.2.3+202612070509.abc1234');
     expect(TagTrigger.tryParse(name), isNull);
     expect(recordTagPattern(DeployTarget.web, 'prod'), 'deployed/web/prod/*');

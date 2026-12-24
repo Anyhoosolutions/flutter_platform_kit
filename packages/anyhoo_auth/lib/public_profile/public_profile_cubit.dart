@@ -8,10 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// [publish] creates the document the first time this person shares something.
 /// [updateIfPublished] changes it later and does nothing when they have never shared.
 class PublicProfileCubit extends Cubit<PublicProfileState> {
-  PublicProfileCubit({
-    required this._repository,
-    required this.userId,
-  }) : super(const PublicProfileState());
+  PublicProfileCubit({required this._repository, required this.userId}) : super(const PublicProfileState());
 
   final PublicProfileRepository _repository;
   final String userId;
@@ -20,39 +17,23 @@ class PublicProfileCubit extends Cubit<PublicProfileState> {
     emit(state.copyWith(isLoading: true, clearError: true));
     try {
       final profile = await _repository.get(userId);
-      emit(
-        state.copyWith(
-          isLoading: false,
-          profile: profile,
-          clearProfile: profile == null,
-        ),
-      );
+      emit(state.copyWith(isLoading: false, profile: profile, clearProfile: profile == null));
     } catch (error) {
       emit(state.copyWith(isLoading: false, errorMessage: error.toString()));
     }
   }
 
-  Future<void> publish({
-    required String displayName,
-    required String photoUrl,
-  }) {
-    return _save(
-      PublicProfile(id: userId, displayName: displayName, photoUrl: photoUrl),
-    );
+  Future<void> publish({required String displayName, required String photoUrl}) {
+    return _save(PublicProfile(id: userId, displayName: displayName, photoUrl: photoUrl));
   }
 
-  Future<void> updateIfPublished({
-    required String displayName,
-    required String photoUrl,
-  }) async {
+  Future<void> updateIfPublished({required String displayName, required String photoUrl}) async {
     final existing = state.profile ?? await _repository.get(userId);
     if (existing == null) {
       emit(state.copyWith(clearProfile: true, clearError: true));
       return;
     }
-    await _save(
-      existing.copyWith(displayName: displayName, photoUrl: photoUrl),
-    );
+    await _save(existing.copyWith(displayName: displayName, photoUrl: photoUrl));
   }
 
   Future<void> _save(PublicProfile profile) async {

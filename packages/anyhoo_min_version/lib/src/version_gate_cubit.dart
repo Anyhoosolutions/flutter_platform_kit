@@ -11,11 +11,7 @@ import 'version_gate_decision.dart';
 final _log = Logger('VersionGateCubit');
 
 class VersionGateState extends Equatable {
-  const VersionGateState({
-    this.status = VersionGateStatus.allowed,
-    this.updateUrl,
-    this.recommendedDismissed = false,
-  });
+  const VersionGateState({this.status = VersionGateStatus.allowed, this.updateUrl, this.recommendedDismissed = false});
 
   final VersionGateStatus status;
 
@@ -74,13 +70,7 @@ class VersionGateCubit extends Cubit<VersionGateState> {
 
   void dismissRecommended() {
     if (state.status != VersionGateStatus.updateRecommended) return;
-    emit(
-      VersionGateState(
-        status: state.status,
-        updateUrl: state.updateUrl,
-        recommendedDismissed: true,
-      ),
-    );
+    emit(VersionGateState(status: state.status, updateUrl: state.updateUrl, recommendedDismissed: true));
   }
 
   Future<void> _evaluate() {
@@ -108,9 +98,7 @@ class VersionGateCubit extends Cubit<VersionGateState> {
           status: status,
           updateUrl: config.updateUrl,
           recommendedDismissed:
-              status == VersionGateStatus.updateRecommended &&
-              state.status == status &&
-              state.recommendedDismissed,
+              status == VersionGateStatus.updateRecommended && state.status == status && state.recommendedDismissed,
         ),
       );
     } catch (error, stackTrace) {
@@ -120,9 +108,7 @@ class VersionGateCubit extends Cubit<VersionGateState> {
   }
 
   void _warnIfUnparsable(String key, String? value) {
-    if (value != null &&
-        parseVersion(value) == null &&
-        _loggedBad.add('$key=$value')) {
+    if (value != null && parseVersion(value) == null && _loggedBad.add('$key=$value')) {
       _log.warning('Ignoring $key "$value": not a version like 1.4.0');
     }
   }

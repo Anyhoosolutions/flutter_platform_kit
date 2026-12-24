@@ -3,12 +3,7 @@ import 'package:flutter/material.dart';
 
 /// Inverse-surface toast / snackbar row with an optional action.
 class AnyhooToast extends StatelessWidget {
-  const AnyhooToast({
-    super.key,
-    required this.message,
-    this.actionLabel,
-    this.onAction,
-  });
+  const AnyhooToast({super.key, required this.message, this.actionLabel, this.onAction});
 
   final String message;
   final String? actionLabel;
@@ -30,12 +25,7 @@ class AnyhooToast extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         padding: EdgeInsets.zero,
-        margin: const EdgeInsets.fromLTRB(
-          DesignTokens.spacingMd,
-          0,
-          DesignTokens.spacingMd,
-          DesignTokens.spacingMd,
-        ),
+        margin: const EdgeInsets.fromLTRB(DesignTokens.spacingMd, 0, DesignTokens.spacingMd, DesignTokens.spacingMd),
         duration: duration,
         content: AnyhooToast(
           message: message,
@@ -61,18 +51,13 @@ class AnyhooToast extends StatelessWidget {
       elevation: 6,
       shadowColor: Colors.black26,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: DesignTokens.spacingMd,
-          vertical: DesignTokens.spacingSm,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: DesignTokens.spacingMd, vertical: DesignTokens.spacingSm),
         child: Row(
           children: [
             Expanded(
               child: Text(
                 message,
-                style: AnyhooTypography.body(BodySize.medium).copyWith(
-                  color: surface.inverseOnSurface,
-                ),
+                style: AnyhooTypography.body(BodySize.medium).copyWith(color: surface.inverseOnSurface),
               ),
             ),
             if (showAction)
@@ -85,9 +70,7 @@ class AnyhooToast extends StatelessWidget {
                 ),
                 child: Text(
                   actionLabel!.toUpperCase(),
-                  style: AnyhooTypography.label(LabelSize.large).copyWith(
-                    letterSpacing: 0.5,
-                  ),
+                  style: AnyhooTypography.label(LabelSize.large).copyWith(letterSpacing: 0.5),
                 ),
               ),
           ],

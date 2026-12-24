@@ -15,12 +15,10 @@ abstract class NotificationPreferences with _$NotificationPreferences {
     @Default({}) Map<String, bool> categories,
   }) = _NotificationPreferences;
 
-  factory NotificationPreferences.fromJson(Map<String, dynamic> json) =>
-      _$NotificationPreferencesFromJson(json);
+  factory NotificationPreferences.fromJson(Map<String, dynamic> json) => _$NotificationPreferencesFromJson(json);
 
   /// Whether the user wants pushes for [category].
-  bool isEnabled(NotificationCategory category) =>
-      categories[category.id] ?? category.defaultEnabled;
+  bool isEnabled(NotificationCategory category) => categories[category.id] ?? category.defaultEnabled;
 
   /// Returns a copy with the choice for [categoryId] set.
   NotificationPreferences setEnabled(String categoryId, bool enabled) =>

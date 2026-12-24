@@ -65,31 +65,31 @@ class DeployRecord {
   bool get success => status == 'success';
 
   Map<String, Object?> toJson() => {
-        'schema': schema,
-        'target': target,
-        'flavor': flavor,
-        'firebaseProjectId': firebaseProjectId,
-        'versionLabel': versionLabel,
-        'versionName': versionName,
-        'buildNumber': buildNumber,
-        'commit': commit,
-        'branch': branch,
-        'dirty': dirty,
-        'buildSource': buildSource,
-        'ciRunId': ciRunId,
-        'ciRunUrl': ciRunUrl,
-        'startedAt': startedAt.toUtc().toIso8601String(),
-        'finishedAt': finishedAt.toUtc().toIso8601String(),
-        'status': status,
-        'failedStep': failedStep,
-        'error': error,
-        'toolVersion': toolVersion,
-        'tag': tag,
-        'artifactSha256': artifactSha256,
-        'releaseNotes': releaseNotes,
-        'url': url,
-        'warnings': warnings,
-      };
+    'schema': schema,
+    'target': target,
+    'flavor': flavor,
+    'firebaseProjectId': firebaseProjectId,
+    'versionLabel': versionLabel,
+    'versionName': versionName,
+    'buildNumber': buildNumber,
+    'commit': commit,
+    'branch': branch,
+    'dirty': dirty,
+    'buildSource': buildSource,
+    'ciRunId': ciRunId,
+    'ciRunUrl': ciRunUrl,
+    'startedAt': startedAt.toUtc().toIso8601String(),
+    'finishedAt': finishedAt.toUtc().toIso8601String(),
+    'status': status,
+    'failedStep': failedStep,
+    'error': error,
+    'toolVersion': toolVersion,
+    'tag': tag,
+    'artifactSha256': artifactSha256,
+    'releaseNotes': releaseNotes,
+    'url': url,
+    'warnings': warnings,
+  };
 
   String encode() => const JsonEncoder.withIndent('  ').convert(toJson());
 
@@ -103,7 +103,8 @@ class DeployRecord {
       ..writeln('|---|---|')
       ..writeln('| Firebase project | `$firebaseProjectId` |')
       ..writeln(
-          '| Commit | `${commit.substring(0, commit.length < 7 ? commit.length : 7)}` on `$branch`${dirty ? ' (uncommitted changes)' : ''} |')
+        '| Commit | `${commit.substring(0, commit.length < 7 ? commit.length : 7)}` on `$branch`${dirty ? ' (uncommitted changes)' : ''} |',
+      )
       ..writeln('| Tool | anyhoo_deploy $toolVersion |');
     if (url != null) b.writeln('| URL | $url |');
     if (!success) b.writeln('| Failed step | `$failedStep`: $error |');

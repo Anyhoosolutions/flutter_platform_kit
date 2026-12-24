@@ -45,10 +45,7 @@ class WidgetbookDependencyRegistry {
   final List<WidgetbookRepositorySpecBase> repositories;
   final List<WidgetbookProviderSpecBase> providers;
 
-  Map<Type, Object> create(
-    BuildContext context,
-    WidgetbookStoryDefinition story,
-  ) {
+  Map<Type, Object> create(BuildContext context, WidgetbookStoryDefinition story) {
     final map = <Type, Object>{};
     for (final spec in repositories) {
       map[spec.type] = spec.create(context, story, map);
@@ -65,34 +62,19 @@ abstract class WidgetbookRepositorySpecBase {
 
   Type get type;
 
-  Object create(
-    BuildContext context,
-    WidgetbookStoryDefinition story,
-    Map<Type, Object> dependencies,
-  );
+  Object create(BuildContext context, WidgetbookStoryDefinition story, Map<Type, Object> dependencies);
 }
 
-class WidgetbookRepositorySpec<T extends Object>
-    extends WidgetbookRepositorySpecBase {
-  const WidgetbookRepositorySpec({
-    required this.createValue,
-  });
+class WidgetbookRepositorySpec<T extends Object> extends WidgetbookRepositorySpecBase {
+  const WidgetbookRepositorySpec({required this.createValue});
 
-  final T Function(
-    BuildContext context,
-    WidgetbookStoryDefinition story,
-    Map<Type, Object> dependencies,
-  ) createValue;
+  final T Function(BuildContext context, WidgetbookStoryDefinition story, Map<Type, Object> dependencies) createValue;
 
   @override
   Type get type => T;
 
   @override
-  Object create(
-    BuildContext context,
-    WidgetbookStoryDefinition story,
-    Map<Type, Object> dependencies,
-  ) {
+  Object create(BuildContext context, WidgetbookStoryDefinition story, Map<Type, Object> dependencies) {
     return createValue(context, story, dependencies);
   }
 }
@@ -102,38 +84,22 @@ abstract class WidgetbookProviderSpecBase {
 
   Type get type;
 
-  Object create(
-    BuildContext context,
-    WidgetbookStoryDefinition story,
-    Map<Type, Object> dependencies,
-  );
+  Object create(BuildContext context, WidgetbookStoryDefinition story, Map<Type, Object> dependencies);
 
   Widget wrap(Widget child, Object value);
 }
 
-class WidgetbookProviderSpec<T extends Object>
-    extends WidgetbookProviderSpecBase {
-  const WidgetbookProviderSpec({
-    required this.createValue,
-    required this.wrapValue,
-  });
+class WidgetbookProviderSpec<T extends Object> extends WidgetbookProviderSpecBase {
+  const WidgetbookProviderSpec({required this.createValue, required this.wrapValue});
 
-  final T Function(
-    BuildContext context,
-    WidgetbookStoryDefinition story,
-    Map<Type, Object> dependencies,
-  ) createValue;
+  final T Function(BuildContext context, WidgetbookStoryDefinition story, Map<Type, Object> dependencies) createValue;
   final Widget Function(Widget child, T value) wrapValue;
 
   @override
   Type get type => T;
 
   @override
-  Object create(
-    BuildContext context,
-    WidgetbookStoryDefinition story,
-    Map<Type, Object> dependencies,
-  ) {
+  Object create(BuildContext context, WidgetbookStoryDefinition story, Map<Type, Object> dependencies) {
     return createValue(context, story, dependencies);
   }
 
@@ -166,13 +132,6 @@ extension WidgetbookStoryCatalogExtension on List<WidgetbookStoryDefinition> {
   }
 }
 
-bool readWidgetbookIsWebKnob(
-  BuildContext context, {
-  String knobLabel = 'Is web',
-  bool initialValue = false,
-}) {
-  return context.knobs.boolean(
-    label: knobLabel,
-    initialValue: initialValue,
-  );
+bool readWidgetbookIsWebKnob(BuildContext context, {String knobLabel = 'Is web', bool initialValue = false}) {
+  return context.knobs.boolean(label: knobLabel, initialValue: initialValue);
 }

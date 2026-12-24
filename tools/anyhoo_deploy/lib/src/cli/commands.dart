@@ -31,12 +31,10 @@ import '../version/tool_version.dart';
 String? findDecryptScript() {
   final fromEnv = Platform.environment['ANYHOO_SOPS_DECRYPT'];
   if (fromEnv != null && File(fromEnv).existsSync()) return fromEnv;
-  final uri = Isolate.resolvePackageUriSync(
-      Uri.parse('package:anyhoo_deploy/anyhoo_deploy.dart'));
+  final uri = Isolate.resolvePackageUriSync(Uri.parse('package:anyhoo_deploy/anyhoo_deploy.dart'));
   if (uri == null) return null;
   final packageRoot = p.dirname(p.dirname(uri.toFilePath()));
-  final script = p.normalize(
-      p.join(packageRoot, '..', 'sops_secrets', 'decrypt-secrets.sh'));
+  final script = p.normalize(p.join(packageRoot, '..', 'sops_secrets', 'decrypt-secrets.sh'));
   return File(script).existsSync() ? script : null;
 }
 
@@ -44,11 +42,8 @@ String? findDecryptScript() {
 abstract class BaseCommand extends Command<int> {
   BaseCommand() {
     argParser
-      ..addOption('root',
-          help: 'Repository root.', defaultsTo: Directory.current.path)
-      ..addOption('config',
-          help: 'Deploy config, relative to --root.',
-          defaultsTo: defaultConfigPath);
+      ..addOption('root', help: 'Repository root.', defaultsTo: Directory.current.path)
+      ..addOption('config', help: 'Deploy config, relative to --root.', defaultsTo: defaultConfigPath);
   }
 
   String? _rootOverride;
@@ -64,18 +59,20 @@ abstract class BaseCommand extends Command<int> {
   DeployTarget parseTarget(String value) =>
       DeployTarget.tryParse(value) ??
       (throw UsageException(
-          'Unknown target "$value".${DeployTarget.didYouMean(value)}',
-          'Targets: ${DeployTarget.values.map((t) => t.name).join(', ')}'));
+        'Unknown target "$value".${DeployTarget.didYouMean(value)}',
+        'Targets: ${DeployTarget.values.map((t) => t.name).join(', ')}',
+      ));
 
   void addTargetOptions() {
     argParser
-      ..addOption('target',
-          abbr: 't',
-          allowed: DeployTarget.values.map((t) => t.name),
-          mandatory: true,
-          help: 'What to ship.')
-      ..addOption('flavor',
-          abbr: 'f', help: 'Flavor from the config (default: default_flavor).');
+      ..addOption(
+        'target',
+        abbr: 't',
+        allowed: DeployTarget.values.map((t) => t.name),
+        mandatory: true,
+        help: 'What to ship.',
+      )
+      ..addOption('flavor', abbr: 'f', help: 'Flavor from the config (default: default_flavor).');
   }
 
   AppVersion readAppVersion(DeployConfig config) {
@@ -89,9 +86,11 @@ abstract class BaseCommand extends Command<int> {
 
 class ValidateCommand extends BaseCommand {
   ValidateCommand() {
-    argParser.addFlag('allow-placeholders',
-        negatable: false,
-        help: 'Accept <FILL_IN> values (for a freshly generated config).');
+    argParser.addFlag(
+      'allow-placeholders',
+      negatable: false,
+      help: 'Accept <FILL_IN> values (for a freshly generated config).',
+    );
   }
 
   @override
@@ -102,11 +101,12 @@ class ValidateCommand extends BaseCommand {
   @override
   Future<int> run() async {
     try {
-      final c = loadConfig(
-          allowPlaceholders: argResults!['allow-placeholders'] as bool);
-      stdout.writeln('OK: ${c.flavors.length} flavor(s) '
-          '(${c.flavors.keys.join(', ')}), '
-          '${c.tagDeploys.length} tag deploy(s).');
+      final c = loadConfig(allowPlaceholders: argResults!['allow-placeholders'] as bool);
+      stdout.writeln(
+        'OK: ${c.flavors.length} flavor(s) '
+        '(${c.flavors.keys.join(', ')}), '
+        '${c.tagDeploys.length} tag deploy(s).',
+      );
       return 0;
     } on ConfigException catch (e) {
       stderr.writeln(e);
@@ -123,56 +123,72 @@ class RunCommand extends BaseCommand {
   RunCommand(this.kind) {
     addTargetOptions();
     argParser
-      ..addOption('tag',
-          help:
-              'Trigger tag that started this run (v1.2.3, android_v1.2.3+99). '
-              'Its version must match pubspec.')
-      ..addOption('version',
-          help: 'Override the version. Accepts 1.2.3 or 1.2.3+45.')
-      ..addOption('build-number',
-          help: 'Fix the mobile build number instead of resolving it.')
-      ..addOption('latest-build',
-          help: 'Pretend this is the latest App Distribution build number '
-              '(skips the lookup).')
-      ..addOption('run-number',
-          defaultsTo: Platform.environment['GITHUB_RUN_NUMBER'] ?? '1',
-          help: 'CI run number (build-number fallback).')
+      ..addOption(
+        'tag',
+        help:
+            'Trigger tag that started this run (v1.2.3, android_v1.2.3+99). '
+            'Its version must match pubspec.',
+      )
+      ..addOption('version', help: 'Override the version. Accepts 1.2.3 or 1.2.3+45.')
+      ..addOption('build-number', help: 'Fix the mobile build number instead of resolving it.')
+      ..addOption(
+        'latest-build',
+        help:
+            'Pretend this is the latest App Distribution build number '
+            '(skips the lookup).',
+      )
+      ..addOption(
+        'run-number',
+        defaultsTo: Platform.environment['GITHUB_RUN_NUMBER'] ?? '1',
+        help: 'CI run number (build-number fallback).',
+      )
       ..addOption('notes', help: 'Release notes text (instead of generated).')
-      ..addOption('notes-file',
-          help: 'File with release notes (instead of generated).')
-      ..addFlag('json',
-          negatable: false,
-          help:
-              'Machine-readable output (the plan, or one JSON event per line).')
-      ..addFlag('force',
-          negatable: false,
-          help: 'Publish Remote Config even if it was changed in the console.')
-      ..addOption('commit',
-          help: 'Commit, branch or tag to deploy from the worktree '
-              '(default: HEAD; required under GitButler, where HEAD is the '
-              'workspace merge). A branch tip includes the branches it is '
-              'stacked on.')
-      ..addOption('worktree-dir',
-          help: 'Folder for the deploy worktree '
-              '(default: <repo parent>/.anyhoo-worktrees/<repo>).')
-      ..addFlag('in-place',
-          negatable: false,
-          help: 'Deploy the current directory, uncommitted changes and all, '
-              'instead of a clean worktree. Always the case in CI.')
-      ..addFlag('firebase-force',
-          negatable: false,
-          help: 'Pass --force to the backend `firebase deploy` (lets it delete '
-              'functions that are gone from the code).');
+      ..addOption('notes-file', help: 'File with release notes (instead of generated).')
+      ..addFlag('json', negatable: false, help: 'Machine-readable output (the plan, or one JSON event per line).')
+      ..addFlag('force', negatable: false, help: 'Publish Remote Config even if it was changed in the console.')
+      ..addOption(
+        'commit',
+        help:
+            'Commit, branch or tag to deploy from the worktree '
+            '(default: HEAD; required under GitButler, where HEAD is the '
+            'workspace merge). A branch tip includes the branches it is '
+            'stacked on.',
+      )
+      ..addOption(
+        'worktree-dir',
+        help:
+            'Folder for the deploy worktree '
+            '(default: <repo parent>/.anyhoo-worktrees/<repo>).',
+      )
+      ..addFlag(
+        'in-place',
+        negatable: false,
+        help:
+            'Deploy the current directory, uncommitted changes and all, '
+            'instead of a clean worktree. Always the case in CI.',
+      )
+      ..addFlag(
+        'firebase-force',
+        negatable: false,
+        help:
+            'Pass --force to the backend `firebase deploy` (lets it delete '
+            'functions that are gone from the code).',
+      );
     if (kind != RunKind.plan) {
-      argParser.addFlag('dry-run',
-          negatable: false,
-          help: 'Print the plan (reading real build numbers when possible) '
-              'and execute nothing.');
+      argParser.addFlag(
+        'dry-run',
+        negatable: false,
+        help:
+            'Print the plan (reading real build numbers when possible) '
+            'and execute nothing.',
+      );
     }
     if (kind == RunKind.deploy) {
-      argParser.addOption('manifest',
-          defaultsTo: manifestPath,
-          help: 'Build manifest from `build`, relative to --root.');
+      argParser.addOption(
+        'manifest',
+        defaultsTo: manifestPath,
+        help: 'Build manifest from `build`, relative to --root.',
+      );
     }
   }
 
@@ -183,25 +199,19 @@ class RunCommand extends BaseCommand {
 
   @override
   String get description => switch (kind) {
-        RunKind.plan => 'Print what a deploy would do. Executes nothing.',
-        RunKind.build => 'Prepare and build the artifact; writes a manifest.',
-        RunKind.deploy =>
-          'Upload a built artifact (or deploy a backend/remote config) and record it.',
-        RunKind.release => 'build + deploy + record in one go.',
-      };
+    RunKind.plan => 'Print what a deploy would do. Executes nothing.',
+    RunKind.build => 'Prepare and build the artifact; writes a manifest.',
+    RunKind.deploy => 'Upload a built artifact (or deploy a backend/remote config) and record it.',
+    RunKind.release => 'build + deploy + record in one go.',
+  };
 
   Set<PlanPhase> get _phases => switch (kind) {
-        RunKind.plan || RunKind.release => PlanPhase.values.toSet(),
-        RunKind.build => {PlanPhase.prepare, PlanPhase.build},
-        RunKind.deploy => {
-            PlanPhase.prepare,
-            PlanPhase.deploy,
-            PlanPhase.record
-          },
-      };
+    RunKind.plan || RunKind.release => PlanPhase.values.toSet(),
+    RunKind.build => {PlanPhase.prepare, PlanPhase.build},
+    RunKind.deploy => {PlanPhase.prepare, PlanPhase.deploy, PlanPhase.record},
+  };
 
-  bool get _dryRun =>
-      kind == RunKind.plan || (argResults!['dry-run'] as bool? ?? false);
+  bool get _dryRun => kind == RunKind.plan || (argResults!['dry-run'] as bool? ?? false);
 
   @override
   Future<int> run() async {
@@ -212,97 +222,91 @@ class RunCommand extends BaseCommand {
     // Before the config is read: it comes from the commit being deployed.
     final checkout = await _prepareCheckout();
     final config = loadConfig();
-    final ageKey = checkout == null
-        ? const AgeKeyResolution(provided: true)
-        : _findAgeKey(checkout, config);
+    final ageKey = checkout == null ? const AgeKeyResolution(provided: true) : _findAgeKey(checkout, config);
     final git = ProcessGitClient(workingDirectory: root);
 
     TagTrigger? tag;
     final tagText = argResults!['tag'] as String?;
     if (tagText != null) {
-      tag = TagTrigger.tryParse(tagText) ??
-          (throw UsageException('"$tagText" is not a deploy tag.', usage));
+      tag = TagTrigger.tryParse(tagText) ?? (throw UsageException('"$tagText" is not a deploy tag.', usage));
     }
-    final explicitBuild =
-        int.tryParse(argResults!['build-number'] as String? ?? '');
-    final latestOverride =
-        int.tryParse(argResults!['latest-build'] as String? ?? '');
+    final explicitBuild = int.tryParse(argResults!['build-number'] as String? ?? '');
+    final latestOverride = int.tryParse(argResults!['latest-build'] as String? ?? '');
     final runNumber = int.parse(argResults!['run-number'] as String);
     final lookup = AppDistributionLookup(log: stderr.writeln);
     final testflightLookup = AppStoreConnectLookup(log: stderr.writeln);
 
-    Future<DeployRequest> resolve({required bool withBuildNumber}) =>
-        resolveRequest(
-          config: config,
-          root: root,
-          target: target,
-          flavorName: flavorName,
-          git: git,
-          environment: environment,
-          now: DateTime.now().toUtc(),
-          versionOverride: argResults!['version'] as String?,
-          tag: tag,
-          explicitBuild: explicitBuild,
-          latestBuildOverride: latestOverride,
-          runNumber: runNumber,
-          lookup: lookup,
-          testflightLookup: testflightLookup,
-          resolveBuildNumber: withBuildNumber,
-          firebaseForce: argResults!['firebase-force'] as bool,
-        );
+    Future<DeployRequest> resolve({required bool withBuildNumber}) => resolveRequest(
+      config: config,
+      root: root,
+      target: target,
+      flavorName: flavorName,
+      git: git,
+      environment: environment,
+      now: DateTime.now().toUtc(),
+      versionOverride: argResults!['version'] as String?,
+      tag: tag,
+      explicitBuild: explicitBuild,
+      latestBuildOverride: latestOverride,
+      runNumber: runNumber,
+      lookup: lookup,
+      testflightLookup: testflightLookup,
+      resolveBuildNumber: withBuildNumber,
+      firebaseForce: argResults!['firebase-force'] as bool,
+    );
 
     // ---- dry run: show the plan, executing nothing
     if (_dryRun) {
       final serviceAccount = serviceAccountFile(config, root);
-      final canResolve = latestOverride != null ||
+      final canResolve =
+          latestOverride != null ||
           explicitBuild != null ||
           (target.isTestflight
               ? testflightLookup.hasCredentials
               : serviceAccount != null && File(serviceAccount).existsSync());
       final request = await resolve(withBuildNumber: canResolve);
-      final plan = buildPlan(config, request)
-          .only(_phases)
-          .withCheckout(await _describeCheckout());
+      final plan = buildPlan(config, request).only(_phases).withCheckout(await _describeCheckout());
       if (json) {
-        stdout
-            .writeln(const JsonEncoder.withIndent('  ').convert(plan.toJson()));
+        stdout.writeln(const JsonEncoder.withIndent('  ').convert(plan.toJson()));
       } else {
         final script = findDecryptScript();
-        stdout.write(plan.render(tokens: {
-          if (script != null) decryptScriptToken: script,
-        }));
+        stdout.write(plan.render(tokens: {if (script != null) decryptScriptToken: script}));
         if (target.hasBuildNumber && request.buildNumber == null) {
-          stdout.writeln(target.isTestflight
-              ? '\nThe build number is looked up in App Store Connect at deploy '
-                  'time (needs ASC_KEY_ID and ASC_ISSUER_ID), or pass '
-                  '--build-number N.'
-              : '\nThe build number is resolved from App Distribution '
-                  'at deploy time (needs the service account).');
+          stdout.writeln(
+            target.isTestflight
+                ? '\nThe build number is looked up in App Store Connect at deploy '
+                      'time (needs ASC_KEY_ID and ASC_ISSUER_ID), or pass '
+                      '--build-number N.'
+                : '\nThe build number is resolved from App Distribution '
+                      'at deploy time (needs the service account).',
+          );
         }
       }
       return 0;
     }
 
     final emit = json ? jsonReporter() : textReporter();
-    emit(DeployEvent(DeployEventType.log,
+    emit(
+      DeployEvent(
+        DeployEventType.log,
         message: checkout == null
             ? 'Deploying the current directory as it is: $root'
             : 'Deploying commit ${checkout.shortCommit} from the worktree '
-                '$root (your current directory is not touched).',
+                  '$root (your current directory is not touched).',
         data: {
           'deployFrom': checkout == null ? 'in-place' : 'worktree',
           'root': root,
           if (checkout != null) 'commit': checkout.commit,
-        }));
+        },
+      ),
+    );
     final executor = Executor(
       root: root,
       git: git,
       runner: SystemProcessRunner(),
       emit: emit,
       processEnvironment: Platform.environment,
-      extraEnvironment: {
-        if (ageKey.keyFile != null) 'SOPS_AGE_KEY_FILE': ageKey.keyFile!,
-      },
+      extraEnvironment: {if (ageKey.keyFile != null) 'SOPS_AGE_KEY_FILE': ageKey.keyFile!},
       decryptScript: findDecryptScript(),
       notesOverride: _notesOverride(),
       force: argResults!['force'] as bool,
@@ -319,26 +323,18 @@ class RunCommand extends BaseCommand {
         ? _requestFromManifest(config, manifest, environment)
         : await resolve(withBuildNumber: false);
     final firstPlan = buildPlan(config, first);
-    final decryptSteps =
-        firstPlan.steps.where((s) => s.id == 'decrypt-secrets').toList();
+    final decryptSteps = firstPlan.steps.where((s) => s.id == 'decrypt-secrets').toList();
     if (decryptSteps.isNotEmpty) {
-      final r =
-          await executor.run(firstPlan, decryptSteps, emitFinished: false);
+      final r = await executor.run(firstPlan, decryptSteps, emitFinished: false);
       if (!r.success) {
-        emit(DeployEvent(DeployEventType.finished,
-            status: 'failed', message: '${r.failedStep}: ${r.error}'));
+        emit(DeployEvent(DeployEventType.finished, status: 'failed', message: '${r.failedStep}: ${r.error}'));
         return 1;
       }
     }
 
-    final request =
-        manifest != null ? first : await resolve(withBuildNumber: true);
+    final request = manifest != null ? first : await resolve(withBuildNumber: true);
     final plan = buildPlan(config, request);
-    final steps = plan
-        .only(_phases)
-        .steps
-        .where((s) => s.id != 'decrypt-secrets')
-        .toList();
+    final steps = plan.only(_phases).steps.where((s) => s.id != 'decrypt-secrets').toList();
 
     final result = await executor.run(
       plan,
@@ -389,17 +385,19 @@ class RunCommand extends BaseCommand {
     if (!_wantsWorktree) {
       if (commit != null && !_worktreeMode) {
         throw UsageException(
-            '--commit needs a deploy worktree, which is not used here '
-            '(--in-place and CI deploy the current directory).',
-            usage);
+          '--commit needs a deploy worktree, which is not used here '
+          '(--in-place and CI deploy the current directory).',
+          usage,
+        );
       }
       return null;
     }
     if (kind == RunKind.deploy && commit != null) {
       throw UsageException(
-          '`deploy` uploads what `build` made in the worktree; the commit was '
-          'chosen then. Pass --commit to `build` or use `release`.',
-          usage);
+        '`deploy` uploads what `build` made in the worktree; the commit was '
+        'chosen then. Pass --commit to `build` or use `release`.',
+        usage,
+      );
     }
     final DeployCheckout checkout;
     try {
@@ -436,10 +434,12 @@ class RunCommand extends BaseCommand {
       home: Platform.environment['HOME'],
     );
     if (config.secrets.decrypt && !result.found) {
-      stderr.writeln('Warning: no age key found, so decrypting secrets will '
-          'probably fail. Looked in:\n  ${result.searched.join('\n  ')}\n'
-          'Put the key in one of those, or set secrets.age_key_file in '
-          '.anyhoo/deploy.yaml.');
+      stderr.writeln(
+        'Warning: no age key found, so decrypting secrets will '
+        'probably fail. Looked in:\n  ${result.searched.join('\n  ')}\n'
+        'Put the key in one of those, or set secrets.age_key_file in '
+        '.anyhoo/deploy.yaml.',
+      );
     }
     return result;
   }
@@ -474,22 +474,24 @@ class RunCommand extends BaseCommand {
   DeployManifest? _loadManifest(DeployTarget target, String flavor) {
     final file = File(p.join(root, argResults!['manifest'] as String));
     if (!file.existsSync()) {
-      if (target == DeployTarget.backend ||
-          target == DeployTarget.remoteconfig) {
+      if (target == DeployTarget.backend || target == DeployTarget.remoteconfig) {
         return null; // nothing to build; deploy straight from the tree
       }
-      throw StateError('No build manifest at ${file.path}. Run '
-          '`anyhoo_deploy build` first, or use `release` to do both.');
+      throw StateError(
+        'No build manifest at ${file.path}. Run '
+        '`anyhoo_deploy build` first, or use `release` to do both.',
+      );
     }
     final m = DeployManifest.decode(file.readAsStringSync());
     if (m.target != target.name || m.flavor != flavor) {
-      throw StateError('The manifest is for ${m.target}/${m.flavor}, not '
-          '${target.name}/$flavor.');
+      throw StateError(
+        'The manifest is for ${m.target}/${m.flavor}, not '
+        '${target.name}/$flavor.',
+      );
     }
     final artifact = m.artifact;
     if (artifact != null) {
-      if (FileSystemEntity.typeSync(artifact) ==
-          FileSystemEntityType.notFound) {
+      if (FileSystemEntity.typeSync(artifact) == FileSystemEntityType.notFound) {
         throw StateError('The built artifact $artifact no longer exists.');
       }
       final sha = m.artifactSha256;
@@ -497,8 +499,10 @@ class RunCommand extends BaseCommand {
         // Same bytes as the build produced, or refuse to ship it.
         final actual = _sha256Sync(artifact);
         if (actual != sha) {
-          throw StateError('The artifact changed since it was built '
-              '(sha256 mismatch). Build again.');
+          throw StateError(
+            'The artifact changed since it was built '
+            '(sha256 mismatch). Build again.',
+          );
         }
       }
     }
@@ -507,8 +511,7 @@ class RunCommand extends BaseCommand {
 
   String _sha256Sync(String path) => sha256OfFileSync(path);
 
-  DeployRequest _requestFromManifest(
-      DeployConfig config, DeployManifest m, BuildEnvironment env) {
+  DeployRequest _requestFromManifest(DeployConfig config, DeployManifest m, BuildEnvironment env) {
     final number = m.buildNumber;
     return DeployRequest(
       target: DeployTarget.tryParse(m.target)!,
@@ -516,9 +519,7 @@ class RunCommand extends BaseCommand {
       version: AppVersion.parse(m.versionName),
       buildNumber: number == null
           ? null
-          : BuildNumber(
-              number, m.buildNumberSource ?? BuildNumberSource.explicit,
-              warning: m.warning),
+          : BuildNumber(number, m.buildNumberSource ?? BuildNumberSource.explicit, warning: m.warning),
       git: GitInfo(commit: m.commit, branch: m.branch, dirty: m.dirty),
       now: m.createdAt,
       environment: env,
@@ -528,16 +529,13 @@ class RunCommand extends BaseCommand {
 
 class VersionCommand extends BaseCommand {
   VersionCommand() {
-    argParser.addOption('bump',
-        allowed: BumpKind.values.map((k) => k.name),
-        help: 'Bump the version in pubspec.yaml.');
+    argParser.addOption('bump', allowed: BumpKind.values.map((k) => k.name), help: 'Bump the version in pubspec.yaml.');
   }
 
   @override
   String get name => 'version';
   @override
-  String get description =>
-      'Show the pubspec version, or bump it (major/minor/patch).';
+  String get description => 'Show the pubspec version, or bump it (major/minor/patch).';
 
   @override
   Future<int> run() async {
@@ -550,8 +548,7 @@ class VersionCommand extends BaseCommand {
       return 0;
     }
     final next = current.bump(BumpKind.values.byName(bump));
-    pubspec.writeAsStringSync(
-        writePubspecVersion(pubspec.readAsStringSync(), next));
+    pubspec.writeAsStringSync(writePubspecVersion(pubspec.readAsStringSync(), next));
     stdout.writeln('$current → $next (${pubspec.path})');
     return 0;
   }
@@ -562,15 +559,13 @@ class NotesCommand extends BaseCommand {
     addTargetOptions();
     argParser
       ..addOption('ref', defaultsTo: 'HEAD', help: 'Commit to describe.')
-      ..addOption('max-chars',
-          help: 'Truncate to this many characters (App Distribution limit).');
+      ..addOption('max-chars', help: 'Truncate to this many characters (App Distribution limit).');
   }
 
   @override
   String get name => 'notes';
   @override
-  String get description =>
-      'Release notes: changes since the last deploy of a target + flavor.';
+  String get description => 'Release notes: changes since the last deploy of a target + flavor.';
 
   @override
   Future<int> run() async {
@@ -581,11 +576,12 @@ class NotesCommand extends BaseCommand {
       flavor: config.flavor(argResults!['flavor'] as String?).name,
       ref: argResults!['ref'] as String,
     );
-    stderr.writeln(notes.sinceTag == null
-        ? 'No earlier deploy found; showing the latest commits.'
-        : 'Since ${notes.sinceTag} (${notes.sinceCommit!.substring(0, 7)}).');
-    stdout.writeln(notes.toMarkdown(
-        maxChars: int.tryParse(argResults!['max-chars'] as String? ?? '')));
+    stderr.writeln(
+      notes.sinceTag == null
+          ? 'No earlier deploy found; showing the latest commits.'
+          : 'Since ${notes.sinceTag} (${notes.sinceCommit!.substring(0, 7)}).',
+    );
+    stdout.writeln(notes.toMarkdown(maxChars: int.tryParse(argResults!['max-chars'] as String? ?? '')));
     return 0;
   }
 }
@@ -594,8 +590,7 @@ class TagCommand extends BaseCommand {
   @override
   String get name => 'tag';
   @override
-  String get description =>
-      'Explain what a trigger tag (v1.2.3, android_v1.2.3, ...) would deploy.';
+  String get description => 'Explain what a trigger tag (v1.2.3, android_v1.2.3, ...) would deploy.';
   @override
   String get invocation => '${super.invocation} <tag>';
 
@@ -605,13 +600,14 @@ class TagCommand extends BaseCommand {
     if (rest.length != 1) throw UsageException('Pass exactly one tag.', usage);
     final trigger = TagTrigger.tryParse(rest.single);
     if (trigger == null) {
-      stderr.writeln(
-          '"${rest.single}" is not a deploy tag; it would deploy nothing.');
+      stderr.writeln('"${rest.single}" is not a deploy tag; it would deploy nothing.');
       return 1;
     }
     final deploys = trigger.deploymentsFor(loadConfig());
-    stdout.writeln('Version ${trigger.version.name}'
-        '${trigger.version.build == null ? '' : ', build ${trigger.version.build}'}:');
+    stdout.writeln(
+      'Version ${trigger.version.name}'
+      '${trigger.version.build == null ? '' : ', build ${trigger.version.build}'}:',
+    );
     for (final d in deploys) {
       stdout.writeln('  - $d');
     }
@@ -625,20 +621,15 @@ class MatrixCommand extends BaseCommand {
   MatrixCommand() {
     argParser
       ..addOption('tag', help: 'Trigger tag; deploys what it selects.')
-      ..addOption('targets',
-          help: 'Comma-separated targets (when not using --tag).')
-      ..addOption('flavor',
-          abbr: 'f', help: 'Flavor (default: default_flavor).')
-      ..addFlag('github-output',
-          negatable: false,
-          help: r'Also append matrix=<json> to $GITHUB_OUTPUT.');
+      ..addOption('targets', help: 'Comma-separated targets (when not using --tag).')
+      ..addOption('flavor', abbr: 'f', help: 'Flavor (default: default_flavor).')
+      ..addFlag('github-output', negatable: false, help: r'Also append matrix=<json> to $GITHUB_OUTPUT.');
   }
 
   @override
   String get name => 'matrix';
   @override
-  String get description =>
-      'Print a GitHub Actions matrix ({"include":[...]}) for a tag or targets.';
+  String get description => 'Print a GitHub Actions matrix ({"include":[...]}) for a tag or targets.';
 
   @override
   Future<int> run() async {
@@ -647,8 +638,7 @@ class MatrixCommand extends BaseCommand {
     final tagText = argResults!['tag'] as String?;
     final targetsText = argResults!['targets'] as String?;
     if (tagText != null) {
-      final t = TagTrigger.tryParse(tagText) ??
-          (throw UsageException('"$tagText" is not a deploy tag.', usage));
+      final t = TagTrigger.tryParse(tagText) ?? (throw UsageException('"$tagText" is not a deploy tag.', usage));
       deploys.addAll(t.deploymentsFor(config));
     } else if (targetsText != null) {
       final flavor = config.flavor(argResults!['flavor'] as String?);
@@ -668,12 +658,10 @@ class MatrixCommand extends BaseCommand {
           {
             'target': d.target.name,
             'flavor': d.flavor,
-            'runner': d.target == DeployTarget.ios ||
-                    d.target == DeployTarget.testflight
+            'runner': d.target == DeployTarget.ios || d.target == DeployTarget.testflight
                 ? 'macos-latest'
                 : 'ubuntu-latest',
-            if (config.flutterVersion != null)
-              'flutter_version': config.flutterVersion,
+            if (config.flutterVersion != null) 'flutter_version': config.flutterVersion,
             'flutter_channel': config.flutterChannel,
             'java': d.target == DeployTarget.android,
             'node': d.target == DeployTarget.backend,
@@ -690,14 +678,14 @@ class MatrixCommand extends BaseCommand {
   }
 }
 
-CommandRunner<int> buildRunner() => CommandRunner<int>('anyhoo_deploy',
-    'Build, deploy and record Anyhoo apps ($anyhooDeployVersion).')
-  ..addCommand(ValidateCommand())
-  ..addCommand(RunCommand(RunKind.plan))
-  ..addCommand(RunCommand(RunKind.build))
-  ..addCommand(RunCommand(RunKind.deploy))
-  ..addCommand(RunCommand(RunKind.release))
-  ..addCommand(VersionCommand())
-  ..addCommand(NotesCommand())
-  ..addCommand(TagCommand())
-  ..addCommand(MatrixCommand());
+CommandRunner<int> buildRunner() =>
+    CommandRunner<int>('anyhoo_deploy', 'Build, deploy and record Anyhoo apps ($anyhooDeployVersion).')
+      ..addCommand(ValidateCommand())
+      ..addCommand(RunCommand(RunKind.plan))
+      ..addCommand(RunCommand(RunKind.build))
+      ..addCommand(RunCommand(RunKind.deploy))
+      ..addCommand(RunCommand(RunKind.release))
+      ..addCommand(VersionCommand())
+      ..addCommand(NotesCommand())
+      ..addCommand(TagCommand())
+      ..addCommand(MatrixCommand());

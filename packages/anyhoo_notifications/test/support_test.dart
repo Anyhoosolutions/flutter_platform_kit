@@ -14,14 +14,7 @@ void main() {
     test('creates a uuid once and keeps it', () async {
       final store = InstallIdStore();
       final first = await store.getOrCreate();
-      expect(
-        first,
-        matches(
-          RegExp(
-            r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
-          ),
-        ),
-      );
+      expect(first, matches(RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')));
       expect(await InstallIdStore().getOrCreate(), first);
     });
 
@@ -45,21 +38,12 @@ void main() {
   group('FakeNotificationService', () {
     test('requestPermission grants or denies once, never twice', () async {
       final granted = FakeNotificationService();
-      expect(
-        await granted.requestPermission(),
-        NotificationPermissionStatus.granted,
-      );
+      expect(await granted.requestPermission(), NotificationPermissionStatus.granted);
 
       final denied = FakeNotificationService(grantOnRequest: false);
-      expect(
-        await denied.requestPermission(),
-        NotificationPermissionStatus.denied,
-      );
+      expect(await denied.requestPermission(), NotificationPermissionStatus.denied);
       denied.grantOnRequest = true;
-      expect(
-        await denied.requestPermission(),
-        NotificationPermissionStatus.denied,
-      );
+      expect(await denied.requestPermission(), NotificationPermissionStatus.denied);
     });
 
     test('no token without permission', () async {
@@ -82,9 +66,7 @@ void main() {
 
     setUp(() {
       firestore = _MockFirestoreService();
-      repository = FirestoreDeviceRegistrationRepository(
-        firestoreService: firestore,
-      );
+      repository = FirestoreDeviceRegistrationRepository(firestoreService: firestore);
     });
 
     test('save writes users/{uid}/devices/{installId}', () async {
@@ -107,32 +89,23 @@ void main() {
       ).captured;
       expect(captured[0], 'users/u1/devices');
       expect(captured[2], 'i1');
-      expect(
-        DeviceRegistration.fromJson(captured[1] as Map<String, dynamic>),
-        registration,
-      );
+      expect(DeviceRegistration.fromJson(captured[1] as Map<String, dynamic>), registration);
     });
 
     test('get reads the document and returns null when missing', () async {
       when(
         () => firestore.getDocument('users/u1/devices/i1'),
       ).thenAnswer((_) async => {'id': 'i1', ...registration.toJson()});
-      when(
-        () => firestore.getDocument('users/u1/devices/missing'),
-      ).thenAnswer((_) async => null);
+      when(() => firestore.getDocument('users/u1/devices/missing')).thenAnswer((_) async => null);
 
       expect(await repository.get('u1', 'i1'), registration);
       expect(await repository.get('u1', 'missing'), isNull);
     });
 
     test('delete removes the document', () async {
-      when(
-        () => firestore.deleteDocument(any(), any()),
-      ).thenAnswer((_) async {});
+      when(() => firestore.deleteDocument(any(), any())).thenAnswer((_) async {});
       await repository.delete('u1', 'i1');
-      verify(
-        () => firestore.deleteDocument('users/u1/devices', 'i1'),
-      ).called(1);
+      verify(() => firestore.deleteDocument('users/u1/devices', 'i1')).called(1);
     });
   });
 }

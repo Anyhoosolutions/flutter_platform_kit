@@ -21,12 +21,8 @@ class FirestoreDeviceRegistrationStore implements DeviceRegistrationStore {
 
   @override
   Future<List<DeviceRegistration>> listDevices(String uid) async {
-    final snapshot = await _firestore
-        .collection(devicesCollectionPath(uid))
-        .get();
-    return [
-      for (final doc in snapshot.docs) DeviceRegistration.fromJson(doc.data()),
-    ];
+    final snapshot = await _firestore.collection(devicesCollectionPath(uid)).get();
+    return [for (final doc in snapshot.docs) DeviceRegistration.fromJson(doc.data())];
   }
 
   @override
@@ -39,14 +35,10 @@ class FirestoreDeviceRegistrationStore implements DeviceRegistrationStore {
       for (final doc in snapshot.docs)
         // users/{uid}/devices/{installId}
         if (doc.ref.parent.parent?.parent.id == 'users')
-          UserDevice(
-            doc.ref.parent.parent!.id,
-            DeviceRegistration.fromJson(doc.data()),
-          ),
+          UserDevice(doc.ref.parent.parent!.id, DeviceRegistration.fromJson(doc.data())),
     ];
   }
 
   @override
-  Future<void> deleteDevice(String uid, String installId) =>
-      _firestore.doc(devicePath(uid, installId)).delete();
+  Future<void> deleteDevice(String uid, String installId) => _firestore.doc(devicePath(uid, installId)).delete();
 }

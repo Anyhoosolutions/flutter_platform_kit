@@ -30,14 +30,8 @@ Future<void> _pump(WidgetTester tester, _State state) {
 
 void main() {
   test('LoadableState compares by value', () {
-    expect(
-      const LoadableState<int>(data: 1),
-      const LoadableState<int>(data: 1),
-    );
-    expect(
-      const LoadableState<int>(data: 1),
-      isNot(const LoadableState<int>(isLoading: true)),
-    );
+    expect(const LoadableState<int>(data: 1), const LoadableState<int>(data: 1));
+    expect(const LoadableState<int>(data: 1), isNot(const LoadableState<int>(isLoading: true)));
   });
 
   testWidgets('loading shows the skeleton', (tester) async {

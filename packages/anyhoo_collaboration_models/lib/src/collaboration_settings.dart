@@ -27,23 +27,17 @@ abstract class CollaborationSettings with _$CollaborationSettings {
     /// Counts even when [isCollaborative] is false.
     /// Apps without this idea can ignore it; it defaults to empty.
     /// An earlier name for this field was `grantedByEvents`; both are read, `grantedBy` is written.
-    @JsonKey(readValue: _readGrantedBy)
-    @Default({})
-    Map<String, List<UserId>> grantedBy,
+    @JsonKey(readValue: _readGrantedBy) @Default({}) Map<String, List<UserId>> grantedBy,
   }) = _CollaborationSettings;
 
-  factory CollaborationSettings.fromJson(Map<String, dynamic> json) =>
-      _$CollaborationSettingsFromJson(json);
+  factory CollaborationSettings.fromJson(Map<String, dynamic> json) => _$CollaborationSettingsFromJson(json);
 }
 
-Object? _readIsCollaborative(Map<dynamic, dynamic> json, String key) =>
-    json[key] ?? json['isShared'];
+Object? _readIsCollaborative(Map<dynamic, dynamic> json, String key) => json[key] ?? json['isShared'];
 
-Object? _readGrantedBy(Map<dynamic, dynamic> json, String key) =>
-    json[key] ?? json['grantedByEvents'];
+Object? _readGrantedBy(Map<dynamic, dynamic> json, String key) => json[key] ?? json['grantedByEvents'];
 
-String collaborationSettingsCollection(String collection, String id) =>
-    '$collection/$id/collaboration';
+String collaborationSettingsCollection(String collection, String id) => '$collection/$id/collaboration';
 
 String collaborationSettingsPath(String collection, String id) =>
     '${collaborationSettingsCollection(collection, id)}/info';

@@ -24,6 +24,5 @@ abstract class NotificationCategory with _$NotificationCategory {
     String? channelId,
   }) = _NotificationCategory;
 
-  factory NotificationCategory.fromJson(Map<String, dynamic> json) =>
-      _$NotificationCategoryFromJson(json);
+  factory NotificationCategory.fromJson(Map<String, dynamic> json) => _$NotificationCategoryFromJson(json);
 }

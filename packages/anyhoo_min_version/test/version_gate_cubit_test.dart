@@ -47,9 +47,7 @@ void main() {
   });
 
   test('bad values fail open', () async {
-    service = FakeAnyhooRemoteConfigService(
-      values: {'min_version': 'oops', 'recommended_version': '??'},
-    );
+    service = FakeAnyhooRemoteConfigService(values: {'min_version': 'oops', 'recommended_version': '??'});
     final cubit = await make(service);
     expect(cubit.state.status, VersionGateStatus.allowed);
   });
@@ -62,11 +60,7 @@ void main() {
 
   test('uses the platform override and update url', () async {
     service = FakeAnyhooRemoteConfigService(
-      values: {
-        'min_version': '0.1.0',
-        'min_version_ios': '3.0.0',
-        'update_url_ios': 'https://x.test',
-      },
+      values: {'min_version': '0.1.0', 'min_version_ios': '3.0.0', 'update_url_ios': 'https://x.test'},
     );
     final android = await make(service);
     expect(android.state.status, VersionGateStatus.allowed);
@@ -75,40 +69,26 @@ void main() {
     expect(ios.state.updateUrl, 'https://x.test');
   });
 
-  test(
-    'web is not blocked unless the app opts in, but still gets the banner',
-    () async {
-      service = FakeAnyhooRemoteConfigService(
-        values: {'min_version': '2.0.0', 'recommended_version': '1.5.0'},
-      );
-      final web = await make(service, platform: MinVersionPlatform.web);
-      expect(web.state.status, VersionGateStatus.updateRecommended);
-      final enforced = await make(
-        service,
-        platform: MinVersionPlatform.web,
-        enforceOnWeb: true,
-      );
-      expect(enforced.state.status, VersionGateStatus.updateRequired);
-    },
-  );
+  test('web is not blocked unless the app opts in, but still gets the banner', () async {
+    service = FakeAnyhooRemoteConfigService(values: {'min_version': '2.0.0', 'recommended_version': '1.5.0'});
+    final web = await make(service, platform: MinVersionPlatform.web);
+    expect(web.state.status, VersionGateStatus.updateRecommended);
+    final enforced = await make(service, platform: MinVersionPlatform.web, enforceOnWeb: true);
+    expect(enforced.state.status, VersionGateStatus.updateRequired);
+  });
 
-  test(
-    'the banner can be dismissed and stays dismissed across updates',
-    () async {
-      service = FakeAnyhooRemoteConfigService(
-        values: {'recommended_version': '2.0.0'},
-      );
-      final cubit = await make(service);
-      expect(cubit.state.status, VersionGateStatus.updateRecommended);
-      expect(cubit.state.recommendedDismissed, isFalse);
-      cubit.dismissRecommended();
-      expect(cubit.state.recommendedDismissed, isTrue);
-      service.update({'recommended_version': '2.0.0', 'unrelated': 'x'});
-      await pumpEventQueue();
-      await cubit.settled;
-      expect(cubit.state.recommendedDismissed, isTrue);
-    },
-  );
+  test('the banner can be dismissed and stays dismissed across updates', () async {
+    service = FakeAnyhooRemoteConfigService(values: {'recommended_version': '2.0.0'});
+    final cubit = await make(service);
+    expect(cubit.state.status, VersionGateStatus.updateRecommended);
+    expect(cubit.state.recommendedDismissed, isFalse);
+    cubit.dismissRecommended();
+    expect(cubit.state.recommendedDismissed, isTrue);
+    service.update({'recommended_version': '2.0.0', 'unrelated': 'x'});
+    await pumpEventQueue();
+    await cubit.settled;
+    expect(cubit.state.recommendedDismissed, isTrue);
+  });
 
   test('onResumed refreshes and re-evaluates', () async {
     final cubit = await make(service);
@@ -137,6 +117,5 @@ class _FailingService extends FakeAnyhooRemoteConfigService {
   bool fail = false;
 
   @override
-  Future<Map<String, String>> getAll() =>
-      fail ? Future.error(StateError('offline')) : super.getAll();
+  Future<Map<String, String>> getAll() => fail ? Future.error(StateError('offline')) : super.getAll();
 }

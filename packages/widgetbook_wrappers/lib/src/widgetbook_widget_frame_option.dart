@@ -18,13 +18,9 @@ class WidgetFrameSizeOption {
 
 WidgetFrameSizeOption fromWidgetFrameSize(WidgetFrameSize widgetFrameSize) {
   return switch (widgetFrameSize) {
-    WidgetFrameSize.small =>
-      const WidgetFrameSizeOption(name: 'Small', width: 200, height: 100),
-    WidgetFrameSize.medium =>
-      const WidgetFrameSizeOption(name: 'Medium', width: 300, height: 200),
-    WidgetFrameSize.large =>
-      const WidgetFrameSizeOption(name: 'Large', width: 500, height: 300),
-    WidgetFrameSize.custom =>
-      const WidgetFrameSizeOption(name: 'Custom', width: 800, height: 500),
+    WidgetFrameSize.small => const WidgetFrameSizeOption(name: 'Small', width: 200, height: 100),
+    WidgetFrameSize.medium => const WidgetFrameSizeOption(name: 'Medium', width: 300, height: 200),
+    WidgetFrameSize.large => const WidgetFrameSizeOption(name: 'Large', width: 500, height: 300),
+    WidgetFrameSize.custom => const WidgetFrameSizeOption(name: 'Custom', width: 800, height: 500),
   };
 }

@@ -30,9 +30,7 @@ class FakeNotificationService implements NotificationService {
   final _taps = StreamController<NotificationPayload>.broadcast();
 
   @override
-  Future<void> initialize({
-    List<NotificationChannelSpec> channels = const [],
-  }) async {
+  Future<void> initialize({List<NotificationChannelSpec> channels = const []}) async {
     initialized = true;
     this.channels = channels;
   }
@@ -44,9 +42,7 @@ class FakeNotificationService implements NotificationService {
   Future<NotificationPermissionStatus> requestPermission() async {
     requestCount++;
     if (status == NotificationPermissionStatus.unknown) {
-      status = grantOnRequest
-          ? NotificationPermissionStatus.granted
-          : NotificationPermissionStatus.denied;
+      status = grantOnRequest ? NotificationPermissionStatus.granted : NotificationPermissionStatus.denied;
     }
     return status;
   }
@@ -79,8 +75,7 @@ class FakeNotificationService implements NotificationService {
     _refresh.add(newToken);
   }
 
-  void emitForegroundMessage(NotificationPayload payload) =>
-      _foreground.add(payload);
+  void emitForegroundMessage(NotificationPayload payload) => _foreground.add(payload);
 
   void emitTap(NotificationPayload payload) => _taps.add(payload);
 

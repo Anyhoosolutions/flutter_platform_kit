@@ -42,10 +42,7 @@ class ProfilePage<T extends AnyhooUser> extends StatelessWidget {
               onAction: state.isSaving ? null : () => _editName(context, state.displayName),
             ),
             for (final section in extraSections) ...[const SizedBox(height: DesignTokens.spacingSm), section],
-            if (state.isPrivateRelay) ...[
-              const SizedBox(height: DesignTokens.spacingSm),
-              Text(strings.privateRelay),
-            ],
+            if (state.isPrivateRelay) ...[const SizedBox(height: DesignTokens.spacingSm), Text(strings.privateRelay)],
             if (state.hasEmail && !state.emailVerified) ...[
               const SizedBox(height: DesignTokens.spacingSm),
               Text(strings.notVerified),

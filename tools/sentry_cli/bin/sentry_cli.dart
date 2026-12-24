@@ -20,27 +20,22 @@ Future<void> main(List<String> args) async {
   parser.addFlag('json', negatable: false, help: 'Output as JSON');
 
   // Filter options
-  parser.addOption('query',
-      abbr: 'q', help: 'Raw Sentry search query (e.g., "assigned:me")');
-  parser.addOption('level',
-      allowed: ['error', 'warning', 'info', 'fatal', 'debug'],
-      help: 'Filter by error level');
-  parser.addFlag('unresolved',
-      defaultsTo: true, help: 'Only show unresolved issues (default)');
-  parser.addFlag('all',
-      negatable: false, help: 'Show all issues (including resolved)');
+  parser.addOption('query', abbr: 'q', help: 'Raw Sentry search query (e.g., "assigned:me")');
+  parser.addOption('level', allowed: ['error', 'warning', 'info', 'fatal', 'debug'], help: 'Filter by error level');
+  parser.addFlag('unresolved', defaultsTo: true, help: 'Only show unresolved issues (default)');
+  parser.addFlag('all', negatable: false, help: 'Show all issues (including resolved)');
   parser.addOption('release', help: 'Filter by release (supports wildcards)');
-  parser.addOption('environment',
-      aliases: ['env'], help: 'Filter by environment');
+  parser.addOption('environment', aliases: ['env'], help: 'Filter by environment');
 
   // Sort / pagination
-  parser.addOption('sort',
-      abbr: 's',
-      defaultsTo: 'date',
-      allowed: ['date', 'new', 'freq', 'priority'],
-      help: 'Sort order');
-  parser.addOption('limit',
-      abbr: 'l', defaultsTo: '25', help: 'Max issues to return');
+  parser.addOption(
+    'sort',
+    abbr: 's',
+    defaultsTo: 'date',
+    allowed: ['date', 'new', 'freq', 'priority'],
+    help: 'Sort order',
+  );
+  parser.addOption('limit', abbr: 'l', defaultsTo: '25', help: 'Max issues to return');
 
   // Parse
   final ArgResults results;
@@ -81,9 +76,7 @@ Future<void> main(List<String> args) async {
   // Commands that only need org-level auth (no project required)
   final orgOnlyCommands = {'projects', 'show'};
 
-  final error = orgOnlyCommands.contains(command)
-      ? config.validateForOrg()
-      : config.validate();
+  final error = orgOnlyCommands.contains(command) ? config.validateForOrg() : config.validate();
   if (error != null) {
     stderr.writeln('Error: $error');
     exit(1);
@@ -121,14 +114,14 @@ Future<void> _runProjects(SentryApiClient client, ArgResults results) async {
   final projects = await client.listProjects();
 
   if (results.flag('json')) {
-    print(const JsonEncoder.withIndent('  ')
-        .convert(projects.map((p) => p.toJson()).toList()));
+    print(const JsonEncoder.withIndent('  ').convert(projects.map((p) => p.toJson()).toList()));
   } else {
     print(ProjectTableRenderer.render(projects));
     if (projects.isNotEmpty) {
       stderr.writeln(
-          '\n${projects.length} project${projects.length == 1 ? '' : 's'} '
-          '(org: ${client.config.org})');
+        '\n${projects.length} project${projects.length == 1 ? '' : 's'} '
+        '(org: ${client.config.org})',
+      );
     }
   }
 }
@@ -146,27 +139,22 @@ Future<void> _runList(SentryApiClient client, ArgResults results) async {
   final sort = results.option('sort') ?? 'date';
   final limit = int.tryParse(results.option('limit') ?? '25') ?? 25;
 
-  final issues = await client.listIssues(
-    query: query,
-    sort: sort,
-    limit: limit,
-  );
+  final issues = await client.listIssues(query: query, sort: sort, limit: limit);
 
   if (results.flag('json')) {
-    print(const JsonEncoder.withIndent('  ')
-        .convert(issues.map((i) => i.toJson()).toList()));
+    print(const JsonEncoder.withIndent('  ').convert(issues.map((i) => i.toJson()).toList()));
   } else {
     print(TableRenderer.render(issues));
     if (issues.isNotEmpty) {
       stderr.writeln(
-          '\n${issues.length} issue${issues.length == 1 ? '' : 's'} '
-          '(project: ${client.config.project}, query: "$query")');
+        '\n${issues.length} issue${issues.length == 1 ? '' : 's'} '
+        '(project: ${client.config.project}, query: "$query")',
+      );
     }
   }
 }
 
-Future<void> _runShow(
-    SentryApiClient client, String issueId, ArgResults results) async {
+Future<void> _runShow(SentryApiClient client, String issueId, ArgResults results) async {
   final issue = await client.getIssue(issueId);
 
   if (results.flag('json')) {
@@ -213,8 +201,7 @@ Future<void> _runShow(
   // 24h stats
   final stats24h = stats['24h'] as List<dynamic>?;
   if (stats24h != null && stats24h.isNotEmpty) {
-    final total =
-        stats24h.fold<int>(0, (sum, bucket) => sum + ((bucket as List)[1] as int));
+    final total = stats24h.fold<int>(0, (sum, bucket) => sum + ((bucket as List)[1] as int));
     print('');
     print('  Events (24h): $total');
   }
@@ -245,8 +232,7 @@ void _printStacktrace(Map<String, dynamic> event) {
       print('  Exception: ${excMap['type']}: ${excMap['value']}');
       print('');
 
-      final stacktrace =
-          excMap['stacktrace'] as Map<String, dynamic>? ?? {};
+      final stacktrace = excMap['stacktrace'] as Map<String, dynamic>? ?? {};
       final frames = stacktrace['frames'] as List<dynamic>? ?? [];
 
       if (frames.isEmpty) continue;
@@ -263,8 +249,7 @@ void _printStacktrace(Map<String, dynamic> event) {
         final inApp = f['inApp'] == true;
 
         final marker = inApp ? '>' : ' ';
-        final location =
-            colNo != null ? '$file:$lineNo:$colNo' : '$file:$lineNo';
+        final location = colNo != null ? '$file:$lineNo:$colNo' : '$file:$lineNo';
         print('  $marker $location in $function_');
 
         // Show context lines if available

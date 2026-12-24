@@ -14,7 +14,5 @@ class AnyhooAuthException implements Exception {
   final String? message;
 
   @override
-  String toString() => message == null
-      ? 'AnyhooAuthException($code)'
-      : 'AnyhooAuthException($code): $message';
+  String toString() => message == null ? 'AnyhooAuthException($code)' : 'AnyhooAuthException($code): $message';
 }

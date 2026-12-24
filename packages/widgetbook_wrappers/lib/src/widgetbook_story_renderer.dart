@@ -9,11 +9,7 @@ import 'widgetbook_theme_config.dart';
 import 'widgetbook_widget_frame_config.dart';
 import 'widgetbook_widget_frame_option.dart';
 
-typedef WidgetbookAppHostBuilder = Widget Function(
-  BuildContext context,
-  Widget child,
-  WidgetbookStoryRuntime runtime,
-);
+typedef WidgetbookAppHostBuilder = Widget Function(BuildContext context, Widget child, WidgetbookStoryRuntime runtime);
 typedef WidgetbookDependencyWrapper = Widget Function(
   BuildContext context,
   Widget child,
@@ -47,20 +43,11 @@ class WidgetbookStoryRenderer {
 
   Widget build(BuildContext context, WidgetbookStoryDefinition story) {
     final themeMode = _readThemeMode(context);
-    final isWeb = readWidgetbookIsWebKnob(
-      context,
-      knobLabel: isWebKnobLabel,
-      initialValue: isWebInitialValue,
-    );
+    final isWeb = readWidgetbookIsWebKnob(context, knobLabel: isWebKnobLabel, initialValue: isWebInitialValue);
     final dependencyMap = dependencies.create(context, story);
-    final device =
-        story.type == WidgetbookStoryType.phone ? _readDevice(context) : null;
-    final orientation = story.type == WidgetbookStoryType.phone
-        ? _readOrientation(context)
-        : null;
-    final widgetFrameOption = story.type == WidgetbookStoryType.widget
-        ? _readWidgetFrame(context)
-        : null;
+    final device = story.type == WidgetbookStoryType.phone ? _readDevice(context) : null;
+    final orientation = story.type == WidgetbookStoryType.phone ? _readOrientation(context) : null;
+    final widgetFrameOption = story.type == WidgetbookStoryType.widget ? _readWidgetFrame(context) : null;
 
     final child = story.builder(
       context,
@@ -89,10 +76,7 @@ class WidgetbookStoryRenderer {
         themeMode: themeMode,
         frameOption: widgetFrameOption!,
       ),
-      WidgetbookStoryType.designSystem => _buildDesignSystemContent(
-        child: child,
-        themeMode: themeMode,
-      ),
+      WidgetbookStoryType.designSystem => _buildDesignSystemContent(child: child, themeMode: themeMode),
       WidgetbookStoryType.custom => child,
     };
 
@@ -183,10 +167,7 @@ class WidgetbookStoryRenderer {
     );
   }
 
-  Widget _buildDesignSystemContent({
-    required Widget child,
-    required ThemeMode themeMode,
-  }) {
+  Widget _buildDesignSystemContent({required Widget child, required ThemeMode themeMode}) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: theme.light,
@@ -227,18 +208,8 @@ class WidgetbookStoryRenderer {
       labelBuilder: (size) => fromWidgetFrameSize(size).name,
     );
     if (selected == WidgetFrameSize.custom) {
-      final width = context.knobs.int.slider(
-        label: 'Width',
-        initialValue: 800,
-        min: 100,
-        max: 2000,
-      );
-      final height = context.knobs.int.slider(
-        label: 'Height',
-        initialValue: 500,
-        min: 100,
-        max: 2000,
-      );
+      final width = context.knobs.int.slider(label: 'Width', initialValue: 800, min: 100, max: 2000);
+      final height = context.knobs.int.slider(label: 'Height', initialValue: 500, min: 100, max: 2000);
       return WidgetFrameSizeOption(
         name: fromWidgetFrameSize(WidgetFrameSize.custom).name,
         width: width.toDouble(),

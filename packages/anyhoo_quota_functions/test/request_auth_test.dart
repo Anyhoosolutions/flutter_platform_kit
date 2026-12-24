@@ -13,46 +13,27 @@ void main() {
       try {
         app = FirebaseApp.getApp();
       } catch (_) {
-        app = FirebaseApp.initializeApp(
-          options: AppOptions(projectId: 'demo-test'),
-        );
+        app = FirebaseApp.initializeApp(options: AppOptions(projectId: 'demo-test'));
       }
     });
 
     test('returns null without Authorization header', () async {
       final request = Request('POST', Uri.parse('http://localhost/'));
-      expect(
-        await requireFirebaseUid(request, app, skipVerification: true),
-        isNull,
-      );
+      expect(await requireFirebaseUid(request, app, skipVerification: true), isNull);
     });
 
     test('decodes uid from Bearer JWT when verification is skipped', () async {
       final token = _fakeJwt({'sub': 'user-123', 'aud': 'demo-test'});
-      final request = Request(
-        'POST',
-        Uri.parse('http://localhost/'),
-        headers: {'authorization': 'Bearer $token'},
-      );
+      final request = Request('POST', Uri.parse('http://localhost/'), headers: {'authorization': 'Bearer $token'});
 
-      expect(
-        await requireFirebaseUid(request, app, skipVerification: true),
-        'user-123',
-      );
+      expect(await requireFirebaseUid(request, app, skipVerification: true), 'user-123');
     });
 
     test('prefers uid claim over sub', () async {
       final token = _fakeJwt({'uid': 'preferred', 'sub': 'other'});
-      final request = Request(
-        'POST',
-        Uri.parse('http://localhost/'),
-        headers: {'authorization': 'Bearer $token'},
-      );
+      final request = Request('POST', Uri.parse('http://localhost/'), headers: {'authorization': 'Bearer $token'});
 
-      expect(
-        await requireFirebaseUid(request, app, skipVerification: true),
-        'preferred',
-      );
+      expect(await requireFirebaseUid(request, app, skipVerification: true), 'preferred');
     });
   });
 }

@@ -5,22 +5,18 @@ import 'package:test/test.dart';
 
 void main() {
   group('parseLog', () {
-    String rec(String sha, String parents, String subject,
-            [String body = '']) =>
+    String rec(String sha, String parents, String subject, [String body = '']) =>
         '$sha\x1f$parents\x1f$subject\x1f$body\x1e';
 
     test('squash merge: PR number moves out of the title', () {
-      final e =
-          parseLog(rec('a1', 'p1', 'Add guest welcome screen (#177)')).single;
+      final e = parseLog(rec('a1', 'p1', 'Add guest welcome screen (#177)')).single;
       expect(e.title, 'Add guest welcome screen');
       expect(e.pullRequest, 177);
       expect(e.line, 'Add guest welcome screen (#177)');
     });
 
     test('merge commit: uses the PR title from the body', () {
-      final e = parseLog(rec('b1', 'p1 p2', 'Merge pull request #12 from x/y',
-              '\nFix login crash\n'))
-          .single;
+      final e = parseLog(rec('b1', 'p1 p2', 'Merge pull request #12 from x/y', '\nFix login crash\n')).single;
       expect(e.title, 'Fix login crash');
       expect(e.pullRequest, 12);
     });
@@ -33,14 +29,12 @@ void main() {
   });
 
   group('toMarkdown', () {
-    ReleaseNotes notes(int n) => ReleaseNotes(entries: [
-          for (var i = 0; i < n; i++)
-            ReleaseNoteEntry(commit: 'c$i', title: 'Change number $i'),
-        ]);
+    ReleaseNotes notes(int n) => ReleaseNotes(
+      entries: [for (var i = 0; i < n; i++) ReleaseNoteEntry(commit: 'c$i', title: 'Change number $i')],
+    );
 
     test('empty', () {
-      expect(const ReleaseNotes(entries: []).toMarkdown(),
-          'No changes since the last deploy.');
+      expect(const ReleaseNotes(entries: []).toMarkdown(), 'No changes since the last deploy.');
     });
     test('truncates at a line boundary and says how many were cut', () {
       final md = notes(10).toMarkdown(maxChars: 80);
@@ -49,8 +43,7 @@ void main() {
       expect(md, startsWith('- Change number 0'));
     });
     test('no truncation when it fits', () {
-      expect(notes(2).toMarkdown(maxChars: 1000),
-          '- Change number 0\n- Change number 1');
+      expect(notes(2).toMarkdown(maxChars: 1000), '- Change number 0\n- Change number 1');
     });
   });
 
@@ -59,8 +52,7 @@ void main() {
     late ProcessGitClient git;
 
     Future<void> g(List<String> args) => git.run(args);
-    Future<void> commit(String subject) =>
-        g(['commit', '--allow-empty', '-q', '-m', subject]);
+    Future<void> commit(String subject) => g(['commit', '--allow-empty', '-q', '-m', subject]);
 
     setUp(() async {
       dir = Directory.systemTemp.createTempSync('anyhoo_deploy_test');
@@ -76,8 +68,7 @@ void main() {
     test('no earlier deploy: latest commits only', () async {
       await commit('one (#1)');
       await commit('two (#2)');
-      final n = await generateReleaseNotes(git,
-          target: DeployTarget.android, flavor: 'prod', fallbackCount: 1);
+      final n = await generateReleaseNotes(git, target: DeployTarget.android, flavor: 'prod', fallbackCount: 1);
       expect(n.sinceTag, isNull);
       expect(n.entries.map((e) => e.title), ['two']);
     });
@@ -88,12 +79,10 @@ void main() {
       await commit('two (#2)');
       await g(['tag', '-a', 'deployed/web/prod/1.0.0+2026.abc', '-m', 'x']);
       await commit('three (#3)');
-      final android = await generateReleaseNotes(git,
-          target: DeployTarget.android, flavor: 'prod');
+      final android = await generateReleaseNotes(git, target: DeployTarget.android, flavor: 'prod');
       expect(android.sinceTag, 'deployed/android/prod/1.0.0+1');
       expect(android.entries.map((e) => e.title), ['three', 'two']);
-      final web = await generateReleaseNotes(git,
-          target: DeployTarget.web, flavor: 'prod');
+      final web = await generateReleaseNotes(git, target: DeployTarget.web, flavor: 'prod');
       expect(web.entries.map((e) => e.title), ['three']);
     });
 
@@ -114,8 +103,7 @@ void main() {
         '-m',
         'Add dark mode',
       ]);
-      final n = await generateReleaseNotes(git,
-          target: DeployTarget.android, flavor: 'prod');
+      final n = await generateReleaseNotes(git, target: DeployTarget.android, flavor: 'prod');
       expect(n.entries.length, 1);
       expect(n.entries.single.line, 'Add dark mode (#5)');
     });

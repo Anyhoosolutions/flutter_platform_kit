@@ -1,10 +1,6 @@
 /// Name and photo other signed-in people can read at `publicProfiles/{id}`.
 class PublicProfile {
-  const PublicProfile({
-    required this.id,
-    required this.displayName,
-    required this.photoUrl,
-  });
+  const PublicProfile({required this.id, required this.displayName, required this.photoUrl});
 
   static const collection = 'publicProfiles';
 

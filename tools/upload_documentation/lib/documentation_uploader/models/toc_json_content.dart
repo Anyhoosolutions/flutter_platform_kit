@@ -13,6 +13,5 @@ class TocJsonContent with _$TocJsonContent {
     @Default(false) bool onlyAllowedUsers,
   }) = _TocJsonContent;
 
-  factory TocJsonContent.fromJson(Map<String, dynamic> json) =>
-      _$TocJsonContentFromJson(json);
+  factory TocJsonContent.fromJson(Map<String, dynamic> json) => _$TocJsonContentFromJson(json);
 }

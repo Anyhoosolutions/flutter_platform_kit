@@ -3,12 +3,7 @@ import 'package:flutter/material.dart';
 
 /// Shimmer placeholder block using [ShimmerColors] from the theme.
 class AnyhooSkeleton extends StatefulWidget {
-  const AnyhooSkeleton({
-    super.key,
-    this.width,
-    this.height = 16,
-    this.borderRadius,
-  });
+  const AnyhooSkeleton({super.key, this.width, this.height = 16, this.borderRadius});
 
   final double? width;
   final double height;
@@ -24,8 +19,7 @@ class _AnyhooSkeletonState extends State<AnyhooSkeleton> with SingleTickerProvid
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))
-      ..repeat();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat();
   }
 
   @override
@@ -50,11 +44,7 @@ class _AnyhooSkeletonState extends State<AnyhooSkeleton> with SingleTickerProvid
             gradient: LinearGradient(
               begin: Alignment(-1.0 - _controller.value * 2, 0),
               end: Alignment(1.0 - _controller.value * 2, 0),
-              colors: [
-                shimmer.baseColor,
-                shimmer.highlightColor,
-                shimmer.baseColor,
-              ],
+              colors: [shimmer.baseColor, shimmer.highlightColor, shimmer.baseColor],
               stops: const [0.25, 0.5, 0.75],
             ),
           ),

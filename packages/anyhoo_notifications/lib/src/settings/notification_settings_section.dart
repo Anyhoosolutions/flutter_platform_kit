@@ -10,11 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// permission was refused, a button to the system settings. Reads and writes the
 /// [NotificationSettingsCubit] above it. Meant to sit inside the app's settings page.
 class NotificationSettingsSection extends StatelessWidget {
-  const NotificationSettingsSection({
-    super.key,
-    required this.strings,
-    required this.categoryLabel,
-  });
+  const NotificationSettingsSection({super.key, required this.strings, required this.categoryLabel});
 
   final NotificationSettingsStrings strings;
 
@@ -55,8 +51,7 @@ class NotificationSettingsSection extends StatelessWidget {
                           key: Key('notificationsCategory_${category.id}'),
                           label: categoryLabel(category),
                           value: state.preferences.isEnabled(category),
-                          onChanged: (value) =>
-                              cubit.setCategoryEnabled(category.id, value),
+                          onChanged: (value) => cubit.setCategoryEnabled(category.id, value),
                         ),
                     ],
                     if (state.hasError) Text(strings.errorMessage),
@@ -69,18 +64,12 @@ class NotificationSettingsSection extends StatelessWidget {
 }
 
 class _SwitchRow extends StatelessWidget {
-  const _SwitchRow({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.onChanged,
-  });
+  const _SwitchRow({super.key, required this.label, required this.value, required this.onChanged});
 
   final String label;
   final bool value;
   final ValueChanged<bool> onChanged;
 
   @override
-  Widget build(BuildContext context) =>
-      AnyhooSwitch(label: label, value: value, onChanged: onChanged);
+  Widget build(BuildContext context) => AnyhooSwitch(label: label, value: value, onChanged: onChanged);
 }

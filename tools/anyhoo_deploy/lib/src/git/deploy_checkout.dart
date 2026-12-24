@@ -44,18 +44,10 @@ class DeployCheckout {
 /// Where a deploy will run, for the plan and the log: the deploy worktree and
 /// the commit in it, or the current directory.
 class DeployCheckoutPlan {
-  const DeployCheckoutPlan.inPlace(this.root)
-      : worktree = false,
-        commit = null,
-        exists = true,
-        note = null;
+  const DeployCheckoutPlan.inPlace(this.root) : worktree = false, commit = null, exists = true, note = null;
 
-  const DeployCheckoutPlan.worktree({
-    required this.root,
-    required this.commit,
-    required this.exists,
-    this.note,
-  }) : worktree = true;
+  const DeployCheckoutPlan.worktree({required this.root, required this.commit, required this.exists, this.note})
+    : worktree = true;
 
   /// True when the deploy runs in a separate worktree.
   final bool worktree;
@@ -74,26 +66,23 @@ class DeployCheckoutPlan {
   /// Why [commit] is unknown, or another thing to be aware of.
   final String? note;
 
-  String? get shortCommit => commit == null
-      ? null
-      : (commit!.length > 7 ? commit!.substring(0, 7) : commit);
+  String? get shortCommit => commit == null ? null : (commit!.length > 7 ? commit!.substring(0, 7) : commit);
 
   /// One line for people.
   String describe() {
     if (!worktree) return 'the current directory, as it is ($root)';
-    final what =
-        commit == null ? 'a commit still to be chosen' : 'commit $shortCommit';
+    final what = commit == null ? 'a commit still to be chosen' : 'commit $shortCommit';
     return 'worktree $root at $what'
         '${exists ? '' : ' (created on first use)'}';
   }
 
   Map<String, Object?> toJson() => {
-        'mode': worktree ? 'worktree' : 'in-place',
-        'root': root,
-        if (worktree) 'commit': commit,
-        if (worktree) 'exists': exists,
-        if (note != null) 'note': note,
-      };
+    'mode': worktree ? 'worktree' : 'in-place',
+    'root': root,
+    if (worktree) 'commit': commit,
+    if (worktree) 'exists': exists,
+    if (note != null) 'note': note,
+  };
 }
 
 /// Where deploy worktrees live by default: `<repo parent>/.anyhoo-worktrees/<repo>`.
@@ -135,7 +124,8 @@ Future<DeployCheckoutPlan> describeDeployCheckout({
   if (ref == null) {
     final branch = (await git.run(['branch', '--show-current'])).trim();
     if (isGitButlerWorkspace(branch)) {
-      note = 'HEAD is the GitButler workspace: pass --commit <hash|branch> '
+      note =
+          'HEAD is the GitButler workspace: pass --commit <hash|branch> '
           'to deploy.';
     } else {
       commit = await _tryResolve(git, 'HEAD');
@@ -144,8 +134,7 @@ Future<DeployCheckoutPlan> describeDeployCheckout({
     commit = await _tryResolve(git, ref);
     if (commit == null) note = '"$ref" is not a commit in this repository.';
   }
-  return DeployCheckoutPlan.worktree(
-      root: path, commit: commit, exists: exists, note: note);
+  return DeployCheckoutPlan.worktree(root: path, commit: commit, exists: exists, note: note);
 }
 
 Future<String?> _tryResolve(GitClient git, String ref) async {
@@ -156,24 +145,15 @@ Future<String?> _tryResolve(GitClient git, String ref) async {
   }
 }
 
-typedef _Location = ({
-  String topLevel,
-  String mainRepo,
-  String dir,
-  String subPath,
-});
+typedef _Location = ({String topLevel, String mainRepo, String dir, String subPath});
 
-Future<_Location> _locate(
-    String root, GitClient git, String? worktreeDir) async {
-  final topLevel =
-      await _realPath((await git.run(['rev-parse', '--show-toplevel'])).trim());
-  final commonDir = await _realPath((await git
-          .run(['rev-parse', '--path-format=absolute', '--git-common-dir']))
-      .trim());
-  final mainRepo =
-      p.basename(commonDir) == '.git' ? p.dirname(commonDir) : topLevel;
-  final dir = p
-      .normalize(p.absolute(worktreeDir ?? defaultDeployWorktreeDir(mainRepo)));
+Future<_Location> _locate(String root, GitClient git, String? worktreeDir) async {
+  final topLevel = await _realPath((await git.run(['rev-parse', '--show-toplevel'])).trim());
+  final commonDir = await _realPath(
+    (await git.run(['rev-parse', '--path-format=absolute', '--git-common-dir'])).trim(),
+  );
+  final mainRepo = p.basename(commonDir) == '.git' ? p.dirname(commonDir) : topLevel;
+  final dir = p.normalize(p.absolute(worktreeDir ?? defaultDeployWorktreeDir(mainRepo)));
   final subPath = p.relative(await _realPath(root), from: topLevel);
   return (topLevel: topLevel, mainRepo: mainRepo, dir: dir, subPath: subPath);
 }
@@ -208,23 +188,19 @@ Future<DeployCheckout> prepareDeployCheckout({
   // Already running inside the deploy worktree: nothing to set up.
   if (await _samePath(topLevel, dir)) {
     final head = (await git.run(['rev-parse', 'HEAD'])).trim();
-    return DeployCheckout(
-        root: root, commit: head, worktree: true, mainRepo: mainRepo);
+    return DeployCheckout(root: root, commit: head, worktree: true, mainRepo: mainRepo);
   }
 
   if (!create) {
     if (!Directory(dir).existsSync()) {
       throw DeployCheckoutException(
-          'No deploy worktree at $dir. Run `build` first, or `release`, or '
-          'pass --in-place to deploy the current directory.');
+        'No deploy worktree at $dir. Run `build` first, or `release`, or '
+        'pass --in-place to deploy the current directory.',
+      );
     }
     final wt = gitIn(dir);
     final head = (await wt.run(['rev-parse', 'HEAD'])).trim();
-    return DeployCheckout(
-        root: p.normalize(p.join(dir, subPath)),
-        commit: head,
-        worktree: true,
-        mainRepo: mainRepo);
+    return DeployCheckout(root: p.normalize(p.join(dir, subPath)), commit: head, worktree: true, mainRepo: mainRepo);
   }
 
   final warnings = <String>[];
@@ -233,17 +209,20 @@ Future<DeployCheckout> prepareDeployCheckout({
     final branch = (await git.run(['branch', '--show-current'])).trim();
     if (isGitButlerWorkspace(branch)) {
       throw DeployCheckoutException(
-          'HEAD is the GitButler workspace ($branch), a merge of every applied '
-          'branch, so it is not a commit to deploy.\n'
-          'Pass the commit or branch to deploy: --commit <hash|branch>. '
-          'A branch tip includes the branches it is stacked on, and nothing '
-          'from unrelated applied branches.');
+        'HEAD is the GitButler workspace ($branch), a merge of every applied '
+        'branch, so it is not a commit to deploy.\n'
+        'Pass the commit or branch to deploy: --commit <hash|branch>. '
+        'A branch tip includes the branches it is stacked on, and nothing '
+        'from unrelated applied branches.',
+      );
     }
     target = 'HEAD';
     final status = (await git.run(['status', '--porcelain'])).trim();
     if (status.isNotEmpty) {
-      warnings.add('Uncommitted changes are not part of this deploy: only '
-          'commits are. Commit them first, or pass --in-place.');
+      warnings.add(
+        'Uncommitted changes are not part of this deploy: only '
+        'commits are. Commit them first, or pass --in-place.',
+      );
     }
   } else {
     target = ref;
@@ -251,19 +230,18 @@ Future<DeployCheckout> prepareDeployCheckout({
 
   final String commit;
   try {
-    commit =
-        (await git.run(['rev-parse', '--verify', '$target^{commit}'])).trim();
+    commit = (await git.run(['rev-parse', '--verify', '$target^{commit}'])).trim();
   } on GitException {
-    throw DeployCheckoutException(
-        '"$target" is not a commit in this repository.');
+    throw DeployCheckoutException('"$target" is not a commit in this repository.');
   }
 
   final registered = await _isRegisteredWorktree(git, dir);
   if (!registered) {
     if (FileSystemEntity.typeSync(dir) != FileSystemEntityType.notFound) {
       throw DeployCheckoutException(
-          '$dir exists but is not a git worktree of this repository. Move it '
-          'away or choose another folder with --worktree-dir.');
+        '$dir exists but is not a git worktree of this repository. Move it '
+        'away or choose another folder with --worktree-dir.',
+      );
     }
     Directory(p.dirname(dir)).createSync(recursive: true);
     await git.run(['worktree', 'add', '--detach', dir, commit]);
@@ -296,8 +274,7 @@ Future<bool> _isRegisteredWorktree(GitClient git, String dir) async {
   return false;
 }
 
-Future<bool> _samePath(String a, String b) async =>
-    await _realPath(a) == await _realPath(b);
+Future<bool> _samePath(String a, String b) async => await _realPath(a) == await _realPath(b);
 
 /// Resolves symlinks when the path exists (macOS `/var` vs `/private/var`).
 Future<String> _realPath(String path) async {
@@ -310,8 +287,7 @@ Future<String> _realPath(String path) async {
 
 /// Where a project's age key was found, and what was searched.
 class AgeKeyResolution {
-  const AgeKeyResolution(
-      {this.keyFile, this.provided = false, this.searched = const []});
+  const AgeKeyResolution({this.keyFile, this.provided = false, this.searched = const []});
 
   /// File to export as `SOPS_AGE_KEY_FILE`, when one was located.
   final String? keyFile;
@@ -356,8 +332,7 @@ AgeKeyResolution resolveAgeKey({
 
   final key = environment['SOPS_AGE_KEY'];
   final keyFile = environment['SOPS_AGE_KEY_FILE'];
-  if ((key != null && key.isNotEmpty) ||
-      (keyFile != null && keyFile.isNotEmpty)) {
+  if ((key != null && key.isNotEmpty) || (keyFile != null && keyFile.isNotEmpty)) {
     return const AgeKeyResolution(provided: true);
   }
   searched.add(r'$SOPS_AGE_KEY or $SOPS_AGE_KEY_FILE');

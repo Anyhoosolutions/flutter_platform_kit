@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:math' as math;
+
 import 'package:image/image.dart' as img;
 import 'package:logging/logging.dart';
 
@@ -32,8 +33,12 @@ class ImageUtils {
 
   /// Resize an image to specified dimensions (preserves aspect ratio)
   /// The image will be scaled to fit within the given width/height while maintaining aspect ratio
-  img.Image resizeImage(img.Image image, int width, int height,
-      {img.Interpolation interpolation = img.Interpolation.linear}) {
+  img.Image resizeImage(
+    img.Image image,
+    int width,
+    int height, {
+    img.Interpolation interpolation = img.Interpolation.linear,
+  }) {
     // Calculate aspect ratios
     final imageAspect = image.width / image.height;
     final targetAspect = width / height;
@@ -50,23 +55,17 @@ class ImageUtils {
       finalWidth = (height * imageAspect).round();
     }
 
-    return img.copyResize(
-      image,
-      width: finalWidth,
-      height: finalHeight,
-      interpolation: interpolation,
-    );
+    return img.copyResize(image, width: finalWidth, height: finalHeight, interpolation: interpolation);
   }
 
   /// Resize an image to specified dimensions without preserving aspect ratio (for when distortion is desired)
-  img.Image resizeImageExact(img.Image image, int width, int height,
-      {img.Interpolation interpolation = img.Interpolation.linear}) {
-    return img.copyResize(
-      image,
-      width: width,
-      height: height,
-      interpolation: interpolation,
-    );
+  img.Image resizeImageExact(
+    img.Image image,
+    int width,
+    int height, {
+    img.Interpolation interpolation = img.Interpolation.linear,
+  }) {
+    return img.copyResize(image, width: width, height: height, interpolation: interpolation);
   }
 
   /// Scale an image by a factor

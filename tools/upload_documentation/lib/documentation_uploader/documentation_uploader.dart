@@ -3,15 +3,8 @@ import 'package:upload_documentation/documentation_uploader/models/upload_data.d
 import 'package:upload_documentation/documentation_uploader/uploader.dart';
 
 class DocumentationUploader {
-  DocumentationUploader({
-    required this.isBranch,
-    required this.commitHash,
-    required this.projectRoot,
-  }) : fileReader = FileReader(
-          isBranch: isBranch,
-          commitHash: commitHash,
-          projectRoot: projectRoot,
-        );
+  DocumentationUploader({required this.isBranch, required this.commitHash, required this.projectRoot})
+    : fileReader = FileReader(isBranch: isBranch, commitHash: commitHash, projectRoot: projectRoot);
 
   FileReader fileReader;
   final bool isBranch;

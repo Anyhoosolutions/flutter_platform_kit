@@ -118,7 +118,8 @@ class _DropdownOverviewPageState extends State<_DropdownOverviewPage> {
             ),
             _section(
               title: 'Single + onCreate',
-              description: 'Pass onCreate to show the footer. Parent owns the options list; create then select and close.',
+              description:
+                  'Pass onCreate to show the footer. Parent owns the options list; create then select and close.',
               child: AnyhooDropdown<String>.single(
                 label: 'Addable option property',
                 value: _addableSingle,
@@ -126,10 +127,7 @@ class _DropdownOverviewPageState extends State<_DropdownOverviewPage> {
                 onChanged: (value) => setState(() => _addableSingle = value),
                 onCreate: (name) {
                   setState(() {
-                    _addableSingleOptions = [
-                      ..._addableSingleOptions,
-                      AnyhooDropdownOption(value: name, label: name),
-                    ];
+                    _addableSingleOptions = [..._addableSingleOptions, AnyhooDropdownOption(value: name, label: name)];
                   });
                   return name;
                 },
@@ -145,10 +143,7 @@ class _DropdownOverviewPageState extends State<_DropdownOverviewPage> {
                 onChanged: (value) => setState(() => _addableMulti = value),
                 onCreate: (name) {
                   setState(() {
-                    _addableMultiOptions = [
-                      ..._addableMultiOptions,
-                      AnyhooDropdownOption(value: name, label: name),
-                    ];
+                    _addableMultiOptions = [..._addableMultiOptions, AnyhooDropdownOption(value: name, label: name)];
                   });
                   return name;
                 },
@@ -189,7 +184,8 @@ class _DropdownOverviewPageState extends State<_DropdownOverviewPage> {
             ),
             _section(
               title: 'Near the bottom',
-              description: 'Scroll this field to the lower edge of the screen; the overlay should open above the field.',
+              description:
+                  'Scroll this field to the lower edge of the screen; the overlay should open above the field.',
               child: AnyhooDropdown<String>.single(
                 label: 'Placement',
                 value: _singleValue,
@@ -212,15 +208,9 @@ class _DropdownOverviewPageState extends State<_DropdownOverviewPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           title.headline(size: HeadlineSize.tiny).pad(b: 4),
-          Text(
-            description,
-            style: AnyhooTypography.body(BodySize.medium).copyWith(color: surface.secondaryText),
-          ),
+          Text(description, style: AnyhooTypography.body(BodySize.medium).copyWith(color: surface.secondaryText)),
           const SizedBox(height: DesignTokens.spacingSm),
-          AnyhooCardShell(
-            padding: const EdgeInsets.all(DesignTokens.spacingMd),
-            child: child,
-          ),
+          AnyhooCardShell(padding: const EdgeInsets.all(DesignTokens.spacingMd), child: child),
         ],
       ),
     );

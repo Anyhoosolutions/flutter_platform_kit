@@ -43,10 +43,7 @@ Future<void> main(List<String> args) async {
 
   final String generated;
   try {
-    generated = (await RulesBuilder.bundled()).build(
-      source.readAsStringSync(),
-      sourceName: input,
-    );
+    generated = (await RulesBuilder.bundled()).build(source.readAsStringSync(), sourceName: input);
   } on RulesBuildException catch (e) {
     stderr.writeln(e.message);
     exitCode = 1;
@@ -56,9 +53,7 @@ Future<void> main(List<String> args) async {
   final target = File(output);
   if (check) {
     if (!target.existsSync() || target.readAsStringSync() != generated) {
-      stderr.writeln(
-        '$output is out of date. Run: dart run anyhoo_firestore_rules:build',
-      );
+      stderr.writeln('$output is out of date. Run: dart run anyhoo_firestore_rules:build');
       exitCode = 1;
     }
     return;

@@ -33,16 +33,14 @@ class InMemoryDeviceRegistrationStore implements DeviceRegistrationStore {
   @override
   Future<List<DeviceRegistration>> listDevices(String uid) async => [
     for (final entry in _documents.documents.entries)
-      if (_devicePath.firstMatch(entry.key)?.group(1) == uid)
-        DeviceRegistration.fromJson(entry.value),
+      if (_devicePath.firstMatch(entry.key)?.group(1) == uid) DeviceRegistration.fromJson(entry.value),
   ];
 
   @override
   Future<List<UserDevice>> listDevicesSeenBefore(DateTime cutoff) async => [
     for (final entry in _documents.documents.entries)
       if (_devicePath.firstMatch(entry.key) case final match?)
-        if (DeviceRegistration.fromJson(entry.value) case final device
-            when device.lastSeenAt.isBefore(cutoff))
+        if (DeviceRegistration.fromJson(entry.value) case final device when device.lastSeenAt.isBefore(cutoff))
           UserDevice(match.group(1)!, device),
   ];
 

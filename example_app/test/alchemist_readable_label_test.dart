@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'support/golden_test_helpers.dart';
 
 /// Minimal Alchemist golden for README (`flutter test`, define flags).
@@ -10,9 +11,6 @@ void main() {
     description: 'Readable label baseline',
     fileName: 'alchemist_readable_label',
     scenarioName: 'plain_text',
-    child: const Padding(
-      padding: EdgeInsets.all(16),
-      child: Text('Readable CI copy'),
-    ),
+    child: const Padding(padding: EdgeInsets.all(16), child: Text('Readable CI copy')),
   );
 }

@@ -21,25 +21,17 @@ class _FakeSource implements ShareIntentSource {
   void reset() => resetCalled = true;
 }
 
-SharedMediaFile _share(String path) =>
-    SharedMediaFile(path: path, type: SharedMediaType.text);
+SharedMediaFile _share(String path) => SharedMediaFile(path: path, type: SharedMediaType.text);
 
 void main() {
   late List<List<SharedMediaFile>> received;
 
   Widget app(ShareIntentSource source, {bool enabled = true}) =>
-      ShareIntentListener(
-        source: source,
-        enabled: enabled,
-        onShared: received.add,
-        child: const SizedBox(),
-      );
+      ShareIntentListener(source: source, enabled: enabled, onShared: received.add, child: const SizedBox());
 
   setUp(() => received = []);
 
-  testWidgets('reports a share that arrives while the app is running', (
-    tester,
-  ) async {
+  testWidgets('reports a share that arrives while the app is running', (tester) async {
     final source = _FakeSource();
     await tester.pumpWidget(app(source));
 
@@ -51,41 +43,35 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
-  testWidgets(
-    'reports the share the app was opened with and tells the platform it is handled',
-    (tester) async {
-      final source = _FakeSource(initialFiles: [_share('https://a.b/open')]);
+  testWidgets('reports the share the app was opened with and tells the platform it is handled', (tester) async {
+    final source = _FakeSource(initialFiles: [_share('https://a.b/open')]);
 
-      await tester.pumpWidget(app(source));
-      await tester.pump();
+    await tester.pumpWidget(app(source));
+    await tester.pump();
 
-      expect(received.single.single.path, 'https://a.b/open');
-      expect(source.resetCalled, isTrue);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump(const Duration(seconds: 3));
-    },
-  );
+    expect(received.single.single.path, 'https://a.b/open');
+    expect(source.resetCalled, isTrue);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 3));
+  });
 
-  testWidgets(
-    'reports the same share only once within two seconds, and again after',
-    (tester) async {
-      final source = _FakeSource();
-      await tester.pumpWidget(app(source));
+  testWidgets('reports the same share only once within two seconds, and again after', (tester) async {
+    final source = _FakeSource();
+    await tester.pumpWidget(app(source));
 
-      source.controller.add([_share('https://a.b/1')]);
-      await tester.pump();
-      source.controller.add([_share('https://a.b/1')]);
-      await tester.pump();
-      expect(received, hasLength(1));
+    source.controller.add([_share('https://a.b/1')]);
+    await tester.pump();
+    source.controller.add([_share('https://a.b/1')]);
+    await tester.pump();
+    expect(received, hasLength(1));
 
-      await tester.pump(const Duration(seconds: 3));
-      source.controller.add([_share('https://a.b/1')]);
-      await tester.pump();
-      expect(received, hasLength(2));
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump(const Duration(seconds: 3));
-    },
-  );
+    await tester.pump(const Duration(seconds: 3));
+    source.controller.add([_share('https://a.b/1')]);
+    await tester.pump();
+    expect(received, hasLength(2));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 3));
+  });
 
   testWidgets('ignores an empty share', (tester) async {
     final source = _FakeSource();

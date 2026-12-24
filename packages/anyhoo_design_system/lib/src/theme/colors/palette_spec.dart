@@ -70,10 +70,7 @@ class PaletteSpec {
   bool get _isDark => brightness == Brightness.dark;
 
   AppColors toAppColors() {
-    final disabled = Color.alphaBlend(
-      primary.withValues(alpha: 0.35),
-      background,
-    );
+    final disabled = Color.alphaBlend(primary.withValues(alpha: 0.35), background);
     return AppColors(
       surface: SurfaceColors(
         scaffoldBackground: background,
@@ -102,17 +99,11 @@ class PaletteSpec {
       ),
       status: StatusColors(
         error: error,
-        errorContainer: Color.alphaBlend(
-          error.withValues(alpha: _isDark ? 0.25 : 0.12),
-          background,
-        ),
+        errorContainer: Color.alphaBlend(error.withValues(alpha: _isDark ? 0.25 : 0.12), background),
         warning: warning,
         success: success,
       ),
-      shimmer: ShimmerColors(
-        baseColor: containerHigh,
-        highlightColor: containerLow,
-      ),
+      shimmer: ShimmerColors(baseColor: containerHigh, highlightColor: containerLow),
       appBar: AppBarColors(
         topBarBackground: barBackground,
         topBarBorder: outline,
@@ -125,71 +116,30 @@ class PaletteSpec {
         bottomBarBorderColor: outline,
       ),
       controls: ControlsColors(
-        switchColors: AnyhooSwitchColors(
-          background: containerHighest,
-          button: primary,
-        ),
-        cardColors: ColorSet(
-          background: containerLowest,
-          foreground: text,
-          borderColor: outline,
-        ),
+        switchColors: AnyhooSwitchColors(background: containerHighest, button: primary),
+        cardColors: ColorSet(background: containerLowest, foreground: text, borderColor: outline),
         segmentColors: SegmentColors(
-          regular: ColorSet(
-            background: containerLow,
-            foreground: textMuted,
-            borderColor: outline,
-          ),
-          selected: ColorSet(
-            background: primary,
-            foreground: onPrimary,
-            borderColor: primary,
-          ),
+          regular: ColorSet(background: containerLow, foreground: textMuted, borderColor: outline),
+          selected: ColorSet(background: primary, foreground: onPrimary, borderColor: primary),
         ),
         avatarColors: AvatarColors(
-          regular: ColorSet(
-            background: containerHigh,
-            foreground: textMuted,
-            borderColor: outline,
-          ),
-          selected: ColorSet(
-            background: primary,
-            foreground: onPrimary,
-            borderColor: inversePrimary,
-          ),
+          regular: ColorSet(background: containerHigh, foreground: textMuted, borderColor: outline),
+          selected: ColorSet(background: primary, foreground: onPrimary, borderColor: inversePrimary),
         ),
         chipColors: ChipColors(
-          primary: ColorSet(
-            background: primaryContainer,
-            foreground: onPrimaryContainer,
-            borderColor: primary,
-          ),
-          secondary: ColorSet(
-            background: secondaryContainer,
-            foreground: onSecondaryContainer,
-            borderColor: outline,
-          ),
+          primary: ColorSet(background: primaryContainer, foreground: onPrimaryContainer, borderColor: primary),
+          secondary: ColorSet(background: secondaryContainer, foreground: onSecondaryContainer, borderColor: outline),
           error: ColorSet(
-            background: Color.alphaBlend(
-              error.withValues(alpha: 0.15),
-              background,
-            ),
+            background: Color.alphaBlend(error.withValues(alpha: 0.15), background),
             foreground: error,
             borderColor: error,
           ),
           warning: ColorSet(
-            background: Color.alphaBlend(
-              warning.withValues(alpha: 0.15),
-              background,
-            ),
+            background: Color.alphaBlend(warning.withValues(alpha: 0.15), background),
             foreground: warning,
             borderColor: warning,
           ),
-          inactive: ColorSet(
-            background: containerLow,
-            foreground: textMuted,
-            borderColor: outline,
-          ),
+          inactive: ColorSet(background: containerLow, foreground: textMuted, borderColor: outline),
         ),
       ),
     );

@@ -67,8 +67,7 @@ enum DeployTarget {
       final cur = <int>[i];
       for (var j = 1; j <= b.length; j++) {
         final cost = a[i - 1] == b[j - 1] ? 0 : 1;
-        cur.add([prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost]
-            .reduce((x, y) => x < y ? x : y));
+        cur.add([prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost].reduce((x, y) => x < y ? x : y));
       }
       prev = cur;
     }

@@ -16,10 +16,7 @@ class _FailingProfiles implements PublicProfileRepository {
 /// Never completes the acceptance, as when the Cloud Function is down.
 class _NeverCompletes extends InMemoryInviteCodeRepository {
   @override
-  Future<InviteAcceptance?> getInviteAccept(
-    InviteCode inviteCode,
-    UserId userId,
-  ) async => null;
+  Future<InviteAcceptance?> getInviteAccept(InviteCode inviteCode, UserId userId) async => null;
 }
 
 InviteCode _invite() => InviteCode(
@@ -27,11 +24,7 @@ InviteCode _invite() => InviteCode(
   targetDocId: 'r1',
   targetCollection: 'recipes',
   permission: CollaborationRole.viewer,
-  previewData: const PreviewData(
-    title: 'T',
-    description: 'D',
-    ownerDisplayName: 'O',
-  ),
+  previewData: const PreviewData(title: 'T', description: 'D', ownerDisplayName: 'O'),
   createdById: 'owner',
   expiresAt: DateTime.now().add(const Duration(hours: 1)),
   isSingleUse: false,
@@ -44,9 +37,7 @@ void main() {
   test('getCode loads the invite', () async {
     final invite = _invite();
     final cubit = AcceptInviteCodeCubit(
-      inviteCodeRepository: InMemoryInviteCodeRepository(
-        inviteCodes: {'abc123': invite},
-      ),
+      inviteCodeRepository: InMemoryInviteCodeRepository(inviteCodes: {'abc123': invite}),
       currentUserId: 'joiner',
     );
     await cubit.getCode('abc123');
@@ -55,53 +46,37 @@ void main() {
   });
 
   test('getCode says so when the invite does not exist', () async {
-    final cubit = AcceptInviteCodeCubit(
-      inviteCodeRepository: InMemoryInviteCodeRepository(),
-      currentUserId: 'joiner',
-    );
+    final cubit = AcceptInviteCodeCubit(inviteCodeRepository: InMemoryInviteCodeRepository(), currentUserId: 'joiner');
     await cubit.getCode('nope');
     expect(cubit.state.errorMessage, contains('Error getting invite code'));
   });
 
   test('acceptInvite ends accepted, with where to go', () async {
-    final cubit = AcceptInviteCodeCubit(
-      inviteCodeRepository: InMemoryInviteCodeRepository(),
-      currentUserId: 'joiner',
-    );
+    final cubit = AcceptInviteCodeCubit(inviteCodeRepository: InMemoryInviteCodeRepository(), currentUserId: 'joiner');
     await cubit.acceptInvite(_invite());
     final data = cubit.state.data! as AcceptInviteCodeInviteAcceptedStateData;
     expect(data.inviteAcceptance.collectionType, 'recipes');
     expect(data.inviteAcceptance.itemId, 'r1');
   });
 
-  test(
-    'publishes the joiner profile, and joining works even if that fails',
-    () async {
-      final cubit = AcceptInviteCodeCubit(
-        inviteCodeRepository: InMemoryInviteCodeRepository(),
-        currentUserId: 'joiner',
-        publicProfiles: _FailingProfiles(),
-        currentProfile: const PublicProfile(
-          id: 'joiner',
-          displayName: 'J',
-          photoUrl: '',
-        ),
-      );
-      await cubit.acceptInvite(_invite());
-      expect(cubit.state.data, isA<AcceptInviteCodeInviteAcceptedStateData>());
-    },
-  );
+  test('publishes the joiner profile, and joining works even if that fails', () async {
+    final cubit = AcceptInviteCodeCubit(
+      inviteCodeRepository: InMemoryInviteCodeRepository(),
+      currentUserId: 'joiner',
+      publicProfiles: _FailingProfiles(),
+      currentProfile: const PublicProfile(id: 'joiner', displayName: 'J', photoUrl: ''),
+    );
+    await cubit.acceptInvite(_invite());
+    expect(cubit.state.data, isA<AcceptInviteCodeInviteAcceptedStateData>());
+  });
 
-  test(
-    'times out with an error when the function never completes it',
-    () async {
-      final cubit = AcceptInviteCodeCubit(
-        inviteCodeRepository: _NeverCompletes(),
-        currentUserId: 'joiner',
-        acceptTimeout: const Duration(milliseconds: 300),
-      );
-      await cubit.acceptInvite(_invite());
-      expect(cubit.state.errorMessage, contains("couldn't read updated data"));
-    },
-  );
+  test('times out with an error when the function never completes it', () async {
+    final cubit = AcceptInviteCodeCubit(
+      inviteCodeRepository: _NeverCompletes(),
+      currentUserId: 'joiner',
+      acceptTimeout: const Duration(milliseconds: 300),
+    );
+    await cubit.acceptInvite(_invite());
+    expect(cubit.state.errorMessage, contains("couldn't read updated data"));
+  });
 }

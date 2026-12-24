@@ -10,20 +10,15 @@ abstract class NotificationPreferencesRepository {
 }
 
 /// Stores preferences at `users/{uid}/settings/notifications`.
-class FirestoreNotificationPreferencesRepository
-    implements NotificationPreferencesRepository {
+class FirestoreNotificationPreferencesRepository implements NotificationPreferencesRepository {
   FirestoreNotificationPreferencesRepository({required this._firestoreService});
 
   final FirestoreService _firestoreService;
 
   @override
   Future<NotificationPreferences> get(String uid) async {
-    final json = await _firestoreService.getDocument(
-      notificationPreferencesPath(uid),
-    );
-    return json == null
-        ? const NotificationPreferences()
-        : NotificationPreferences.fromJson(json);
+    final json = await _firestoreService.getDocument(notificationPreferencesPath(uid));
+    return json == null ? const NotificationPreferences() : NotificationPreferences.fromJson(json);
   }
 
   @override
@@ -37,13 +32,11 @@ class FirestoreNotificationPreferencesRepository
 }
 
 /// Keeps preferences in memory, for fake-data mode and tests.
-class InMemoryNotificationPreferencesRepository
-    implements NotificationPreferencesRepository {
+class InMemoryNotificationPreferencesRepository implements NotificationPreferencesRepository {
   final Map<String, NotificationPreferences> _byUid = {};
 
   @override
-  Future<NotificationPreferences> get(String uid) async =>
-      _byUid[uid] ?? const NotificationPreferences();
+  Future<NotificationPreferences> get(String uid) async => _byUid[uid] ?? const NotificationPreferences();
 
   @override
   Future<void> save(String uid, NotificationPreferences preferences) async {

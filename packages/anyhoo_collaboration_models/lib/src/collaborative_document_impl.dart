@@ -8,9 +8,7 @@ part 'collaborative_document_impl.g.dart';
 /// The few fields of a document that collaboration cares about. Cloud Functions
 /// read any collection through this, whatever else the document holds.
 @freezed
-abstract class CollaborativeDocumentImpl
-    with _$CollaborativeDocumentImpl
-    implements CollaborativeDocument {
+abstract class CollaborativeDocumentImpl with _$CollaborativeDocumentImpl implements CollaborativeDocument {
   const factory CollaborativeDocumentImpl({
     required String id,
     required UserId ownerId,
@@ -21,6 +19,5 @@ abstract class CollaborativeDocumentImpl
     required List<UserId> accessIds,
   }) = _CollaborativeDocumentImpl;
 
-  factory CollaborativeDocumentImpl.fromJson(Map<String, dynamic> json) =>
-      _$CollaborativeDocumentImplFromJson(json);
+  factory CollaborativeDocumentImpl.fromJson(Map<String, dynamic> json) => _$CollaborativeDocumentImplFromJson(json);
 }

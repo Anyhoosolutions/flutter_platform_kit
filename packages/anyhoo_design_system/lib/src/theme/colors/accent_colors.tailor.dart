@@ -15,11 +15,7 @@ mixin _$AccentColorsTailorMixin on ThemeExtension<AccentColors> {
   Color get headline;
 
   @override
-  AccentColors copyWith({
-    Color? primaryFixed,
-    Color? onPrimaryFixed,
-    Color? headline,
-  }) {
+  AccentColors copyWith({Color? primaryFixed, Color? onPrimaryFixed, Color? headline}) {
     return AccentColors(
       primaryFixed: primaryFixed ?? this.primaryFixed,
       onPrimaryFixed: onPrimaryFixed ?? this.onPrimaryFixed,
@@ -42,14 +38,8 @@ mixin _$AccentColorsTailorMixin on ThemeExtension<AccentColors> {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is AccentColors &&
-            const DeepCollectionEquality().equals(
-              primaryFixed,
-              other.primaryFixed,
-            ) &&
-            const DeepCollectionEquality().equals(
-              onPrimaryFixed,
-              other.onPrimaryFixed,
-            ) &&
+            const DeepCollectionEquality().equals(primaryFixed, other.primaryFixed) &&
+            const DeepCollectionEquality().equals(onPrimaryFixed, other.onPrimaryFixed) &&
             const DeepCollectionEquality().equals(headline, other.headline));
   }
 
@@ -70,19 +60,13 @@ mixin _$AppColorsTailorMixin on ThemeExtension<AppColors> {
 
   @override
   AppColors copyWith({SurfaceColors? surface, AccentColors? accent}) {
-    return AppColors(
-      surface: surface ?? this.surface,
-      accent: accent ?? this.accent,
-    );
+    return AppColors(surface: surface ?? this.surface, accent: accent ?? this.accent);
   }
 
   @override
   AppColors lerp(covariant ThemeExtension<AppColors>? other, double t) {
     if (other is! AppColors) return this as AppColors;
-    return AppColors(
-      surface: surface.lerp(other.surface, t),
-      accent: accent.lerp(other.accent, t),
-    );
+    return AppColors(surface: surface.lerp(other.surface, t), accent: accent.lerp(other.accent, t));
   }
 
   @override

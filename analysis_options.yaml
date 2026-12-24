@@ -1,8 +1,13 @@
 # Workspace-root analyzer options. Package-level analysis_options.yaml files
 # still apply within each workspace package.
+formatter:
+  page_width: 120
+
 analyzer:
   exclude:
     - build/**
     - "**/build/**"
     - example_app/build/**
     - widgetbook/build/**
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"

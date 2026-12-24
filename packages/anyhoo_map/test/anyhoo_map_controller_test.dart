@@ -8,22 +8,12 @@ void main() {
     await controller.moveTo(const AnyhooLatLong(latitude: 1, longitude: 2));
     await controller.fitMarkers(const []);
     await controller.fitMarkers([
-      AnyhooMarker(
-        id: 'a',
-        location: const AnyhooLatLong(latitude: 1, longitude: 2),
-        title: 'A',
-        description: '',
-      ),
+      AnyhooMarker(id: 'a', location: const AnyhooLatLong(latitude: 1, longitude: 2), title: 'A', description: ''),
     ]);
   });
 
   test('markersDiffer compares id and location', () {
-    const a = AnyhooMarker(
-      id: 'a',
-      location: AnyhooLatLong(latitude: 1, longitude: 2),
-      title: 'A',
-      description: '',
-    );
+    const a = AnyhooMarker(id: 'a', location: AnyhooLatLong(latitude: 1, longitude: 2), title: 'A', description: '');
     const moved = AnyhooMarker(
       id: 'a',
       location: AnyhooLatLong(latitude: 3, longitude: 4),
@@ -37,21 +27,9 @@ void main() {
   });
 
   test('circlesDiffer compares id, center, and radius', () {
-    const a = AnyhooCircle(
-      id: 'r',
-      center: AnyhooLatLong(latitude: 1, longitude: 2),
-      radiusMeters: 100,
-    );
-    const moved = AnyhooCircle(
-      id: 'r',
-      center: AnyhooLatLong(latitude: 3, longitude: 4),
-      radiusMeters: 100,
-    );
-    const larger = AnyhooCircle(
-      id: 'r',
-      center: AnyhooLatLong(latitude: 1, longitude: 2),
-      radiusMeters: 200,
-    );
+    const a = AnyhooCircle(id: 'r', center: AnyhooLatLong(latitude: 1, longitude: 2), radiusMeters: 100);
+    const moved = AnyhooCircle(id: 'r', center: AnyhooLatLong(latitude: 3, longitude: 4), radiusMeters: 100);
+    const larger = AnyhooCircle(id: 'r', center: AnyhooLatLong(latitude: 1, longitude: 2), radiusMeters: 200);
 
     expect(AnyhooMapController.circlesDiffer([a], [a]), isFalse);
     expect(AnyhooMapController.circlesDiffer([a], [moved]), isTrue);
@@ -71,10 +49,7 @@ void main() {
       radiusMeters: metersPerDegreeLatitude,
     );
 
-    final coords = AnyhooMapController.fitCoordinates(
-      markers: [marker],
-      circles: [circle],
-    );
+    final coords = AnyhooMapController.fitCoordinates(markers: [marker], circles: [circle]);
 
     expect(coords, hasLength(3));
   });

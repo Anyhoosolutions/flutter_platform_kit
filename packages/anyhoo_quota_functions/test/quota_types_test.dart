@@ -2,28 +2,17 @@ import 'package:anyhoo_quota_functions/anyhoo_quota_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const geocoding = QuotaConfig(
-    type: 'geocoding',
-    globalLimit: 3000,
-    defaultUserLimit: 100,
-    period: QuotaPeriod.daily,
-  );
+  const geocoding = QuotaConfig(type: 'geocoding', globalLimit: 3000, defaultUserLimit: 100, period: QuotaPeriod.daily);
 
   group('QuotaConfig', () {
     test('defaults to monthly and enabled', () {
-      const config = QuotaConfig(
-        type: 't',
-        globalLimit: 1,
-        defaultUserLimit: 1,
-      );
+      const config = QuotaConfig(type: 't', globalLimit: 1, defaultUserLimit: 1);
       expect(config.period, QuotaPeriod.monthly);
       expect(config.enabled, isTrue);
     });
 
     test('fromJson fills defaults for missing limits', () {
-      final config = QuotaConfig.fromJson('shareParseAi', {
-        'period': 'monthly',
-      });
+      final config = QuotaConfig.fromJson('shareParseAi', {'period': 'monthly'});
       expect(config.type, 'shareParseAi');
       expect(config.globalLimit, 0);
       expect(config.defaultUserLimit, 0);
@@ -33,11 +22,7 @@ void main() {
 
     test('fromJson throws for a missing or unknown period', () {
       for (final period in [null, 'weekly', 'Daily', 1]) {
-        expect(
-          () => QuotaConfig.fromJson('shareParseAi', {'period': period}),
-          throwsArgumentError,
-          reason: '$period',
-        );
+        expect(() => QuotaConfig.fromJson('shareParseAi', {'period': period}), throwsArgumentError, reason: '$period');
       }
     });
 
@@ -55,10 +40,7 @@ void main() {
     test('toJson round-trips the seed shape', () {
       final json = geocoding.toJson();
       expect(json['period'], 'daily');
-      final parsed = QuotaConfig.fromJson(
-        'geocoding',
-        Map<String, dynamic>.from(json),
-      );
+      final parsed = QuotaConfig.fromJson('geocoding', Map<String, dynamic>.from(json));
       expect(parsed.globalLimit, 3000);
       expect(parsed.defaultUserLimit, 100);
       expect(parsed.period, QuotaPeriod.daily);

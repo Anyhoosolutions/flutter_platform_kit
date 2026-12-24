@@ -29,9 +29,7 @@ class RulesBuilder {
 
   final String fragmentsDir;
 
-  static final _marker = RegExp(
-    r'^(\s*)//\s*@include\s+([A-Za-z0-9_]+)\s*(//.*)?$',
-  );
+  static final _marker = RegExp(r'^(\s*)//\s*@include\s+([A-Za-z0-9_]+)\s*(//.*)?$');
   static final _needs = RegExp(r'^//\s*Needs:\s*(.*)$');
 
   /// Names of the fragments available in [fragmentsDir].
@@ -67,9 +65,7 @@ class RulesBuilder {
       final indent = match.group(1)!;
       final name = match.group(2)!;
       if (included.contains(name)) {
-        throw RulesBuildException(
-          '$sourceName:${i + 1}: fragment "$name" is included twice.',
-        );
+        throw RulesBuildException('$sourceName:${i + 1}: fragment "$name" is included twice.');
       }
       final file = File(p.join(fragmentsDir, '$name.rules'));
       if (!file.existsSync()) {
@@ -82,12 +78,7 @@ class RulesBuilder {
       for (final raw in file.readAsStringSync().trimRight().split('\n')) {
         final needsMatch = _needs.firstMatch(raw);
         if (needsMatch != null) {
-          needs[name] = needsMatch
-              .group(1)!
-              .split(',')
-              .map((s) => s.trim())
-              .where((s) => s.isNotEmpty)
-              .toList();
+          needs[name] = needsMatch.group(1)!.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
           continue;
         }
         out.add(raw.isEmpty ? '' : '$indent$raw');
@@ -98,9 +89,7 @@ class RulesBuilder {
     for (final entry in needs.entries) {
       for (final needed in entry.value) {
         if (!included.contains(needed)) {
-          throw RulesBuildException(
-            '$sourceName: fragment "${entry.key}" needs "$needed". Add "// @include $needed".',
-          );
+          throw RulesBuildException('$sourceName: fragment "${entry.key}" needs "$needed". Add "// @include $needed".');
         }
       }
     }
@@ -115,13 +104,9 @@ class RulesBuilder {
   }
 
   static Future<String> _resolveLib() async {
-    final resolved = await Isolate.resolvePackageUri(
-      Uri.parse('package:anyhoo_firestore_rules/'),
-    );
+    final resolved = await Isolate.resolvePackageUri(Uri.parse('package:anyhoo_firestore_rules/'));
     if (resolved == null) {
-      throw RulesBuildException(
-        'Cannot locate the anyhoo_firestore_rules package.',
-      );
+      throw RulesBuildException('Cannot locate the anyhoo_firestore_rules package.');
     }
     return p.normalize(resolved.toFilePath());
   }

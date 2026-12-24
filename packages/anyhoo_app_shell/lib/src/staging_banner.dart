@@ -25,11 +25,6 @@ class StagingBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Banner(
-      message: message,
-      location: location,
-      color: color ?? Colors.orange.shade800,
-      child: child,
-    );
+    return Banner(message: message, location: location, color: color ?? Colors.orange.shade800, child: child);
   }
 }

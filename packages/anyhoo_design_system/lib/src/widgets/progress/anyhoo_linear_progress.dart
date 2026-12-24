@@ -3,11 +3,7 @@ import 'package:flutter/material.dart';
 
 /// Kinetic Logic linear progress bar.
 class AnyhooLinearProgress extends StatelessWidget {
-  const AnyhooLinearProgress({
-    super.key,
-    this.value,
-    this.height = 8,
-  });
+  const AnyhooLinearProgress({super.key, this.value, this.height = 8});
 
   /// Progress from 0–1. When null, shows an indeterminate bar.
   final double? value;

@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:image/image.dart' as img;
 import 'package:image/image.dart' show arial14, arial24, arial48;
 import 'package:logging/logging.dart';
@@ -29,10 +30,7 @@ class CollageGenerator {
       final dimensions = layout.getDimensions();
       _logger.info('Dimensions: ${dimensions.width}x${dimensions.height}');
       _logger.info('Creating canvas...');
-      final canvas = img.Image(
-        width: dimensions.width,
-        height: dimensions.height,
-      );
+      final canvas = img.Image(width: dimensions.width, height: dimensions.height);
       _logger.info('Canvas created');
 
       // Fill background
@@ -83,11 +81,7 @@ class CollageGenerator {
 
       try {
         // Resize screenshot preserving aspect ratio first
-        final resizedScreenshot = imageUtils.resizeImage(
-          screenshot,
-          positionedScreen.width,
-          positionedScreen.height,
-        );
+        final resizedScreenshot = imageUtils.resizeImage(screenshot, positionedScreen.width, positionedScreen.height);
 
         // Remove rounded corners AFTER resizing (so radius is relative to final size)
         img.Image processedScreenshot = resizedScreenshot;
@@ -112,12 +106,7 @@ class CollageGenerator {
         final offsetY = positionedScreen.y;
 
         // Draw screenshot on canvas
-        img.compositeImage(
-          canvas,
-          processedScreenshot,
-          dstX: offsetX,
-          dstY: offsetY,
-        );
+        img.compositeImage(canvas, processedScreenshot, dstX: offsetX, dstY: offsetY);
       } catch (e) {
         _logger.warning('Error drawing screenshot ${positionedScreen.screen.name}: $e');
       }
@@ -193,14 +182,7 @@ class CollageGenerator {
       final baselineY = topY + baselineOffset;
 
       // Draw text using drawString function
-      img.drawString(
-        canvas,
-        text,
-        font: font,
-        x: textX,
-        y: baselineY.round(),
-        color: textColor,
-      );
+      img.drawString(canvas, text, font: font, x: textX, y: baselineY.round(), color: textColor);
     } catch (e) {
       _logger.warning('Error drawing text "$text": $e');
     }

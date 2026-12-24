@@ -5,11 +5,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'accept_invite_code_state.freezed.dart';
 
 class AcceptInviteCodeState extends Equatable {
-  const AcceptInviteCodeState({
-    this.data,
-    this.errorMessage,
-    this.isLoading = false,
-  });
+  const AcceptInviteCodeState({this.data, this.errorMessage, this.isLoading = false});
 
   final AcceptInviteCodeStateData? data;
   final String? errorMessage;
@@ -21,15 +17,10 @@ class AcceptInviteCodeState extends Equatable {
 
 @freezed
 sealed class AcceptInviteCodeStateData with _$AcceptInviteCodeStateData {
-  factory AcceptInviteCodeStateData.initial() =
-      AcceptInviteCodeInitialStateData;
-  factory AcceptInviteCodeStateData.loading() =
-      AcceptInviteCodeLoadingStateData;
-  factory AcceptInviteCodeStateData.waitingForAccept() =
-      AcceptInviteCodeWaitingForAcceptStateData;
-  factory AcceptInviteCodeStateData.loadedInviteCode(InviteCode inviteCode) =
-      AcceptInviteCodeLoadedInviteCodeStateData;
-  factory AcceptInviteCodeStateData.inviteAccepted(
-    InviteAcceptance inviteAcceptance,
-  ) = AcceptInviteCodeInviteAcceptedStateData;
+  factory AcceptInviteCodeStateData.initial() = AcceptInviteCodeInitialStateData;
+  factory AcceptInviteCodeStateData.loading() = AcceptInviteCodeLoadingStateData;
+  factory AcceptInviteCodeStateData.waitingForAccept() = AcceptInviteCodeWaitingForAcceptStateData;
+  factory AcceptInviteCodeStateData.loadedInviteCode(InviteCode inviteCode) = AcceptInviteCodeLoadedInviteCodeStateData;
+  factory AcceptInviteCodeStateData.inviteAccepted(InviteAcceptance inviteAcceptance) =
+      AcceptInviteCodeInviteAcceptedStateData;
 }

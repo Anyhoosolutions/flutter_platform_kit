@@ -86,10 +86,7 @@ void main() {
     });
 
     testWidgets('seven taps unlock it when the flag allows', (tester) async {
-      await _pump(
-        tester,
-        AboutPage(strings: _aboutStrings, build: _app, debugAvailable: true, onOpenDebug: () {}),
-      );
+      await _pump(tester, AboutPage(strings: _aboutStrings, build: _app, debugAvailable: true, onOpenDebug: () {}));
 
       await _tapVersion(tester, 6);
       expect(find.byKey(const Key('about-debug')), findsNothing);
@@ -111,10 +108,7 @@ void main() {
     });
 
     testWidgets('debug builds show it without taps', (tester) async {
-      await _pump(
-        tester,
-        AboutPage(strings: _aboutStrings, build: _app, alwaysShowDebug: true, onOpenDebug: () {}),
-      );
+      await _pump(tester, AboutPage(strings: _aboutStrings, build: _app, alwaysShowDebug: true, onOpenDebug: () {}));
 
       expect(find.byKey(const Key('about-debug')), findsOneWidget);
     });

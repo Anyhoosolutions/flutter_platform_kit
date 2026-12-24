@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'support/golden_test_helpers.dart';
 
 void main() {
@@ -7,10 +8,7 @@ void main() {
     fileName: 'my_button',
     child: Material(
       child: Center(
-        child: FilledButton(
-          onPressed: () {},
-          child: const Text('Save'),
-        ),
+        child: FilledButton(onPressed: () {}, child: const Text('Save')),
       ),
     ),
   );

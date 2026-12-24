@@ -47,9 +47,7 @@ class SyncCollaborationAccessService {
 String parentPathForCollaborationSettings(String collaborationPath) {
   final parts = collaborationPath.split('/');
   if (parts.length < 3 || parts[parts.length - 2] != 'collaboration') {
-    throw ArgumentError(
-      'Expected a collaboration settings path, got $collaborationPath',
-    );
+    throw ArgumentError('Expected a collaboration settings path, got $collaborationPath');
   }
   return parts.sublist(0, parts.length - 2).join('/');
 }
@@ -65,14 +63,10 @@ List<UserId>? nextAccessIds({
     return null;
   }
 
-  final sharingChanged =
-      before == null || before.isCollaborative != after.isCollaborative;
-  final blockedChanged =
-      before == null ||
-      !_sameMembers(before.blockedUserIds, after.blockedUserIds);
+  final sharingChanged = before == null || before.isCollaborative != after.isCollaborative;
+  final blockedChanged = before == null || !_sameMembers(before.blockedUserIds, after.blockedUserIds);
   final rolesChanged = before == null || !_sameRoles(before.roles, after.roles);
-  final grantsChanged =
-      before == null || !_sameGrants(before.grantedBy, after.grantedBy);
+  final grantsChanged = before == null || !_sameGrants(before.grantedBy, after.grantedBy);
   if (!sharingChanged && !blockedChanged && !rolesChanged && !grantsChanged) {
     return null;
   }
@@ -82,10 +76,7 @@ List<UserId>? nextAccessIds({
   final viaOthers = {for (final users in after.grantedBy.values) ...users};
   final List<UserId> next;
   if (!after.isCollaborative) {
-    next = _unique([
-      ownerId,
-      ...viaOthers.where((userId) => !blocked.contains(userId)),
-    ]);
+    next = _unique([ownerId, ...viaOthers.where((userId) => !blocked.contains(userId))]);
   } else if (sharingChanged || rolesChanged || grantsChanged) {
     next = _unique([
       ownerId,
@@ -122,10 +113,7 @@ List<UserId> _userIds(Object? value) {
   return [for (final id in value) id.toString()];
 }
 
-bool _sameRoles(
-  Map<UserId, CollaborationRole> left,
-  Map<UserId, CollaborationRole> right,
-) {
+bool _sameRoles(Map<UserId, CollaborationRole> left, Map<UserId, CollaborationRole> right) {
   if (left.length != right.length) {
     return false;
   }
@@ -140,10 +128,7 @@ bool _sameRoles(
 /// [ids] without repeats, in the order they first appear.
 List<UserId> _unique(List<UserId> ids) => ids.toSet().toList();
 
-bool _sameGrants(
-  Map<String, List<UserId>> left,
-  Map<String, List<UserId>> right,
-) {
+bool _sameGrants(Map<String, List<UserId>> left, Map<String, List<UserId>> right) {
   if (left.length != right.length) {
     return false;
   }

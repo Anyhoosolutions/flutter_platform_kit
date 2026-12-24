@@ -3,12 +3,7 @@
 /// There are no built-in channels: Android channels cannot be changed after they are
 /// created, so the app owns the ids. Match `NotificationCategory.channelId`.
 class NotificationChannelSpec {
-  const NotificationChannelSpec({
-    required this.id,
-    required this.name,
-    this.description,
-    this.highImportance = true,
-  });
+  const NotificationChannelSpec({required this.id, required this.name, this.description, this.highImportance = true});
 
   final String id;
 

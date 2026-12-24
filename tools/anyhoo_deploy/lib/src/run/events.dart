@@ -6,8 +6,7 @@ enum DeployEventType { planned, stepStarted, log, stepFinished, finished }
 /// Progress of a run, one event at a time. The GUI renders the JSON form; the
 /// terminal gets the text form.
 class DeployEvent {
-  const DeployEvent(this.type,
-      {this.stepId, this.title, this.message, this.status, this.data});
+  const DeployEvent(this.type, {this.stepId, this.title, this.message, this.status, this.data});
 
   final DeployEventType type;
   final String? stepId;
@@ -19,13 +18,13 @@ class DeployEvent {
   final Map<String, Object?>? data;
 
   Map<String, Object?> toJson() => {
-        'event': type.name,
-        if (stepId != null) 'step': stepId,
-        if (title != null) 'title': title,
-        if (message != null) 'message': message,
-        if (status != null) 'status': status,
-        if (data != null) 'data': data,
-      };
+    'event': type.name,
+    if (stepId != null) 'step': stepId,
+    if (title != null) 'title': title,
+    if (message != null) 'message': message,
+    if (status != null) 'status': status,
+    if (data != null) 'data': data,
+  };
 }
 
 typedef EventSink = void Function(DeployEvent event);
@@ -53,11 +52,12 @@ EventSink textReporter([StringSink? out]) {
           'skipped' => '–',
           _ => '✗',
         };
-        sink.writeln(
-            '$mark ${e.title}${e.message == null ? '' : ': ${e.message}'}');
+        sink.writeln('$mark ${e.title}${e.message == null ? '' : ': ${e.message}'}');
       case DeployEventType.finished:
-        sink.writeln('\n${e.status == 'success' ? 'Done.' : 'Failed.'}'
-            '${e.message == null ? '' : ' ${e.message}'}');
+        sink.writeln(
+          '\n${e.status == 'success' ? 'Done.' : 'Failed.'}'
+          '${e.message == null ? '' : ' ${e.message}'}',
+        );
     }
   };
 }

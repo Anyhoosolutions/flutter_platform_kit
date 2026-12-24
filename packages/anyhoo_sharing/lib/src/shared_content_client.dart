@@ -28,9 +28,7 @@ class SharedContentClient {
 
   /// Saves each request, one after the other so the function's quota is not hit all at once. The results are in the
   /// same order as [requests], and one failing does not stop the rest.
-  Future<List<SharedSaveResult>> saveAll(
-    List<SharedContentRequest> requests,
-  ) async {
+  Future<List<SharedSaveResult>> saveAll(List<SharedContentRequest> requests) async {
     final results = <SharedSaveResult>[];
     for (final request in requests) {
       results.add(await save(request));
@@ -43,26 +41,17 @@ class SharedContentClient {
     try {
       token = await idToken() ?? '';
     } catch (error) {
-      return SharedSaveResult(
-        statusCode: 401,
-        body: 'Could not get auth token ($error).',
-      );
+      return SharedSaveResult(statusCode: 401, body: 'Could not get auth token ($error).');
     }
     if (token.isEmpty) {
-      return const SharedSaveResult(
-        statusCode: 401,
-        body: 'Sign in required to save shared content.',
-      );
+      return const SharedSaveResult(statusCode: 401, body: 'Sign in required to save shared content.');
     }
 
     try {
       final response = await _client
           .post(
             endpoint,
-            headers: {
-              'content-type': 'application/json',
-              'authorization': 'Bearer $token',
-            },
+            headers: {'content-type': 'application/json', 'authorization': 'Bearer $token'},
             body: jsonEncode(request.toJson()),
           )
           .timeout(timeout);
@@ -70,19 +59,14 @@ class SharedContentClient {
     } on TimeoutException {
       return SharedSaveResult(
         statusCode: 0,
-        body:
-            'Timed out waiting for $endpoint. The cloud function may still be fetching the link.',
+        body: 'Timed out waiting for $endpoint. The cloud function may still be fetching the link.',
       );
     } on http.ClientException catch (error) {
-      final local =
-          endpoint.host == '127.0.0.1' || endpoint.host == 'localhost';
+      final local = endpoint.host == '127.0.0.1' || endpoint.host == 'localhost';
       final hint = local
           ? ' Start the functions emulator, then run adb reverse tcp:${endpoint.port} tcp:${endpoint.port}.'
           : ' Check that the function is deployed for this project.';
-      return SharedSaveResult(
-        statusCode: 0,
-        body: 'Could not reach $endpoint.$hint (${error.message})',
-      );
+      return SharedSaveResult(statusCode: 0, body: 'Could not reach $endpoint.$hint (${error.message})');
     }
   }
 
@@ -90,13 +74,9 @@ class SharedContentClient {
     final body = response.body;
     final status = response.statusCode;
     if (status == 429 || status == 503) {
-      return SharedSaveResult(
-        statusCode: status,
-        body: _errorField(body) ?? body,
-      );
+      return SharedSaveResult(statusCode: status, body: _errorField(body) ?? body);
     }
-    if (status == 504 ||
-        body.toLowerCase().contains('upstream request timeout')) {
+    if (status == 504 || body.toLowerCase().contains('upstream request timeout')) {
       return SharedSaveResult(
         statusCode: status,
         body: 'The save function timed out while fetching or parsing the shared link. Try again.',

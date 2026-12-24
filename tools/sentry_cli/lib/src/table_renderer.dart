@@ -60,8 +60,7 @@ class _GenericColumn<T> {
   final bool rightAlign;
   int width;
 
-  _GenericColumn(this.header, this.extract, {this.rightAlign = false})
-      : width = header.length;
+  _GenericColumn(this.header, this.extract, {this.rightAlign = false}) : width = header.length;
 }
 
 /// Renders a list of Sentry issues as an ASCII table.
@@ -107,10 +106,7 @@ class TableRenderer {
     return buf.toString();
   }
 
-  static String _renderRow(
-    List<_Column> columns,
-    String Function(_Column) getValue,
-  ) {
+  static String _renderRow(List<_Column> columns, String Function(_Column) getValue) {
     return columns.map((col) {
       final value = getValue(col);
       if (col.rightAlign) {
@@ -178,6 +174,5 @@ class _Column {
   final bool rightAlign;
   int width;
 
-  _Column(this.header, this.extract, {this.rightAlign = false})
-      : width = header.length;
+  _Column(this.header, this.extract, {this.rightAlign = false}) : width = header.length;
 }

@@ -54,10 +54,10 @@ class AnyhooFirebaseAuthService<T extends AnyhooUser> implements AnyhooAuthServi
     firebase_auth.FirebaseAuth? firebaseAuth,
     String? googleClientId,
     String? googleServerClientId,
-  })  : _firebaseAuth = firebaseAuth ?? firebase_auth.FirebaseAuth.instance,
-        _googleClientId = _nonEmpty(googleClientId) ?? _nonEmpty(const String.fromEnvironment('GOOGLE_CLIENT_ID')),
-        _googleServerClientId =
-            _nonEmpty(googleServerClientId) ?? _nonEmpty(const String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID')) {
+  }) : _firebaseAuth = firebaseAuth ?? firebase_auth.FirebaseAuth.instance,
+       _googleClientId = _nonEmpty(googleClientId) ?? _nonEmpty(const String.fromEnvironment('GOOGLE_CLIENT_ID')),
+       _googleServerClientId =
+           _nonEmpty(googleServerClientId) ?? _nonEmpty(const String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID')) {
     // userChanges includes profile updates such as display name and email verification.
     _firebaseAuth.userChanges().listen((firebaseUser) {
       _log.info('Auth state changed (uid): ${firebaseUser?.uid ?? 'null'}');
@@ -86,15 +86,10 @@ class AnyhooFirebaseAuthService<T extends AnyhooUser> implements AnyhooAuthServi
     try {
       final existing = _firebaseAuth.currentUser;
       if (existing != null && existing.email?.toLowerCase() == email.toLowerCase()) {
-        _log.info(
-          'Already signed in as $email; skipping signInWithEmailAndPassword',
-        );
+        _log.info('Already signed in as $email; skipping signInWithEmailAndPassword');
         return;
       }
-      await _firebaseAuth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+      await _firebaseAuth.signInWithEmailAndPassword(email: email, password: password);
     } catch (e, stackTrace) {
       _log.severe('Error logging in with email and password', e);
       if (e is firebase_auth.FirebaseAuthException) {
@@ -151,12 +146,12 @@ class AnyhooFirebaseAuthService<T extends AnyhooUser> implements AnyhooAuthServi
           final userCredential = await _firebaseAuth.signInWithPopup(googleProvider);
           _log.info('✓ Google Sign-In popup completed. User ID: ${userCredential.user?.uid ?? 'null'}');
         } on firebase_auth.FirebaseAuthException catch (e, stackTrace) {
-          final extraInfo = {
-            'authDomain': _firebaseAuth.app.options.authDomain,
-            'options': _firebaseAuth.app.options,
-          };
+          final extraInfo = {'authDomain': _firebaseAuth.app.options.authDomain, 'options': _firebaseAuth.app.options};
           _log.severe(
-              'FirebaseAuthException during signInWithPopup: code=${e.code} message=${e.message}', e, stackTrace);
+            'FirebaseAuthException during signInWithPopup: code=${e.code} message=${e.message}',
+            e,
+            stackTrace,
+          );
           _log.severe(extraInfo.toString());
           SentryHelper.captureException(e, stackTrace: stackTrace, fatal: false, extraInfo: extraInfo);
           rethrow;
@@ -173,18 +168,24 @@ class AnyhooFirebaseAuthService<T extends AnyhooUser> implements AnyhooAuthServi
         // Try to catch the actual error before timeout
         try {
           const timeoutSeconds = 15;
-          final userCredential = await _firebaseAuth.signInWithCredential(credential).timeout(
-            const Duration(seconds: timeoutSeconds),
-            onTimeout: () {
-              _log.severe('Firebase signInWithCredential timed out after $timeoutSeconds seconds');
-              _log.severe('This might indicate a network connectivity issue or Firebase project configuration problem');
-              _log.severe('Check if Firebase Auth is configured to use emulator (it should NOT be)');
-              final timeoutError =
-                  TimeoutException('Firebase authentication timed out', const Duration(seconds: timeoutSeconds));
-              SentryHelper.captureException(timeoutError, fatal: false);
-              throw timeoutError;
-            },
-          );
+          final userCredential = await _firebaseAuth
+              .signInWithCredential(credential)
+              .timeout(
+                const Duration(seconds: timeoutSeconds),
+                onTimeout: () {
+                  _log.severe('Firebase signInWithCredential timed out after $timeoutSeconds seconds');
+                  _log.severe(
+                    'This might indicate a network connectivity issue or Firebase project configuration problem',
+                  );
+                  _log.severe('Check if Firebase Auth is configured to use emulator (it should NOT be)');
+                  final timeoutError = TimeoutException(
+                    'Firebase authentication timed out',
+                    const Duration(seconds: timeoutSeconds),
+                  );
+                  SentryHelper.captureException(timeoutError, fatal: false);
+                  throw timeoutError;
+                },
+              );
           _log.info('✓✓✓ Google Sign-In completed successfully! User ID: ${userCredential.user?.uid} ===');
         } catch (e, stackTrace) {
           _log.severe('Error during Firebase signInWithCredential', e, stackTrace);
@@ -216,10 +217,7 @@ class AnyhooFirebaseAuthService<T extends AnyhooUser> implements AnyhooAuthServi
         '--dart-define=GOOGLE_SERVER_CLIENT_ID=...',
       );
     }
-    await googleSignIn.initialize(
-      clientId: _googleClientId,
-      serverClientId: _googleServerClientId,
-    );
+    await googleSignIn.initialize(clientId: _googleClientId, serverClientId: _googleServerClientId);
     final googleUser = await googleSignIn.authenticate();
     final googleAuth = googleUser.authentication;
 
@@ -230,15 +228,10 @@ class AnyhooFirebaseAuthService<T extends AnyhooUser> implements AnyhooAuthServi
 
   Future<firebase_auth.AuthCredential> _appleCredential() async {
     final appleCredential = await SignInWithApple.getAppleIDCredential(
-      scopes: [
-        AppleIDAuthorizationScopes.email,
-        AppleIDAuthorizationScopes.fullName,
-      ],
+      scopes: [AppleIDAuthorizationScopes.email, AppleIDAuthorizationScopes.fullName],
     );
-    return firebase_auth.OAuthProvider('apple.com').credential(
-      idToken: appleCredential.identityToken,
-      accessToken: appleCredential.authorizationCode,
-    );
+    return firebase_auth.OAuthProvider('apple.com')
+        .credential(idToken: appleCredential.identityToken, accessToken: appleCredential.authorizationCode);
   }
 
   @override
@@ -370,20 +363,14 @@ class AnyhooFirebaseAuthService<T extends AnyhooUser> implements AnyhooAuthServi
   }
 
   @override
-  Future<void> updatePassword({
-    required String currentPassword,
-    required String newPassword,
-  }) async {
+  Future<void> updatePassword({required String currentPassword, required String newPassword}) async {
     final user = _requireUser();
     final email = user.email;
     if (email == null || email.isEmpty) {
       throw const AnyhooAuthException('no-email');
     }
     try {
-      final credential = firebase_auth.EmailAuthProvider.credential(
-        email: email,
-        password: currentPassword,
-      );
+      final credential = firebase_auth.EmailAuthProvider.credential(email: email, password: currentPassword);
       await user.reauthenticateWithCredential(credential);
       await user.updatePassword(newPassword);
     } on firebase_auth.FirebaseAuthException catch (error) {
@@ -397,10 +384,7 @@ class AnyhooFirebaseAuthService<T extends AnyhooUser> implements AnyhooAuthServi
     try {
       final email = user.email;
       if (currentPassword != null && email != null && email.isNotEmpty) {
-        final credential = firebase_auth.EmailAuthProvider.credential(
-          email: email,
-          password: currentPassword,
-        );
+        final credential = firebase_auth.EmailAuthProvider.credential(email: email, password: currentPassword);
         await user.reauthenticateWithCredential(credential);
       }
       await user.delete();

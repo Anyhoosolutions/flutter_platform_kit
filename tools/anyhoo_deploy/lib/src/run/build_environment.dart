@@ -12,9 +12,7 @@ class BuildEnvironment {
     return BuildEnvironment(
       ci: ci,
       runId: runId,
-      runUrl: runId != null && repo != null
-          ? '$server/$repo/actions/runs/$runId'
-          : null,
+      runUrl: runId != null && repo != null ? '$server/$repo/actions/runs/$runId' : null,
     );
   }
 

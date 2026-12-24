@@ -40,11 +40,7 @@ mixin _$SurfaceColorsTailorMixin on ThemeExtension<SurfaceColors> {
   SurfaceColors lerp(covariant ThemeExtension<SurfaceColors>? other, double t) {
     if (other is! SurfaceColors) return this as SurfaceColors;
     return SurfaceColors(
-      scaffoldBackground: Color.lerp(
-        scaffoldBackground,
-        other.scaffoldBackground,
-        t,
-      )!,
+      scaffoldBackground: Color.lerp(scaffoldBackground, other.scaffoldBackground, t)!,
       primaryText: Color.lerp(primaryText, other.primaryText, t)!,
       secondaryText: Color.lerp(secondaryText, other.secondaryText, t)!,
       cardBackground: Color.lerp(cardBackground, other.cardBackground, t)!,
@@ -58,26 +54,11 @@ mixin _$SurfaceColorsTailorMixin on ThemeExtension<SurfaceColors> {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is SurfaceColors &&
-            const DeepCollectionEquality().equals(
-              scaffoldBackground,
-              other.scaffoldBackground,
-            ) &&
-            const DeepCollectionEquality().equals(
-              primaryText,
-              other.primaryText,
-            ) &&
-            const DeepCollectionEquality().equals(
-              secondaryText,
-              other.secondaryText,
-            ) &&
-            const DeepCollectionEquality().equals(
-              cardBackground,
-              other.cardBackground,
-            ) &&
-            const DeepCollectionEquality().equals(
-              cardBorder,
-              other.cardBorder,
-            ) &&
+            const DeepCollectionEquality().equals(scaffoldBackground, other.scaffoldBackground) &&
+            const DeepCollectionEquality().equals(primaryText, other.primaryText) &&
+            const DeepCollectionEquality().equals(secondaryText, other.secondaryText) &&
+            const DeepCollectionEquality().equals(cardBackground, other.cardBackground) &&
+            const DeepCollectionEquality().equals(cardBorder, other.cardBorder) &&
             const DeepCollectionEquality().equals(outline, other.outline));
   }
 

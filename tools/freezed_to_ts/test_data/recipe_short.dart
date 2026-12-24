@@ -13,6 +13,5 @@ sealed class RecipeShort with _$RecipeShort {
     @Default([]) List<String> categories,
   }) = _RecipeShort;
 
-  factory RecipeShort.fromJson(Map<String, Object?> json) =>
-      _$RecipeShortFromJson(json);
+  factory RecipeShort.fromJson(Map<String, Object?> json) => _$RecipeShortFromJson(json);
 }

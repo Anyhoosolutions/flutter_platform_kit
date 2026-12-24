@@ -40,10 +40,7 @@ class HttpGeocodingRepository implements GeocodingRepository {
     try {
       token = await _idToken();
     } catch (error) {
-      throw GeocodingException(
-        GeocodingFailure.unauthenticated,
-        'Could not get auth token ($error)',
-      );
+      throw GeocodingException(GeocodingFailure.unauthenticated, 'Could not get auth token ($error)');
     }
     if (token == null || token.isEmpty) {
       throw const GeocodingException(GeocodingFailure.unauthenticated);
@@ -54,23 +51,14 @@ class HttpGeocodingRepository implements GeocodingRepository {
       response = await _client
           .post(
             uri,
-            headers: {
-              'content-type': 'application/json',
-              'authorization': 'Bearer $token',
-            },
+            headers: {'content-type': 'application/json', 'authorization': 'Bearer $token'},
             body: jsonEncode({'query': query}),
           )
           .timeout(timeout);
     } on TimeoutException {
-      throw GeocodingException(
-        GeocodingFailure.failed,
-        'Timed out waiting for $uri',
-      );
+      throw GeocodingException(GeocodingFailure.failed, 'Timed out waiting for $uri');
     } catch (error) {
-      throw GeocodingException(
-        GeocodingFailure.failed,
-        'Could not reach $uri ($error)',
-      );
+      throw GeocodingException(GeocodingFailure.failed, 'Could not reach $uri ($error)');
     }
 
     if (response.statusCode != 200) {

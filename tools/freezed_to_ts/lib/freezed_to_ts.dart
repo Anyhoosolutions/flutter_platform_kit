@@ -87,12 +87,13 @@ class FreezedToTsConverter {
 
       final className = declaration.name.lexeme;
       final factoryConstructors = declaration.members.whereType<ConstructorDeclaration>().where(
-            (m) => m.factoryKeyword != null,
-          );
+        (m) => m.factoryKeyword != null,
+      );
 
       if (factoryConstructors.isEmpty) {
         throw Exception(
-            'No factory constructors found for $className. Freezed classes should have at least one factory constructor.');
+          'No factory constructors found for $className. Freezed classes should have at least one factory constructor.',
+        );
       }
 
       final allFields = <String, String>{}; // Map to store unique fields across all constructors
@@ -164,10 +165,7 @@ class FreezedToTsConverter {
         }
       }
 
-      freezedClasses.add({
-        'className': className,
-        'fields': allFields,
-      });
+      freezedClasses.add({'className': className, 'fields': allFields});
     }
 
     // Collect all imports and sort them according to Biome's default order:
@@ -417,9 +415,9 @@ class FreezedToTsConverter {
       if (!isFreezed) continue;
 
       final className = declaration.name.lexeme;
-      final factoryConstructors = declaration.members
-          .whereType<ConstructorDeclaration>()
-          .where((m) => m.factoryKeyword != null);
+      final factoryConstructors = declaration.members.whereType<ConstructorDeclaration>().where(
+        (m) => m.factoryKeyword != null,
+      );
 
       if (factoryConstructors.isEmpty) continue;
 
@@ -531,10 +529,12 @@ class FreezedToTsConverter {
         output.writeln('  final ${f['dartType']} ${f['name']};');
       }
       output.writeln('');
-      final params = fields.map((f) {
-        final req = f['required'] as bool;
-        return req ? 'required this.${f['name']}' : 'this.${f['name']}';
-      }).join(', ');
+      final params = fields
+          .map((f) {
+            final req = f['required'] as bool;
+            return req ? 'required this.${f['name']}' : 'this.${f['name']}';
+          })
+          .join(', ');
       output.writeln('  const $className({ $params });');
       output.writeln('}');
     }

@@ -20,16 +20,10 @@ void main() {
     final cubit = PublicProfileCubit(repository: repository, userId: 'user-1');
     addTearDown(cubit.close);
 
-    await cubit.publish(
-      displayName: 'Ada',
-      photoUrl: 'https://example.com/ada.png',
-    );
+    await cubit.publish(displayName: 'Ada', photoUrl: 'https://example.com/ada.png');
 
     expect(cubit.state.profile?.displayName, 'Ada');
-    expect(
-      repository.profiles['user-1']?.toJson().containsKey('email'),
-      isFalse,
-    );
+    expect(repository.profiles['user-1']?.toJson().containsKey('email'), isFalse);
   });
 
   test('updateIfPublished does nothing before the first share', () async {
@@ -42,26 +36,16 @@ void main() {
     expect(repository.profiles.containsKey('user-1'), isFalse);
   });
 
-  test(
-    'updateIfPublished changes a profile that was already published',
-    () async {
-      final repository = _MemoryPublicProfileRepository()
-        ..profiles['user-1'] = const PublicProfile(
-          id: 'user-1',
-          displayName: 'Ada',
-          photoUrl: '',
-        );
-      final cubit = PublicProfileCubit(
-        repository: repository,
-        userId: 'user-1',
-      );
-      addTearDown(cubit.close);
+  test('updateIfPublished changes a profile that was already published', () async {
+    final repository = _MemoryPublicProfileRepository()
+      ..profiles['user-1'] = const PublicProfile(id: 'user-1', displayName: 'Ada', photoUrl: '');
+    final cubit = PublicProfileCubit(repository: repository, userId: 'user-1');
+    addTearDown(cubit.close);
 
-      await cubit.updateIfPublished(displayName: 'Countess', photoUrl: '');
+    await cubit.updateIfPublished(displayName: 'Countess', photoUrl: '');
 
-      expect(repository.profiles['user-1']?.displayName, 'Countess');
-    },
-  );
+    expect(repository.profiles['user-1']?.displayName, 'Countess');
+  });
 }
 
 class _MemoryPublicProfileRepository implements PublicProfileRepository {

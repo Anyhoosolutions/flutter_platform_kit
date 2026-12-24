@@ -31,15 +31,9 @@ class AcceptInviteCodeCubit extends Cubit<AcceptInviteCodeState> {
     emit(const AcceptInviteCodeState(isLoading: true));
     try {
       final inviteCode = await inviteCodeRepository.getInviteCode(code);
-      emit(
-        AcceptInviteCodeState(
-          data: AcceptInviteCodeStateData.loadedInviteCode(inviteCode!),
-        ),
-      );
+      emit(AcceptInviteCodeState(data: AcceptInviteCodeStateData.loadedInviteCode(inviteCode!)));
     } catch (e) {
-      emit(
-        AcceptInviteCodeState(errorMessage: 'Error getting invite code\n$e'),
-      );
+      emit(AcceptInviteCodeState(errorMessage: 'Error getting invite code\n$e'));
     }
   }
 
@@ -56,9 +50,7 @@ class AcceptInviteCodeCubit extends Cubit<AcceptInviteCodeState> {
   }
 
   Future<void> acceptInvite(InviteCode inviteCode) async {
-    emit(
-      AcceptInviteCodeState(data: AcceptInviteCodeStateData.waitingForAccept()),
-    );
+    emit(AcceptInviteCodeState(data: AcceptInviteCodeStateData.waitingForAccept()));
 
     await _publishProfile();
 
@@ -75,11 +67,7 @@ class AcceptInviteCodeCubit extends Cubit<AcceptInviteCodeState> {
       await inviteCodeRepository.acceptInvite(inviteCode, accept);
     } catch (e) {
       _log.severe("error accepting invite, couldn't write to database: $e");
-      emit(
-        const AcceptInviteCodeState(
-          errorMessage: "Error accepting invite, couldn't write to database",
-        ),
-      );
+      emit(const AcceptInviteCodeState(errorMessage: "Error accepting invite, couldn't write to database"));
       return;
     }
     _log.fine('wrote acceptInvite: $inviteCode');
@@ -89,21 +77,14 @@ class AcceptInviteCodeCubit extends Cubit<AcceptInviteCodeState> {
     final started = DateTime.now();
     InviteAcceptance? accept;
     while (DateTime.now().difference(started) < acceptTimeout) {
-      accept = await inviteCodeRepository.getInviteAccept(
-        inviteCode,
-        currentUserId,
-      );
-      if (accept != null &&
-          accept.collectionType != null &&
-          accept.itemId != null) {
+      accept = await inviteCodeRepository.getInviteAccept(inviteCode, currentUserId);
+      if (accept != null && accept.collectionType != null && accept.itemId != null) {
         break;
       }
       await Future.delayed(const Duration(milliseconds: 100));
     }
 
-    if (accept == null ||
-        accept.collectionType == null ||
-        accept.itemId == null) {
+    if (accept == null || accept.collectionType == null || accept.itemId == null) {
       emit(
         AcceptInviteCodeState(
           errorMessage:
@@ -114,10 +95,6 @@ class AcceptInviteCodeCubit extends Cubit<AcceptInviteCodeState> {
       return;
     }
 
-    emit(
-      AcceptInviteCodeState(
-        data: AcceptInviteCodeStateData.inviteAccepted(accept),
-      ),
-    );
+    emit(AcceptInviteCodeState(data: AcceptInviteCodeStateData.inviteAccepted(accept)));
   }
 }

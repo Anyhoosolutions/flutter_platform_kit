@@ -47,21 +47,21 @@ class DeployManifest {
   final String? warning;
 
   Map<String, Object?> toJson() => {
-        'schema': schema,
-        'target': target,
-        'flavor': flavor,
-        'versionName': versionName,
-        'buildNumber': buildNumber,
-        'buildNumberSource': buildNumberSource?.name,
-        'commit': commit,
-        'branch': branch,
-        'dirty': dirty,
-        'createdAt': createdAt.toUtc().toIso8601String(),
-        'toolVersion': toolVersion,
-        'artifact': artifact,
-        'artifactSha256': artifactSha256,
-        'warning': warning,
-      };
+    'schema': schema,
+    'target': target,
+    'flavor': flavor,
+    'versionName': versionName,
+    'buildNumber': buildNumber,
+    'buildNumberSource': buildNumberSource?.name,
+    'commit': commit,
+    'branch': branch,
+    'dirty': dirty,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'toolVersion': toolVersion,
+    'artifact': artifact,
+    'artifactSha256': artifactSha256,
+    'warning': warning,
+  };
 
   String encode() => const JsonEncoder.withIndent('  ').convert(toJson());
 
@@ -76,8 +76,7 @@ class DeployManifest {
       flavor: j['flavor'] as String,
       versionName: j['versionName'] as String,
       buildNumber: j['buildNumber'] as int?,
-      buildNumberSource:
-          source == null ? null : BuildNumberSource.values.byName(source),
+      buildNumberSource: source == null ? null : BuildNumberSource.values.byName(source),
       commit: j['commit'] as String,
       branch: j['branch'] as String,
       dirty: j['dirty'] as bool,

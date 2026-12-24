@@ -3,14 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('replaces values with a new instance after setup', () async {
-    final service = FakeAnyhooRemoteConfigService(
-      values: const {'flag': 'true'},
-    );
+    final service = FakeAnyhooRemoteConfigService(values: const {'flag': 'true'});
     final initial = const _FlagConfig(flag: false);
-    final cubit = RemoteConfigCubit<_FlagConfig>(
-      service: service,
-      initialValues: initial,
-    );
+    final cubit = RemoteConfigCubit<_FlagConfig>(service: service, initialValues: initial);
 
     await cubit.stream.first;
 
@@ -21,13 +16,8 @@ void main() {
   });
 
   test('emits when the fake service pushes an update', () async {
-    final service = FakeAnyhooRemoteConfigService(
-      values: const {'flag': 'false'},
-    );
-    final cubit = RemoteConfigCubit<_FlagConfig>(
-      service: service,
-      initialValues: const _FlagConfig(flag: false),
-    );
+    final service = FakeAnyhooRemoteConfigService(values: const {'flag': 'false'});
+    final cubit = RemoteConfigCubit<_FlagConfig>(service: service, initialValues: const _FlagConfig(flag: false));
 
     await Future<void>.delayed(Duration.zero);
     service.update(const {'flag': 'true'});
@@ -40,13 +30,8 @@ void main() {
   });
 
   test('does not emit when the parsed values are unchanged', () async {
-    final service = FakeAnyhooRemoteConfigService(
-      values: const {'flag': 'false'},
-    );
-    final cubit = RemoteConfigCubit<_FlagConfig>(
-      service: service,
-      initialValues: const _FlagConfig(flag: false),
-    );
+    final service = FakeAnyhooRemoteConfigService(values: const {'flag': 'false'});
+    final cubit = RemoteConfigCubit<_FlagConfig>(service: service, initialValues: const _FlagConfig(flag: false));
     final emissions = <RemoteConfigState<_FlagConfig>>[];
     final subscription = cubit.stream.listen(emissions.add);
 

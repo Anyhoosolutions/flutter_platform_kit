@@ -12,9 +12,8 @@ class FirebaseAnalyticsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Theme(
       data: Theme.of(context).copyWith(
-        textTheme: Theme.of(
-          context,
-        ).textTheme.copyWith(bodyMedium: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white)),
+        textTheme: Theme.of(context).textTheme
+            .copyWith(bodyMedium: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white)),
       ),
       child: Scaffold(
         body: SafeArea(
@@ -153,9 +152,8 @@ class FirebaseAnalyticsPage extends StatelessWidget {
       ElevatedButton(
         onPressed: () async {
           try {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(const SnackBar(content: Text('Recorded Error'), duration: Duration(seconds: 5)));
+            ScaffoldMessenger.of(context)
+                .showSnackBar(const SnackBar(content: Text('Recorded Error'), duration: Duration(seconds: 5)));
             throw Error();
           } catch (e, s) {
             // "reason" will append the word "thrown" in the
@@ -168,9 +166,8 @@ class FirebaseAnalyticsPage extends StatelessWidget {
       ElevatedButton(
         onPressed: () async {
           try {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(const SnackBar(content: Text('Recorded Error'), duration: Duration(seconds: 5)));
+            ScaffoldMessenger.of(context)
+                .showSnackBar(const SnackBar(content: Text('Recorded Error'), duration: Duration(seconds: 5)));
             throw Error();
           } catch (e, s) {
             // "reason" will append the word "thrown" in the

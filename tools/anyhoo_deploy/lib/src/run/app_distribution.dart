@@ -10,36 +10,27 @@ abstract class LatestBuildLookup {
   /// Highest `buildVersion` of [firebaseAppId]'s releases (0 when there are
   /// none), or null when it could not be read (no credentials, no permission,
   /// network).
-  Future<int?> latestBuildNumber({
-    required String firebaseAppId,
-    required String? serviceAccountPath,
-  });
+  Future<int?> latestBuildNumber({required String firebaseAppId, required String? serviceAccountPath});
 }
 
-typedef AuthenticatedClientFactory = Future<http.Client> Function(
-    String serviceAccountPath);
+typedef AuthenticatedClientFactory = Future<http.Client> Function(String serviceAccountPath);
 
 Future<http.Client> _serviceAccountClient(String path) async {
-  final credentials = ServiceAccountCredentials.fromJson(
-      jsonDecode(File(path).readAsStringSync()));
-  return clientViaServiceAccount(
-      credentials, ['https://www.googleapis.com/auth/cloud-platform']);
+  final credentials = ServiceAccountCredentials.fromJson(jsonDecode(File(path).readAsStringSync()));
+  return clientViaServiceAccount(credentials, ['https://www.googleapis.com/auth/cloud-platform']);
 }
 
 /// Reads releases through the Firebase App Distribution REST API using the
 /// deploy service account (needs the App Distribution Viewer or Admin role).
 class AppDistributionLookup implements LatestBuildLookup {
   AppDistributionLookup({AuthenticatedClientFactory? clientFactory, this.log})
-      : _clientFactory = clientFactory ?? _serviceAccountClient;
+    : _clientFactory = clientFactory ?? _serviceAccountClient;
 
   final AuthenticatedClientFactory _clientFactory;
   final void Function(String message)? log;
 
   @override
-  Future<int?> latestBuildNumber({
-    required String firebaseAppId,
-    required String? serviceAccountPath,
-  }) async {
+  Future<int?> latestBuildNumber({required String firebaseAppId, required String? serviceAccountPath}) async {
     // App id looks like 1:<project number>:android:<hash>.
     final parts = firebaseAppId.split(':');
     final projectNumber = parts.length > 1 ? parts[1] : '';
@@ -57,15 +48,17 @@ class AppDistributionLookup implements LatestBuildLookup {
       var highest = 0;
       String? pageToken;
       do {
-        final uri = Uri.https('firebaseappdistribution.googleapis.com',
-            '/v1/projects/$projectNumber/apps/$firebaseAppId/releases', {
-          'pageSize': '100',
-          if (pageToken != null) 'pageToken': pageToken,
-        });
+        final uri = Uri.https(
+          'firebaseappdistribution.googleapis.com',
+          '/v1/projects/$projectNumber/apps/$firebaseAppId/releases',
+          {'pageSize': '100', if (pageToken != null) 'pageToken': pageToken},
+        );
         final response = await client.get(uri);
         if (response.statusCode != 200) {
-          log?.call('App Distribution answered ${response.statusCode} '
-              '(needs the App Distribution Viewer or Admin role).');
+          log?.call(
+            'App Distribution answered ${response.statusCode} '
+            '(needs the App Distribution Viewer or Admin role).',
+          );
           return null;
         }
         final body = jsonDecode(response.body) as Map<String, Object?>;

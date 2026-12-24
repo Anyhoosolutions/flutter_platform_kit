@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 
 /// A single breadcrumb trail entry.
 class AnyhooBreadcrumbItem {
-  const AnyhooBreadcrumbItem({
-    required this.label,
-    this.onTap,
-  });
+  const AnyhooBreadcrumbItem({required this.label, this.onTap});
 
   final String label;
   final VoidCallback? onTap;
@@ -14,10 +11,7 @@ class AnyhooBreadcrumbItem {
 
 /// Horizontal breadcrumb trail. The last item is the current page.
 class AnyhooBreadcrumb extends StatelessWidget {
-  const AnyhooBreadcrumb({
-    super.key,
-    required this.items,
-  });
+  const AnyhooBreadcrumb({super.key, required this.items});
 
   final List<AnyhooBreadcrumbItem> items;
 
@@ -36,10 +30,7 @@ class AnyhooBreadcrumb extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: DesignTokens.spacingXs),
               child: Icon(Icons.chevron_right, size: 16, color: surface.outline),
             ),
-          _BreadcrumbLabel(
-            item: items[i],
-            isCurrent: i == items.length - 1,
-          ),
+          _BreadcrumbLabel(item: items[i], isCurrent: i == items.length - 1),
         ],
       ],
     );
@@ -47,10 +38,7 @@ class AnyhooBreadcrumb extends StatelessWidget {
 }
 
 class _BreadcrumbLabel extends StatelessWidget {
-  const _BreadcrumbLabel({
-    required this.item,
-    required this.isCurrent,
-  });
+  const _BreadcrumbLabel({required this.item, required this.isCurrent});
 
   final AnyhooBreadcrumbItem item;
   final bool isCurrent;

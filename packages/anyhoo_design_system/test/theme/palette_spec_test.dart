@@ -41,18 +41,12 @@ void main() {
 
   test('headline uses primary in light and inversePrimary in dark', () {
     expect(_spec().toAppColors().accent.headline, const Color(0xFF0066CC));
-    expect(
-      _spec(brightness: Brightness.dark).toAppColors().accent.headline,
-      const Color(0xFF9ECAFF),
-    );
+    expect(_spec(brightness: Brightness.dark).toAppColors().accent.headline, const Color(0xFF9ECAFF));
   });
 
   test('error container is stronger in dark than in light', () {
     final light = _spec().toAppColors().status.errorContainer;
-    final dark = _spec(brightness: Brightness.dark)
-        .toAppColors()
-        .status
-        .errorContainer;
+    final dark = _spec(brightness: Brightness.dark).toAppColors().status.errorContainer;
     expect(dark, isNot(light));
   });
 }

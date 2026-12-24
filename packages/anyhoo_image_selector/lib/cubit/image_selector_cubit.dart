@@ -17,7 +17,7 @@ class ImageSelectorCubit extends Cubit<ImageSelectorState> {
   final String? preselectedImage;
 
   ImageSelectorCubit({required this.stockAssetPaths, this.preselectedImage})
-      : super(ImageSelectorState(path: preselectedImage)) {
+    : super(ImageSelectorState(path: preselectedImage)) {
     _log.info('ImageSelectorCubit initialized with preselectedImage: $preselectedImage');
   }
 
@@ -37,43 +37,36 @@ class ImageSelectorCubit extends Cubit<ImageSelectorState> {
         if (kIsWeb) {
           // On web, read bytes from XFile
           final Uint8List imageBytes = await xFile.readAsBytes();
-          emit(ImageSelectorState(
-            selectedImage: imageBytes,
-            sourceType: sourceType,
-            isLoading: false,
-            mimeType: xFile.mimeType,
-          ));
+          emit(
+            ImageSelectorState(
+              selectedImage: imageBytes,
+              sourceType: sourceType,
+              isLoading: false,
+              mimeType: xFile.mimeType,
+            ),
+          );
         } else {
           // On mobile, store the File object
           final File file = File(xFile.path);
           _log.info('Mobile mime type from picker: ${xFile.mimeType}');
 
-          emit(ImageSelectorState(
-            selectedFile: file,
-            sourceType: sourceType,
-            isLoading: false,
-            mimeType: xFile.mimeType,
-          ));
+          emit(
+            ImageSelectorState(selectedFile: file, sourceType: sourceType, isLoading: false, mimeType: xFile.mimeType),
+          );
         }
       } else {
         // User cancelled the picker
         emit(state.copyWith(isLoading: false));
       }
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to pick image: $e',
-      ));
+      emit(state.copyWith(isLoading: false, errorMessage: 'Failed to pick image: $e'));
     }
   }
 
   // Handles stock photo selection
   void selectStockPhoto(String assetPath) {
     _log.info('selectStockPhoto called for assetPath: $assetPath');
-    emit(ImageSelectorState(
-      path: assetPath,
-      sourceType: ImageSourceType.stock,
-    ));
+    emit(ImageSelectorState(path: assetPath, sourceType: ImageSourceType.stock));
   }
 
   void clearSelection() {
@@ -86,7 +79,8 @@ class ImageSelectorCubit extends Cubit<ImageSelectorState> {
     _log.info('updatePreselectedImage called with: $newPreselectedImage');
     if (newPreselectedImage != preselectedImage) {
       // Only update if no user selection has been made (state still matches initial state)
-      final isInitialState = state.path == preselectedImage &&
+      final isInitialState =
+          state.path == preselectedImage &&
           state.selectedFile == null &&
           state.selectedImage == null &&
           state.sourceType == ImageSourceType.none;

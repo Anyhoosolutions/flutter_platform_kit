@@ -18,12 +18,7 @@ void main() {
     ('1.5.0', '1.3.0', '1.5.0', allowed),
     ('1.4.0+46', '1.4.0', null, allowed), // build metadata ignored
     ('1.3.0+99', '1.4.0', null, required),
-    (
-      '1.4.0-beta.1',
-      '1.4.0',
-      null,
-      allowed,
-    ), // pre-release counts as its release
+    ('1.4.0-beta.1', '1.4.0', null, allowed), // pre-release counts as its release
     ('1.4.0', '1.4.0-beta', null, allowed),
     (' 1.4.0 ', ' 1.4.0 ', null, allowed), // whitespace
     (' 1.3.0 ', ' 1.4.0 ', null, required),
@@ -39,12 +34,7 @@ void main() {
     ('1.0.0', '-1.0.0', null, allowed),
     ('1.0.0', '1.0.0.0', null, allowed),
     ('1.0.0', '99999999999999999999.0.0', null, allowed),
-    (
-      '1.0.0',
-      'banana',
-      '2.0.0',
-      recommended,
-    ), // bad min does not hide a good recommended
+    ('1.0.0', 'banana', '2.0.0', recommended), // bad min does not hide a good recommended
     ('1.0.0', '2.0.0', 'banana', required),
     // Dev and unparsable builds are never blocked.
     ('dev', '99.0.0', '99.0.0', allowed),
@@ -54,10 +44,7 @@ void main() {
 
   for (final (current, min, rec, expected) in cases) {
     test('current "$current", min "$min", recommended "$rec" -> $expected', () {
-      expect(
-        decideVersionGate(current: current, min: min, recommended: rec),
-        expected,
-      );
+      expect(decideVersionGate(current: current, min: min, recommended: rec), expected);
     });
   }
 

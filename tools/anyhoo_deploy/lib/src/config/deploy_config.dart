@@ -96,11 +96,7 @@ class MacosTestflightConfig {
 const String defaultMacosTestflightConfiguration = 'Release';
 
 class MacosConfig {
-  const MacosConfig({
-    this.flavor,
-    this.installDir = defaultMacosInstallDir,
-    this.buildArgs = const [],
-  });
+  const MacosConfig({this.flavor, this.installDir = defaultMacosInstallDir, this.buildArgs = const []});
 
   /// Xcode scheme / build-configuration suffix; null builds without
   /// `--flavor`. Give each flavor its own bundle id and product name there so
@@ -168,16 +164,16 @@ class FlavorConfig {
   final RemoteConfigSettings? remoteConfig;
 
   bool supports(DeployTarget target) => switch (target) {
-        DeployTarget.android => android != null,
-        DeployTarget.ios => ios != null,
-        DeployTarget.testflight => testflight != null,
-        DeployTarget.macosTestflight => macosTestflight != null,
-        DeployTarget.macos => macos != null,
-        DeployTarget.web => web != null,
-        DeployTarget.remoteconfig => remoteConfig != null,
-        // Project-level targets exist for every flavor's Firebase project.
-        DeployTarget.backend || DeployTarget.widgetbook => true,
-      };
+    DeployTarget.android => android != null,
+    DeployTarget.ios => ios != null,
+    DeployTarget.testflight => testflight != null,
+    DeployTarget.macosTestflight => macosTestflight != null,
+    DeployTarget.macos => macos != null,
+    DeployTarget.web => web != null,
+    DeployTarget.remoteconfig => remoteConfig != null,
+    // Project-level targets exist for every flavor's Firebase project.
+    DeployTarget.backend || DeployTarget.widgetbook => true,
+  };
 }
 
 /// One Firebase Functions codebase (a `functions[].source` in firebase.json).
@@ -216,10 +212,7 @@ class BackendConfig {
 }
 
 class WidgetbookConfig {
-  const WidgetbookConfig({
-    this.directory = 'widgetbook',
-    required this.hostingTarget,
-  });
+  const WidgetbookConfig({this.directory = 'widgetbook', required this.hostingTarget});
 
   final String directory;
   final String hostingTarget;
@@ -236,8 +229,7 @@ class TagDeploy {
   String toString() => '${target.name}:$flavor';
 
   @override
-  bool operator ==(Object other) =>
-      other is TagDeploy && other.target == target && other.flavor == flavor;
+  bool operator ==(Object other) => other is TagDeploy && other.target == target && other.flavor == flavor;
 
   @override
   int get hashCode => Object.hash(target, flavor);
@@ -318,8 +310,7 @@ class DeployConfig {
     final key = (name == null || name.isEmpty) ? defaultFlavor : name;
     final found = flavors[key];
     if (found == null) {
-      throw ArgumentError(
-          "Unknown flavor '$key'. Available: ${flavors.keys.join(', ')}");
+      throw ArgumentError("Unknown flavor '$key'. Available: ${flavors.keys.join(', ')}");
     }
     return found;
   }
@@ -343,13 +334,16 @@ class DeployConfig {
       throw ConfigException([ConfigIssue('', 'not valid YAML: ${e.message}')]);
     }
     final issues = <ConfigIssue>[];
-    final root =
-        ConfigReader('', doc, issues, allowPlaceholders: allowPlaceholders);
+    final root = ConfigReader('', doc, issues, allowPlaceholders: allowPlaceholders);
 
     final schema = root.integer('schema_version', required: true);
     if (schema != null && schema != supportedSchemaVersion) {
-      issues.add(ConfigIssue('schema_version',
-          'is $schema but this tool understands $supportedSchemaVersion; upgrade anyhoo_deploy'));
+      issues.add(
+        ConfigIssue(
+          'schema_version',
+          'is $schema but this tool understands $supportedSchemaVersion; upgrade anyhoo_deploy',
+        ),
+      );
     }
     final appDirectory = root.string('app_directory', fallback: '.')!;
 
@@ -364,8 +358,7 @@ class DeployConfig {
       flutter.finish();
     }
     final beforeBuild = root.stringList('before_build');
-    final githubDeployments =
-        root.boolean('github_deployments', fallback: true);
+    final githubDeployments = root.boolean('github_deployments', fallback: true);
 
     final secretsReader = root.map('secrets');
     var secrets = const SecretsConfig();
@@ -373,8 +366,7 @@ class DeployConfig {
       secrets = SecretsConfig(
         serviceAccountPath: secretsReader.string('service_account_path'),
         decrypt: secretsReader.boolean('decrypt', fallback: true),
-        configFile: secretsReader.string('config_file',
-            fallback: defaultSecretsConfigFile)!,
+        configFile: secretsReader.string('config_file', fallback: defaultSecretsConfigFile)!,
         ageKeyFile: secretsReader.string('age_key_file'),
       );
       secretsReader.finish();
@@ -392,11 +384,9 @@ class DeployConfig {
       }
     }
 
-    final defaultFlavor = root.string('default_flavor') ??
-        (flavors.isEmpty ? '' : flavors.keys.first);
+    final defaultFlavor = root.string('default_flavor') ?? (flavors.isEmpty ? '' : flavors.keys.first);
     if (flavors.isNotEmpty && !flavors.containsKey(defaultFlavor)) {
-      issues.add(ConfigIssue('default_flavor',
-          "'$defaultFlavor' is not one of: ${flavors.keys.join(', ')}"));
+      issues.add(ConfigIssue('default_flavor', "'$defaultFlavor' is not one of: ${flavors.keys.join(', ')}"));
     }
 
     BackendConfig? backend;
@@ -410,14 +400,11 @@ class DeployConfig {
         final build = f.string('build');
         f.finish();
         if (path != null) {
-          codebases.add(
-              FunctionsCodebase(path: path, install: install, build: build));
+          codebases.add(FunctionsCodebase(path: path, install: install, build: build));
         }
       }
       backend = BackendConfig(
-        products: products.isEmpty
-            ? const ['functions', 'firestore', 'storage']
-            : products,
+        products: products.isEmpty ? const ['functions', 'firestore', 'storage'] : products,
         experiments: backendReader.stringList('experiments'),
         functions: codebases,
         stampFile: backendReader.string('stamp_file'),
@@ -441,46 +428,57 @@ class DeployConfig {
       final parts = raw.split(':');
       final target = parts.length == 2 ? DeployTarget.tryParse(parts[0]) : null;
       if (target == null || parts[1].isEmpty) {
-        issues.add(ConfigIssue(
+        issues.add(
+          ConfigIssue(
             'tag_deploys',
             "'$raw' must look like 'android:prod' (target:flavor)."
-                '${parts.length == 2 ? DeployTarget.didYouMean(parts[0]) : ''}'));
+                '${parts.length == 2 ? DeployTarget.didYouMean(parts[0]) : ''}',
+          ),
+        );
         continue;
       }
       final flavor = flavors[parts[1]];
       if (flavors.isNotEmpty && flavor == null) {
-        issues.add(ConfigIssue(
-            'tag_deploys', "'$raw' names unknown flavor '${parts[1]}'"));
+        issues.add(ConfigIssue('tag_deploys', "'$raw' names unknown flavor '${parts[1]}'"));
         continue;
       }
       if (target == DeployTarget.testflight) {
-        issues.add(ConfigIssue('tag_deploys',
-            "'$raw': testflight is local only for now. Run `anyhoo_deploy release -t testflight --build-number N` on a Mac."));
+        issues.add(
+          ConfigIssue(
+            'tag_deploys',
+            "'$raw': testflight is local only for now. Run `anyhoo_deploy release -t testflight --build-number N` on a Mac.",
+          ),
+        );
         continue;
       }
       if (target == DeployTarget.macosTestflight) {
-        issues.add(ConfigIssue('tag_deploys',
-            "'$raw': macosTestflight is local only for now. Run `anyhoo_deploy release -t macosTestflight` on a Mac."));
+        issues.add(
+          ConfigIssue(
+            'tag_deploys',
+            "'$raw': macosTestflight is local only for now. Run `anyhoo_deploy release -t macosTestflight` on a Mac.",
+          ),
+        );
         continue;
       }
       if (target == DeployTarget.macos) {
-        issues.add(ConfigIssue('tag_deploys',
-            "'$raw': macos installs onto the machine running the tool, so it cannot be a tag deploy. Run `anyhoo_deploy release -t macos` locally."));
+        issues.add(
+          ConfigIssue(
+            'tag_deploys',
+            "'$raw': macos installs onto the machine running the tool, so it cannot be a tag deploy. Run `anyhoo_deploy release -t macos` locally.",
+          ),
+        );
         continue;
       }
       if (flavor != null && !flavor.supports(target)) {
-        issues.add(ConfigIssue('tag_deploys',
-            "'$raw': flavor '${flavor.name}' has no ${target.name} section"));
+        issues.add(ConfigIssue('tag_deploys', "'$raw': flavor '${flavor.name}' has no ${target.name} section"));
         continue;
       }
       if (target == DeployTarget.backend && backend == null) {
-        issues
-            .add(ConfigIssue('tag_deploys', "'$raw' needs a backend: section"));
+        issues.add(ConfigIssue('tag_deploys', "'$raw' needs a backend: section"));
         continue;
       }
       if (target == DeployTarget.widgetbook && widgetbook == null) {
-        issues.add(
-            ConfigIssue('tag_deploys', "'$raw' needs a widgetbook: section"));
+        issues.add(ConfigIssue('tag_deploys', "'$raw' needs a widgetbook: section"));
         continue;
       }
       tagDeploys.add(TagDeploy(target, parts[1]));
@@ -506,8 +504,7 @@ class DeployConfig {
     );
   }
 
-  static FlavorConfig? _readFlavor(
-      String name, ConfigReader? r, List<ConfigIssue> issues) {
+  static FlavorConfig? _readFlavor(String name, ConfigReader? r, List<ConfigIssue> issues) {
     if (r == null) {
       issues.add(ConfigIssue('flavors.$name', 'expected a mapping'));
       return null;
@@ -553,8 +550,7 @@ class DeployConfig {
       for (final entry in tf.stringList('build_env')) {
         final eq = entry.indexOf('=');
         if (eq <= 0) {
-          issues.add(ConfigIssue('flavors.$name.testflight.build_env',
-              "'$entry' must look like KEY=value."));
+          issues.add(ConfigIssue('flavors.$name.testflight.build_env', "'$entry' must look like KEY=value."));
           continue;
         }
         env[entry.substring(0, eq)] = entry.substring(eq + 1);
@@ -579,8 +575,7 @@ class DeployConfig {
         exportOptionsPlist: plist ?? '',
         flavor: mt.string('flavor'),
         scheme: mt.string('scheme'),
-        configuration: mt.string('configuration',
-            fallback: defaultMacosTestflightConfiguration)!,
+        configuration: mt.string('configuration', fallback: defaultMacosTestflightConfiguration)!,
         buildArgs: mt.stringList('build_args'),
       );
       mt.finish();
@@ -601,18 +596,13 @@ class DeployConfig {
     final w = r.map('web');
     if (w != null) {
       final hosting = w.string('hosting_target', required: true);
-      web = WebConfig(
-        hostingTarget: hosting ?? '',
-        buildArgs: w.stringList('build_args'),
-      );
+      web = WebConfig(hostingTarget: hosting ?? '', buildArgs: w.stringList('build_args'));
       w.finish();
     }
     RemoteConfigSettings? remoteConfig;
     final rc = r.map('remoteconfig', presentIfEmpty: true);
     if (rc != null) {
-      remoteConfig = RemoteConfigSettings(
-          template:
-              rc.string('template', fallback: defaultRemoteConfigTemplate)!);
+      remoteConfig = RemoteConfigSettings(template: rc.string('template', fallback: defaultRemoteConfigTemplate)!);
       rc.finish();
     }
     r.finish();

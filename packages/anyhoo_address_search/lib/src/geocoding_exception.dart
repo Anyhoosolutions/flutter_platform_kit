@@ -25,16 +25,10 @@ class GeocodingException implements Exception {
     final message = _errorFrom(body);
     return switch (statusCode) {
       401 => GeocodingException(GeocodingFailure.unauthenticated, message),
-      429 when _reasonFrom(body) == 'disabled' => GeocodingException(
-        GeocodingFailure.globalQuota,
-        message,
-      ),
+      429 when _reasonFrom(body) == 'disabled' => GeocodingException(GeocodingFailure.globalQuota, message),
       429 => GeocodingException(GeocodingFailure.userQuota, message),
       503 => GeocodingException(GeocodingFailure.globalQuota, message),
-      _ => GeocodingException(
-        GeocodingFailure.failed,
-        message ?? 'HTTP $statusCode',
-      ),
+      _ => GeocodingException(GeocodingFailure.failed, message ?? 'HTTP $statusCode'),
     };
   }
 

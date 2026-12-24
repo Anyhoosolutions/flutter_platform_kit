@@ -4,10 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'screenshot_surface_config.dart';
 
 /// Sets surface size, DPR, and platform brightness before you pump widgets.
-Future<void> prepareScreenshotSurface(
-  WidgetTester tester,
-  ScreenshotSurfaceConfig config,
-) async {
+Future<void> prepareScreenshotSurface(WidgetTester tester, ScreenshotSurfaceConfig config) async {
   final binding = tester.binding;
 
   tester.view.devicePixelRatio = config.devicePixelRatio;
@@ -31,8 +28,6 @@ Widget screenshotAppShell({
     theme: light ?? ThemeData.light(useMaterial3: true),
     darkTheme: dark ?? ThemeData.dark(useMaterial3: true),
     themeMode: config.themeMode,
-    home: Scaffold(
-      body: Center(child: child),
-    ),
+    home: Scaffold(body: Center(child: child)),
   );
 }

@@ -1,3 +1,6 @@
+formatter:
+  page_width: 120
+
 analyzer:
   exclude:
     - build/**
@@ -7,4 +10,6 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
 include: package:flutter_lints/flutter.yaml

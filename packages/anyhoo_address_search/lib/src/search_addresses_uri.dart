@@ -15,12 +15,7 @@ Uri? searchAddressesUri({
   String host = '127.0.0.1',
 }) {
   if (useEmulator) {
-    return Uri(
-      scheme: 'http',
-      host: host,
-      port: emulatorPort,
-      path: '/$emulatorProjectId/$_region/$_functionName',
-    );
+    return Uri(scheme: 'http', host: host, port: emulatorPort, path: '/$emulatorProjectId/$_region/$_functionName');
   }
   final url = deployedUrl.trim();
   return url.isEmpty ? null : Uri.parse(url);

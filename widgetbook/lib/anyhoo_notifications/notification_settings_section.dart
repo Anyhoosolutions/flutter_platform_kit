@@ -25,10 +25,7 @@ Widget build(BuildContext context) {
   );
 
   // A new story state per knob value, since the cubit loads once.
-  return WrapInMocksHelper().wrapInMocks(
-    context,
-    _Story(key: ValueKey(status), status: status),
-  );
+  return WrapInMocksHelper().wrapInMocks(context, _Story(key: ValueKey(status), status: status));
 }
 
 class _Story extends StatefulWidget {
@@ -81,13 +78,11 @@ class _StoryState extends State<_Story> {
             title: 'Notifications',
             masterLabel: 'Push notifications',
             categoriesHeading: 'Notify me about',
-            deniedMessage:
-                'Notifications are turned off for this app in the system settings.',
+            deniedMessage: 'Notifications are turned off for this app in the system settings.',
             openSystemSettings: 'Open settings',
             errorMessage: 'Could not save your choice',
           ),
-          categoryLabel: (category) =>
-              category.id == 'reminders' ? 'Reminders' : 'New trainings',
+          categoryLabel: (category) => category.id == 'reminders' ? 'Reminders' : 'New trainings',
         ),
       ),
     );

@@ -16,10 +16,7 @@ void main() {
     });
 
     test('optional fields default to empty', () {
-      final settings = CollaborationSettings.fromJson({
-        'isCollaborative': false,
-        'roles': <String, dynamic>{},
-      });
+      final settings = CollaborationSettings.fromJson({'isCollaborative': false, 'roles': <String, dynamic>{}});
       expect(settings.blockedUserIds, isEmpty);
       expect(settings.grantedBy, isEmpty);
     });
@@ -50,23 +47,14 @@ void main() {
     });
 
     test('always writes isCollaborative', () {
-      final json = const CollaborationSettings(
-        isCollaborative: true,
-        roles: {},
-      ).toJson();
+      final json = const CollaborationSettings(isCollaborative: true, roles: {}).toJson();
       expect(json['isCollaborative'], isTrue);
       expect(json.containsKey('isShared'), isFalse);
     });
 
     test('paths', () {
-      expect(
-        collaborationSettingsPath('recipes', 'r1'),
-        'recipes/r1/collaboration/info',
-      );
-      expect(
-        collaborationSettingsCollection('recipes', 'r1'),
-        'recipes/r1/collaboration',
-      );
+      expect(collaborationSettingsPath('recipes', 'r1'), 'recipes/r1/collaboration/info');
+      expect(collaborationSettingsCollection('recipes', 'r1'), 'recipes/r1/collaboration');
     });
   });
 
@@ -92,11 +80,7 @@ void main() {
         targetDocId: 'd1',
         targetCollection: 'recipes',
         permission: CollaborationRole.editor,
-        previewData: const PreviewData(
-          title: 'T',
-          description: 'D',
-          ownerDisplayName: 'O',
-        ),
+        previewData: const PreviewData(title: 'T', description: 'D', ownerDisplayName: 'O'),
         createdById: 'u1',
         expiresAt: DateTime.utc(2030),
         isSingleUse: false,

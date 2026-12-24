@@ -71,8 +71,7 @@ class CopySharedModelsToDocs {
     final buf = StringBuffer();
     buf.writeln('# Shared Models');
     buf.writeln();
-    buf.writeln(
-        'Dart model definitions extracted from freezed shared models (no @freezed, part, with, or fromJson). ');
+    buf.writeln('Dart model definitions extracted from freezed shared models (no @freezed, part, with, or fromJson). ');
     buf.writeln('Use these as a reference for backend and frontend contracts.');
     buf.writeln();
 

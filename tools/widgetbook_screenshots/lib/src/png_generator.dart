@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:math' as math;
+
 import 'package:image/image.dart' as img;
 import 'package:image/image.dart' show arial14;
 import 'package:logging/logging.dart';
@@ -35,10 +36,7 @@ class PngGenerator {
       final dimensions = layout.getDimensions();
       _logger.info('Dimensions: ${dimensions.$1}x${dimensions.$2}');
       _logger.info('Creating canvas...');
-      final canvas = img.Image(
-        width: dimensions.$1,
-        height: dimensions.$2,
-      );
+      final canvas = img.Image(width: dimensions.$1, height: dimensions.$2);
       _logger.info('Canvas created');
 
       // Fill background
@@ -107,12 +105,7 @@ class PngGenerator {
         );
 
         // Draw screenshot on canvas
-        img.compositeImage(
-          canvas,
-          screenshot,
-          dstX: node.x,
-          dstY: node.y,
-        );
+        img.compositeImage(canvas, screenshot, dstX: node.x, dstY: node.y);
 
         // Draw title text below the screenshot
         _drawText(
@@ -138,14 +131,7 @@ class PngGenerator {
 
       // Draw text using drawString function
       // Signature: drawString(image, string, {required font, x, y, color, ...})
-      img.drawString(
-        canvas,
-        text,
-        font: arial14,
-        x: textX,
-        y: y,
-        color: textColor,
-      );
+      img.drawString(canvas, text, font: arial14, x: textX, y: y, color: textColor);
     } catch (e) {
       _logger.warning('Error drawing text "$text": $e');
     }
@@ -287,7 +273,12 @@ class PngGenerator {
 
     // 4. Rounded corner: horizontal to up (turning left to up)
     _drawArcRightToTop(
-        canvas, horizontalEndX.toDouble(), downY.toDouble(), endX.toDouble(), verticalUpStartY.toDouble());
+      canvas,
+      horizontalEndX.toDouble(),
+      downY.toDouble(),
+      endX.toDouble(),
+      verticalUpStartY.toDouble(),
+    );
 
     // 5. Vertical up to end
     _drawLine(canvas, endX, verticalUpStartY.round(), endX, endY, arrowThickness);
@@ -298,13 +289,7 @@ class PngGenerator {
 
   /// Draws a 90-degree quarter circle arc from 0° (pointing right) to 270° (pointing up)
   /// Calculates the center and radius from the start and end positions
-  void _drawArcTopToLeft(
-    img.Image canvas,
-    double startX,
-    double startY,
-    double endX,
-    double endY,
-  ) {
+  void _drawArcTopToLeft(img.Image canvas, double startX, double startY, double endX, double endY) {
     final color = img.ColorRgb8(arrowColorR, arrowColorG, arrowColorB);
 
     // For an arc from 0° to 270°:
@@ -340,27 +325,13 @@ class PngGenerator {
       final x2 = (centerX + radius * math.cos(angle2)).round();
       final y2 = (centerY + radius * math.sin(angle2)).round();
 
-      img.drawLine(
-        canvas,
-        x1: x1,
-        y1: y1,
-        x2: x2,
-        y2: y2,
-        color: color,
-        thickness: arrowThickness.toDouble(),
-      );
+      img.drawLine(canvas, x1: x1, y1: y1, x2: x2, y2: y2, color: color, thickness: arrowThickness.toDouble());
     }
   }
 
   /// Draws a 90-degree quarter circle arc from 270° (pointing down/bottom) to 180° (pointing left)
   /// Calculates the center and radius from the start and end positions
-  void _drawArcRightToTop(
-    img.Image canvas,
-    double startX,
-    double startY,
-    double endX,
-    double endY,
-  ) {
+  void _drawArcRightToTop(img.Image canvas, double startX, double startY, double endX, double endY) {
     final color = img.ColorRgb8(arrowColorR, arrowColorG, arrowColorB);
 
     // For an arc from 270° (bottom) to 180° (left):
@@ -401,47 +372,18 @@ class PngGenerator {
       final x2 = (centerX + radius * math.cos(angle2)).round();
       final y2 = (centerY - radius * math.sin(angle2)).round(); // Negate for screen coords
 
-      img.drawLine(
-        canvas,
-        x1: x1,
-        y1: y1,
-        x2: x2,
-        y2: y2,
-        color: color,
-        thickness: arrowThickness.toDouble(),
-      );
+      img.drawLine(canvas, x1: x1, y1: y1, x2: x2, y2: y2, color: color, thickness: arrowThickness.toDouble());
     }
   }
 
-  void _drawLine(
-    img.Image canvas,
-    int x1,
-    int y1,
-    int x2,
-    int y2,
-    int thickness,
-  ) {
+  void _drawLine(img.Image canvas, int x1, int y1, int x2, int y2, int thickness) {
     final color = img.ColorRgb8(arrowColorR, arrowColorG, arrowColorB);
 
     // Use image library's drawLine with named parameters
-    img.drawLine(
-      canvas,
-      x1: x1,
-      y1: y1,
-      x2: x2,
-      y2: y2,
-      color: color,
-      thickness: thickness.toDouble(),
-    );
+    img.drawLine(canvas, x1: x1, y1: y1, x2: x2, y2: y2, color: color, thickness: thickness.toDouble());
   }
 
-  void _drawArrowhead(
-    img.Image canvas,
-    int x,
-    int y,
-    int fromX,
-    int fromY,
-  ) {
+  void _drawArrowhead(img.Image canvas, int x, int y, int fromX, int fromY) {
     final color = img.ColorRgb8(arrowColorR, arrowColorG, arrowColorB);
 
     // Calculate angle from start point towards end point (where arrowhead is)
@@ -460,23 +402,7 @@ class PngGenerator {
     final arrowY2 = (y + arrowHeadSize * math.sin(arrowAngle2)).round();
 
     // Draw arrowhead lines
-    img.drawLine(
-      canvas,
-      x1: x,
-      y1: y,
-      x2: arrowX1,
-      y2: arrowY1,
-      color: color,
-      thickness: arrowThickness.toDouble(),
-    );
-    img.drawLine(
-      canvas,
-      x1: x,
-      y1: y,
-      x2: arrowX2,
-      y2: arrowY2,
-      color: color,
-      thickness: arrowThickness.toDouble(),
-    );
+    img.drawLine(canvas, x1: x, y1: y, x2: arrowX1, y2: arrowY1, color: color, thickness: arrowThickness.toDouble());
+    img.drawLine(canvas, x1: x, y1: y, x2: arrowX2, y2: arrowY2, color: color, thickness: arrowThickness.toDouble());
   }
 }

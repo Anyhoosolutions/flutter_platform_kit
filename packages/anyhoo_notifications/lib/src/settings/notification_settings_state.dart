@@ -53,6 +53,5 @@ class NotificationSettingsState {
       other.hasError == hasError;
 
   @override
-  int get hashCode =>
-      Object.hash(isLoading, status, deviceEnabled, preferences, hasError);
+  int get hashCode => Object.hash(isLoading, status, deviceEnabled, preferences, hasError);
 }

@@ -14,15 +14,12 @@ sealed class UserGroup with _$UserGroup {
     @Default(null) String? groupRef,
     required String title,
     @Default(null) String? description,
-    @JsonKey(fromJson: fromDateTime, toJson: toDateTime)
-    required DateTime createdAt,
-    @JsonKey(fromJson: fromDateTime, toJson: toDateTime)
-    required DateTime updatedAt,
+    @JsonKey(fromJson: fromDateTime, toJson: toDateTime) required DateTime createdAt,
+    @JsonKey(fromJson: fromDateTime, toJson: toDateTime) required DateTime updatedAt,
     @Default([]) List<RecipeShort> recipes,
   }) = _UserGroup;
 
-  factory UserGroup.fromJson(Map<String, Object?> json) =>
-      _$UserGroupFromJson(json);
+  factory UserGroup.fromJson(Map<String, Object?> json) => _$UserGroupFromJson(json);
 }
 
 DateTime fromDateTime(Timestamp dateTime) => dateTime.toDate();

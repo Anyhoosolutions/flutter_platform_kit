@@ -5,11 +5,7 @@ part 'anyhoo_auth_state.freezed.dart';
 
 @freezed
 abstract class AnyhooAuthState<T extends AnyhooUser> with _$AnyhooAuthState<T> {
-  const factory AnyhooAuthState({
-    T? user,
-    @Default(false) bool isLoading,
-    String? errorMessage,
-  }) = _AnyhooAuthState<T>;
+  const factory AnyhooAuthState({T? user, @Default(false) bool isLoading, String? errorMessage}) = _AnyhooAuthState<T>;
 
   const AnyhooAuthState._();
 

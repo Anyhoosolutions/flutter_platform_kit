@@ -38,14 +38,9 @@ class CollaborationCubit extends Cubit<CollaborationState> {
   final Map<(DocumentId, CollaborationRole), InviteCode?> _inviteCodes = {};
 
   Future<void> loadCollaborationSettings(CollaborativeDocument document) async {
-    emit(
-      CollaborationState(isLoading: true, isCollaborated: state.isCollaborated),
-    );
-    final settings = await collaborativeDocumentRepository
-        .getCollaborationSettings(document.collection, document.id);
-    emit(
-      CollaborationState(isCollaborated: settings?.isCollaborative ?? false),
-    );
+    emit(CollaborationState(isLoading: true, isCollaborated: state.isCollaborated));
+    final settings = await collaborativeDocumentRepository.getCollaborationSettings(document.collection, document.id);
+    emit(CollaborationState(isCollaborated: settings?.isCollaborative ?? false));
   }
 
   /// Makes (or reuses) an invite code for [role] and emits a `linkCreated` state.
@@ -56,20 +51,14 @@ class CollaborationCubit extends Cubit<CollaborationState> {
     CollaborationAction action, {
     PublicProfile? profile,
   }) async {
-    emit(
-      CollaborationState(isLoading: true, isCollaborated: state.isCollaborated),
-    );
+    emit(CollaborationState(isLoading: true, isCollaborated: state.isCollaborated));
 
     var code = _inviteCodes[(document.id, role)];
 
     code = switch (_checkCode(code)) {
       CollaborationCodeStatus.none => await _createNewCode(document, role),
       CollaborationCodeStatus.expired => await _createNewCode(document, role),
-      CollaborationCodeStatus.shortlived => await _updateCode(
-        document.collection,
-        document.id,
-        code!,
-      ),
+      CollaborationCodeStatus.shortlived => await _updateCode(document.collection, document.id, code!),
       CollaborationCodeStatus.valid => code,
     };
 
@@ -86,18 +75,10 @@ class CollaborationCubit extends Cubit<CollaborationState> {
 
     await _publishPublicProfile(profile);
 
-    emit(
-      CollaborationState(
-        data: CollaborationStateData.linkCreated(link.toString(), action),
-        isCollaborated: true,
-      ),
-    );
+    emit(CollaborationState(data: CollaborationStateData.linkCreated(link.toString(), action), isCollaborated: true));
   }
 
-  Future<InviteCode> _createNewCode(
-    CollaborativeDocument document,
-    CollaborationRole role,
-  ) async {
+  Future<InviteCode> _createNewCode(CollaborativeDocument document, CollaborationRole role) async {
     final now = DateTime.now();
     final inviteCode = InviteCode(
       code: AnyhooStringUtils.generateRandomString(6),
@@ -122,18 +103,11 @@ class CollaborationCubit extends Cubit<CollaborationState> {
     return inviteCode;
   }
 
-  Future<InviteCode> _updateCode(
-    String collection,
-    String documentId,
-    InviteCode code,
-  ) async {
+  Future<InviteCode> _updateCode(String collection, String documentId, InviteCode code) async {
     _setItemToCollaborative(collection, documentId);
 
     return inviteCodeRepository.updateInviteCode(
-      code.copyWith(
-        expiresAt: DateTime.now().add(expiryTime),
-        updatedAt: DateTime.now(),
-      ),
+      code.copyWith(expiresAt: DateTime.now().add(expiryTime), updatedAt: DateTime.now()),
     );
   }
 
@@ -163,18 +137,10 @@ class CollaborationCubit extends Cubit<CollaborationState> {
   }
 
   void _setItemToCollaborative(String collection, String documentId) {
-    collaborativeDocumentRepository.setCollaborative(
-      collection,
-      documentId,
-      true,
-    );
+    collaborativeDocumentRepository.setCollaborative(collection, documentId, true);
   }
 
   void changeCollaborationStatus(CollaborativeDocument document, bool value) {
-    collaborativeDocumentRepository.setCollaborative(
-      document.collection,
-      document.id,
-      value,
-    );
+    collaborativeDocumentRepository.setCollaborative(document.collection, document.id, value);
   }
 }

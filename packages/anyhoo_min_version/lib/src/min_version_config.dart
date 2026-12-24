@@ -46,10 +46,7 @@ class MinVersionConfig {
   const MinVersionConfig({this.min, this.recommended, this.updateUrl});
 
   /// Reads the values. Blank strings become null.
-  factory MinVersionConfig.fromValues(
-    Map<String, String> values, {
-    required MinVersionPlatform platform,
-  }) {
+  factory MinVersionConfig.fromValues(Map<String, String> values, {required MinVersionPlatform platform}) {
     String? read(String key) {
       final value = values[key]?.trim();
       return value == null || value.isEmpty ? null : value;

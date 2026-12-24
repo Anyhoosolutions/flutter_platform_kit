@@ -18,9 +18,7 @@ class FirestoreInviteCodeRepository implements InviteCodeRepository {
 
   @override
   Future<InviteCode?> createInviteCode(InviteCode inviteCode) async {
-    _log.info(
-      'createInviteCode: ${inviteCode.code} for ${inviteCode.targetCollection}/${inviteCode.targetDocId}',
-    );
+    _log.info('createInviteCode: ${inviteCode.code} for ${inviteCode.targetCollection}/${inviteCode.targetDocId}');
     final code = await _firestoreService.addDocument(
       path: 'inviteCodes',
       data: inviteCode.toJson(),
@@ -32,11 +30,7 @@ class FirestoreInviteCodeRepository implements InviteCodeRepository {
   @override
   Future<InviteCode> updateInviteCode(InviteCode inviteCode) async {
     final updated = inviteCode.copyWith(updatedAt: DateTime.now().toUtc());
-    await _firestoreService.updateDocument(
-      'inviteCodes',
-      inviteCode.code,
-      updated.toJson(),
-    );
+    await _firestoreService.updateDocument('inviteCodes', inviteCode.code, updated.toJson());
     return updated;
   }
 
@@ -46,10 +40,7 @@ class FirestoreInviteCodeRepository implements InviteCodeRepository {
   }
 
   @override
-  Future<void> acceptInvite(
-    InviteCode inviteCode,
-    InviteAcceptance accept,
-  ) async {
+  Future<void> acceptInvite(InviteCode inviteCode, InviteAcceptance accept) async {
     const path = 'inviteAcceptances';
     final docId = '${inviteCode.code}-${accept.userId.trim()}';
 
@@ -61,23 +52,13 @@ class FirestoreInviteCodeRepository implements InviteCodeRepository {
       await _firestoreService.deleteDocument(path, docId);
     }
 
-    await _firestoreService.addDocument(
-      path: path,
-      data: accept.toJson(),
-      docId: docId,
-      idFields: {'id': ''},
-    );
+    await _firestoreService.addDocument(path: path, data: accept.toJson(), docId: docId, idFields: {'id': ''});
   }
 
   @override
-  Future<InviteAcceptance?> getInviteAccept(
-    InviteCode inviteCode,
-    UserId userId,
-  ) async {
+  Future<InviteAcceptance?> getInviteAccept(InviteCode inviteCode, UserId userId) async {
     final docId = '${inviteCode.code}-${userId.trim()}';
-    final acceptDoc = await _firestoreService.getDocument(
-      'inviteAcceptances/$docId',
-    );
+    final acceptDoc = await _firestoreService.getDocument('inviteAcceptances/$docId');
     return acceptDoc != null ? InviteAcceptance.fromJson(acceptDoc) : null;
   }
 }

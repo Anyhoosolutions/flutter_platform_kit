@@ -5,20 +5,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'loadable_shimmer.dart';
 import 'loadable_state.dart';
 
-typedef StateSuccessBuilder<
-  B extends StateStreamable<S>,
-  S extends LoadableState<T>,
-  T
-> = Widget Function(BuildContext context, T data, B bloc);
+typedef StateSuccessBuilder<B extends StateStreamable<S>, S extends LoadableState<T>, T> = Widget Function(
+  BuildContext context,
+  T data,
+  B bloc,
+);
 
-class StateSwitcher<B extends StateStreamable<S>, S extends LoadableState<T>, T>
-    extends StatelessWidget {
-  const StateSwitcher({
-    required this.successBuilder,
-    required this.skeleton,
-    this.emptyBuilder,
-    super.key,
-  });
+class StateSwitcher<B extends StateStreamable<S>, S extends LoadableState<T>, T> extends StatelessWidget {
+  const StateSwitcher({required this.successBuilder, required this.skeleton, this.emptyBuilder, super.key});
 
   final StateSuccessBuilder<B, S, T> successBuilder;
   final Widget skeleton;
