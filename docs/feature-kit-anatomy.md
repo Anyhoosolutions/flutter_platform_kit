@@ -1,0 +1,234 @@
+# Feature kit anatomy
+
+How Anyhoo apps are put together from a shared foundation, reusable **feature kits**, and a thin
+app-specific **domain**. Goal: a new app is the starter template plus its business logic, nothing else.
+
+> See also the app audit in the anyhoocentral repo (`docs/feature-kit-audit.md`).
+
+## The three layers
+
+| Layer | What it is | Where it lives | Changes per app? |
+|---|---|---|---|
+| **Foundation** | Auth, app shell, router, design system, logging, telemetry, remote config, rules generation, deploy | Platform kit packages, stamped out by `templates/anyhoo_app_starter` | No |
+| **Feature kits** | Vertical slices several apps need: collaboration, notifications, sharing, address search, onboarding, geocoding | Platform kit, as a package trio | No (configured, not edited) |
+| **App domain** | What makes this app this app: HazardPlay scoring, ListWhatever lists, Snap & Savor recipes | The app repo, as `packages/<app>_*` plus screens | Yes |
+
+Rule of thumb: **an app repo holds a feature manifest and its domain packages, and nothing else.**
+If a file would be byte-identical in a second app, it belongs in the foundation or a kit.
+
+## Anatomy of a kit: the trio
+
+A feature is split by *where the code runs*, because Cloud Functions are pure Dart and cannot import Flutter.
+
+| Package | Depends on | Contains |
+|---|---|---|
+| `anyhoo_<x>_models` | pure Dart only | Models, enums, Firestore paths and converters, **and pure logic** (calculation, validation, parsing). Abstract interfaces for anything pluggable. |
+| `anyhoo_<x>_functions` | `_models`, `anyhoo_functions_core` | Callables and triggers, with one `register(...)` entry point. Server-side services. |
+| `anyhoo_<x>` (or `_flutter`) | `_models`, Flutter | Repositories (real and fake), cubits, widgets, pages, route definitions, i18n strings. |
+
+Existing examples: `anyhoo_collaboration_{models,functions,flutter}`, `anyhoo_notifications_{models,functions}` plus
+`anyhoo_notifications`, `anyhoo_address_search_{models,functions}` plus `anyhoo_address_search`.
+
+**Shared logic lives in `_models`.** The Cloud Function computes the authoritative result, the app uses the same
+code for optimistic UI and tests, and there is only one implementation to keep correct.
+
+Skip the trio when a feature has no server side (a UI-only widget package) or no UI (a pure backend service).
+Do not create empty packages for symmetry.
+
+## What every kit must ship
+
+1. **A single public entry file** per package that exports the public API (see `docs/how_to_new_package.md`).
+2. **A registration seam** for each runtime, so enabling a kit is one line (examples below):
+   - Flutter: a `Feature` object exposing `routes`, `blocProviders`, `repositories` and `i18n`.
+   - Functions: a `register(FunctionsContext)` that adds its callables and triggers.
+3. **A rules fragment.** Firestore and Storage rules, plus the index definitions it needs, in the form consumed by
+   `anyhoo_firestore_rules` (`rules/app.rules`).
+4. **Fakes.** A fake repository for every real one, so the app's `fake` environment and widgetbook work without Firebase.
+5. **Tests**, including rules tests for its rules fragment.
+6. **A README** stating: what it provides, how to enable it, what the app must supply (interfaces to implement,
+   config values), and which collections it owns.
+
+## The app manifest
+
+Each app lists the kits it uses in one place, read by both the Flutter app and the functions:
+
+```dart
+// packages/<app>_domain/lib/features.dart
+final features = [
+  CollaborationFeature(documentType: ...),
+  NotificationsFeature(),
+  AddressSearchFeature(provider: ...),
+];
+```
+
+The app's router, providers, functions and rules are all derived from this list. Adding a kit to an app is then:
+add the dependency, add one line, run the rules generator.
+
+## Registration seam: how an app uses a kit
+
+Status: **today the wiring is done by hand in every app; the `Feature` and `register` API below is the proposed
+target.** Both are shown so you can see what the seam removes. Examples are from `glimpseandnudge`, the one app
+that already uses the collaboration kit.
+
+### Flutter side
+
+Today, one kit is wired in four places (about 25 lines): the repository interface, the production implementation,
+the bloc provider, and the route, plus the fake in the fake environment.
+
+```dart
+// app_repositories.dart (interface)
+CollaborativeDocumentRepository get collaborativeDocumentRepository;
+
+// production_repositories.dart
+CollaborativeDocumentRepository get collaborativeDocumentRepository =>
+    FirestoreCollaborativeDocumentRepository(/* firestore, converters */);
+
+// bloc_providers_factory.dart
+BlocProvider<CollaborationCubit>(
+  create: (context) => CollaborationCubit(
+    collaborativeDocumentRepository: context.read<CollaborativeDocumentRepository>(),
+    /* ... */
+  ),
+),
+
+// app_routes.dart, app_codec.dart, build_app_page.dart: CollaborationRoute, '/share', CollaborationPage
+```
+
+Target: the kit exposes one `Feature` and the app lists it once.
+
+```dart
+// anyhoo_collaboration_flutter
+class CollaborationFeature extends AnyhooFeature {
+  CollaborationFeature({required this.documentType, this.inviteLinks});
+  final CollaborativeDocumentType documentType; // app-supplied implementation of the interface
+  final InviteLinkConfig? inviteLinks;
+
+  @override List<RepositoryProvider> repositories(Env env) => [/* real or fake, by env */];
+  @override List<BlocProvider> blocs() => [/* CollaborationCubit, AcceptInviteCodeCubit */];
+  @override List<AnyhooRoute> routes() => [/* '/share', '/invite/:code' */];
+}
+
+// app: packages/<app>_domain/lib/features.dart (the only place the app mentions the kit)
+final features = <AnyhooFeature>[
+  CollaborationFeature(documentType: ListDocumentType()),
+  NotificationsFeature(),
+];
+
+// app: main.dart
+runAnyhooApp(features: features, domainRoutes: domainRoutes, palette: appPalette);
+```
+
+The shared `runAnyhooApp` builds the repositories (real or fake from the environment), the providers and the
+router from that list. The page widgets still come from the app when they need its strings, as noted in the
+collaboration kit's library docs.
+
+### Functions side
+
+Today, each function is about 25 lines in `functions/bin/<app>.dart`: options, secret, auth check, body decoding, the
+Firestore store, then the kit's service.
+
+```dart
+firebase.https.onRequest(
+  name: 'acceptInvite',
+  options: HttpsOptions(invoker: Invoker.public(), secrets: [INTERNAL_SECRET_KEY]),
+  (Request request) async {
+    final validation = validateMethodAndAuth(request);
+    if (validation != null) return validation;
+    final acceptance = await readData<InviteAcceptance>(request, InviteAcceptance.fromJson);
+    final store = FirestoreDocumentStore(firebase.adminApp.firestore());
+    return AcceptInviteService(store: store).handleAcceptInvite(acceptance);
+  },
+);
+// ... and the same again for syncCollaborationAccess
+```
+
+Target: the kit owns the whole body and the app only passes what is app-specific.
+
+```dart
+// anyhoo_collaboration_functions
+class CollaborationFunctions implements AnyhooFunctions {
+  CollaborationFunctions({this.customInviteHandlers = const {}});
+  final Map<String, CustomInviteHandler> customInviteHandlers;
+
+  @override
+  void register(FunctionsContext ctx) {
+    ctx.https('acceptInvite', secrets: [ctx.internalSecret], handler: (req) async { /* the body above */ });
+    ctx.https('syncCollaborationAccess', secrets: [ctx.internalSecret], handler: /* ... */);
+  }
+}
+
+// app: functions/bin/<app>.dart
+void main() => runAnyhooFunctions([
+      AppVersionFunctions(),
+      QuotaFunctions(defaults: quotaDefaults),
+      CollaborationFunctions(customInviteHandlers: {'team': handleTeamInvite}),
+      ...domainFunctions, // e.g. HazardPlay's verifyScore, built on hazardplay_scoring
+    ]);
+```
+
+`FunctionsContext` (in `anyhoo_functions_core`) holds what every function needs: the Admin app, the
+`DocumentStore`, auth validation, and the internal secret. Fakes swap in for the emulator and tests.
+
+### What the seam has to guarantee
+
+- One list per runtime, and nothing about a kit appears outside it.
+- Enabling a kit is: add the dependency, add one line to the list, run the rules generator.
+- The app's customisation points are constructor arguments or interfaces (`documentType`, `customInviteHandlers`),
+  never edits to kit files.
+- The Flutter and functions lists can be generated from one manifest later, but they do not need to start that way.
+
+## Rules for kit boundaries
+
+- **Depend on interfaces, not apps.** A kit asks the app for an abstraction (`CollaborativeDocument`,
+  `AddressProvider`); the app supplies the implementation.
+- **No kit reaches into another kit's internals.** Share only `_models` types.
+- **Kits never import app code.** Dependency direction is always app -> kit -> foundation.
+- **Kits own their collections and their rules.** The app does not edit them.
+- **Configuration is injected**, not edited: colours, copy, limits, providers.
+- **One generated-code setup.** Freezed, json_serializable and slang versions are pinned in the platform kit so
+  generated files behave the same in every package.
+
+## Promotion rule: when does code become a kit?
+
+Do not build kits speculatively. One use gives you the wrong seam.
+
+| Situation | Action |
+|---|---|
+| Used by one app | Keep in the app, ideally behind its own package or folder |
+| Copied into a second app | Promote it: extract to a kit, switch both apps to it |
+| Identical in three or more apps | Overdue. Treat as foundation |
+
+Signs that code is *already* a kit candidate: same file name in several apps, only the import prefix differs
+(`package:hazardplay/` vs `package:shucked/`), or "copy from the last app" appears in a setup checklist.
+
+## Domain packages inside the app repo
+
+Inside an app, a feature gets its own package (not just a folder) when:
+
+- it has logic that both the functions and the Flutter app need (put that logic in `<app>_<x>_models`), or
+- it may later be promoted to a kit, or
+- it is big and you want the boundary enforced by the pubspec rather than by discipline.
+
+Small, screen-only features stay as `apps/app/lib/app/features/<x>/`.
+
+Suggested domain layout:
+
+```
+packages/
+  <app>_models/        # domain models, enums, converters
+  <app>_logic/         # pure Dart: calculations, validation (used by app and functions)
+apps/app/lib/app/features/<x>/   # screens and cubits that only the app needs
+functions/lib/<x>/               # thin callables that call <app>_logic
+```
+
+## The recreate test
+
+To check the platform is complete, generate a throwaway app from the template, add only domain packages and
+screens, and ship. Everything you had to copy or edit that is not domain is a gap. Record gaps in
+`docs/feature-kit-audit.md` in anyhoocentral and close them by promotion.
+
+## Versioning
+
+Kits are consumed from other repos, so pin them by git ref or tag, never by a path outside the repo.
+Each app upgrade is a small, mechanical change (bump the ref, run `melos run generate`, run tests).
+Breaking changes to a kit get a changelog entry and a migration note in its README.
