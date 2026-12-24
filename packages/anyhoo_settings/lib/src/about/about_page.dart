@@ -64,8 +64,9 @@ class _AboutPageState extends State<AboutPage> {
     }
     if (_taps >= widget.unlockTaps) {
       setState(() => _unlocked = true);
-      ScaffoldMessenger.maybeOf(context)
-          ?.showSnackBar(SnackBar(content: Text(widget.strings.debugUnlocked), duration: const Duration(seconds: 2)));
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(SnackBar(content: Text(widget.strings.debugUnlocked), duration: const Duration(seconds: 2)));
     }
   }
 

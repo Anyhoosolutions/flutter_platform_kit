@@ -7,7 +7,8 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 const _german = UpdateRequiredStrings(
   title: 'Aktualisierung erforderlich, bitte jetzt installieren',
-  body: 'Diese Version der Anwendung wird nicht mehr unterstützt. Bitte aktualisieren Sie die Anwendung auf die neueste Version, um sie weiterhin verwenden zu können.',
+  body:
+      'Diese Version der Anwendung wird nicht mehr unterstützt. Bitte aktualisieren Sie die Anwendung auf die neueste Version, um sie weiterhin verwenden zu können.',
   button: 'Jetzt im Store aktualisieren',
   bannerText: 'Eine neue Version der Anwendung ist verfügbar und kann installiert werden.',
   later: 'Später',

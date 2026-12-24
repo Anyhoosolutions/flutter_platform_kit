@@ -20,7 +20,8 @@ class ErrorPageDemoPage extends StatelessWidget {
       ),
       body: ErrorPage(
         errorMessage: 'Error message',
-        detailedError: 'Detailed error message. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+        detailedError:
+            'Detailed error message. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
       ),
     );
   }

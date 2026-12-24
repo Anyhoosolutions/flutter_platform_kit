@@ -56,20 +56,20 @@ class SentryIssue {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'shortId': shortId,
-    'title': title,
-    'culprit': culprit,
-    'level': level,
-    'status': status,
-    'count': count,
-    'userCount': userCount,
-    'firstSeen': firstSeen.toIso8601String(),
-    'lastSeen': lastSeen.toIso8601String(),
-    'type': type,
-    'value': value,
-    'permalink': permalink,
-  };
+        'id': id,
+        'shortId': shortId,
+        'title': title,
+        'culprit': culprit,
+        'level': level,
+        'status': status,
+        'count': count,
+        'userCount': userCount,
+        'firstSeen': firstSeen.toIso8601String(),
+        'lastSeen': lastSeen.toIso8601String(),
+        'type': type,
+        'value': value,
+        'permalink': permalink,
+      };
 }
 
 /// A Sentry project from the API.
@@ -99,12 +99,12 @@ class SentryProject {
   }
 
   Map<String, dynamic> toJson() => {
-    'slug': slug,
-    'name': name,
-    'platform': platform,
-    'status': status,
-    'dateCreated': dateCreated.toIso8601String(),
-  };
+        'slug': slug,
+        'name': name,
+        'platform': platform,
+        'status': status,
+        'dateCreated': dateCreated.toIso8601String(),
+      };
 }
 
 /// Client for the Sentry API.

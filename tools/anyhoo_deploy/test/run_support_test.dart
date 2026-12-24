@@ -106,15 +106,17 @@ void main() {
           200,
         );
       });
-      final n = await lookup(client)
-          .latestBuildNumber(firebaseAppId: '1:213133807587:android:abc', serviceAccountPath: sa.path);
+      final n = await lookup(
+        client,
+      ).latestBuildNumber(firebaseAppId: '1:213133807587:android:abc', serviceAccountPath: sa.path);
       expect(n, 99);
       expect(requested.first.path, '/v1/projects/213133807587/apps/1:213133807587:android:abc/releases');
     });
 
     test('no releases yet is 0, not a failure', () async {
-      final n = await lookup(MockClient((_) async => http.Response('{}', 200)))
-          .latestBuildNumber(firebaseAppId: '1:1:android:a', serviceAccountPath: sa.path);
+      final n = await lookup(
+        MockClient((_) async => http.Response('{}', 200)),
+      ).latestBuildNumber(firebaseAppId: '1:1:android:a', serviceAccountPath: sa.path);
       expect(n, 0);
     });
 
@@ -136,8 +138,9 @@ void main() {
         isNull,
       );
       expect(
-        await lookup(MockClient((_) async => http.Response('{}', 200)))
-            .latestBuildNumber(firebaseAppId: 'garbage', serviceAccountPath: sa.path),
+        await lookup(
+          MockClient((_) async => http.Response('{}', 200)),
+        ).latestBuildNumber(firebaseAppId: 'garbage', serviceAccountPath: sa.path),
         isNull,
       );
     });

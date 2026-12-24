@@ -44,15 +44,13 @@ class ProjectTableRenderer {
     List<_GenericColumn<SentryProject>> columns,
     String Function(_GenericColumn<SentryProject>) getValue,
   ) {
-    return columns
-        .map((col) {
-          final value = getValue(col);
-          if (col.rightAlign) {
-            return ' ${value.padLeft(col.width)} ';
-          }
-          return ' ${value.padRight(col.width)} ';
-        })
-        .join('|');
+    return columns.map((col) {
+      final value = getValue(col);
+      if (col.rightAlign) {
+        return ' ${value.padLeft(col.width)} ';
+      }
+      return ' ${value.padRight(col.width)} ';
+    }).join('|');
   }
 }
 
@@ -109,15 +107,13 @@ class TableRenderer {
   }
 
   static String _renderRow(List<_Column> columns, String Function(_Column) getValue) {
-    return columns
-        .map((col) {
-          final value = getValue(col);
-          if (col.rightAlign) {
-            return ' ${value.padLeft(col.width)} ';
-          }
-          return ' ${value.padRight(col.width)} ';
-        })
-        .join('|');
+    return columns.map((col) {
+      final value = getValue(col);
+      if (col.rightAlign) {
+        return ' ${value.padLeft(col.width)} ';
+      }
+      return ' ${value.padRight(col.width)} ';
+    }).join('|');
   }
 
   static String _shortLevel(String level) {

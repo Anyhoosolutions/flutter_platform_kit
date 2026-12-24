@@ -30,8 +30,9 @@ class _EnhanceUserDemoPageState extends State<EnhanceUserDemoPage> {
       body: BlocListener<AnyhooAuthCubit<ExampleUser>, AnyhooAuthState<ExampleUser>>(
         listener: (context, state) {
           if (state.errorMessage != null) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(state.errorMessage!), backgroundColor: Colors.red));
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.errorMessage!), backgroundColor: Colors.red));
           }
         },
         child: BlocBuilder<AnyhooAuthCubit<ExampleUser>, AnyhooAuthState<ExampleUser>>(

@@ -302,8 +302,12 @@ class Executor {
   Future<void> _checkRemoteConfigDrift(PlanStep step, DeployPlan plan, _State state) async {
     final r = plan.request;
     final template = step.data['template']! as String;
-    final tags = (await git.run(['tag', '--list', recordTagPattern(r.target, r.flavor.name), '--sort=-creatordate']))
-        .trim();
+    final tags = (await git.run([
+      'tag',
+      '--list',
+      recordTagPattern(r.target, r.flavor.name),
+      '--sort=-creatordate',
+    ])).trim();
     if (tags.isEmpty) {
       _log(
         'No earlier Remote Config deploy; nothing to compare the live '

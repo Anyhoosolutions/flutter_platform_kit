@@ -93,8 +93,9 @@ void main() {
     });
 
     test('get reads the document and returns null when missing', () async {
-      when(() => firestore.getDocument('users/u1/devices/i1'))
-          .thenAnswer((_) async => {'id': 'i1', ...registration.toJson()});
+      when(
+        () => firestore.getDocument('users/u1/devices/i1'),
+      ).thenAnswer((_) async => {'id': 'i1', ...registration.toJson()});
       when(() => firestore.getDocument('users/u1/devices/missing')).thenAnswer((_) async => null);
 
       expect(await repository.get('u1', 'i1'), registration);

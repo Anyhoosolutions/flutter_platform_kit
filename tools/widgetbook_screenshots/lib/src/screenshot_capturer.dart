@@ -86,12 +86,15 @@ class ScreenshotCapturer {
 
       // Use Playwright CLI to capture screenshot to temp file
       // Note: Omitting --full-page means we capture only the viewport (default behavior)
-      final result = await Process.run('playwright', [
-        'screenshot',
-        url,
-        tempFile.path,
-        '--wait-for-timeout=3000', // Wait 3 seconds for page to load
-      ], runInShell: true);
+      final result = await Process.run(
+          'playwright',
+          [
+            'screenshot',
+            url,
+            tempFile.path,
+            '--wait-for-timeout=3000', // Wait 3 seconds for page to load
+          ],
+          runInShell: true);
 
       if (result.exitCode != 0) {
         _logger.warning('Failed to capture screenshot for ${screen.name}: ${result.stderr}');

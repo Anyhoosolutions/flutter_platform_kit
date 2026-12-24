@@ -47,7 +47,8 @@ class CollageConfig {
   final int? screenSpacing; // Spacing between screens in same column (null = use default)
   final int? horizontalPadding; // Horizontal padding on left/right (null = use default)
   final int? columnSpacing; // Spacing between columns (null = use default)
-  final int? height; // Fixed height for collage image (null = auto-calculate). If smaller than content, will cut off. If larger, adds padding at bottom.
+  final int?
+      height; // Fixed height for collage image (null = auto-calculate). If smaller than content, will cut off. If larger, adds padding at bottom.
 
   CollageConfig({
     required this.widgetbookUrl,
@@ -93,9 +94,8 @@ class CollageConfig {
     return CollageConfig(
       widgetbookUrl: json['widgetbookUrl'] as String? ?? 'http://localhost:45678',
       outputDir: json['outputDir'] as String? ?? './screenshots',
-      screens: (json['screens'] as List<dynamic>)
-          .map((e) => CollageScreen.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      screens:
+          (json['screens'] as List<dynamic>).map((e) => CollageScreen.fromJson(e as Map<String, dynamic>)).toList(),
       cropGeometry: CropGeometry.fromJson(json['cropGeometry'] as Map<String, dynamic>?),
       darkMode: darkMode,
       scale: (json['scale'] as num?)?.toDouble() ?? 1.0,

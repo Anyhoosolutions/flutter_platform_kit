@@ -135,9 +135,9 @@ void main() {
     final result = await executor().run(plan, plan.steps);
     expect(result.success, isTrue, reason: result.error);
 
-    final cfg = jsonDecode(
-      File(p.join(root.path, 'firebase.hosting-deploy-main.json')).readAsStringSync(),
-    ) as Map<String, Object?>;
+    final cfg =
+        jsonDecode(File(p.join(root.path, 'firebase.hosting-deploy-main.json')).readAsStringSync())
+            as Map<String, Object?>;
     expect((cfg['hosting'] as List).length, 1);
     expect(((cfg['hosting'] as List).single as Map)['target'], 'main');
     expect(
@@ -253,9 +253,9 @@ void main() {
         ),
         isTrue,
       );
-      final cfg = jsonDecode(
-        File(p.join(root.path, 'firebase.remoteconfig-deploy-prod.json')).readAsStringSync(),
-      ) as Map<String, Object?>;
+      final cfg =
+          jsonDecode(File(p.join(root.path, 'firebase.remoteconfig-deploy-prod.json')).readAsStringSync())
+              as Map<String, Object?>;
       expect(cfg, {
         'remoteconfig': {'template': 'remoteconfig.template.json'},
       });
@@ -350,8 +350,9 @@ void main() {
       fakeBuildOutputs();
       runner.output['deployments --input'] = ['9'];
       final plan = planFor(DeployTarget.web);
-      final result = await executor(fakeGit: FakeGit({'remote get-url origin': 'git@github.com:acme/shop.git\n'}))
-          .run(plan, plan.steps);
+      final result = await executor(
+        fakeGit: FakeGit({'remote get-url origin': 'git@github.com:acme/shop.git\n'}),
+      ).run(plan, plan.steps);
       expect(result.success, isTrue);
       expect(runner.joined.any((c) => c.contains('repos/acme/shop/')), isTrue);
     });
@@ -367,9 +368,9 @@ void main() {
 
     test('can be turned off in the config', () {
       final off = DeployConfig.parse(
-        File('example/deploy.yaml')
-            .readAsStringSync()
-            .replaceFirst('schema_version: 1', 'schema_version: 1\ngithub_deployments: false'),
+        File(
+          'example/deploy.yaml',
+        ).readAsStringSync().replaceFirst('schema_version: 1', 'schema_version: 1\ngithub_deployments: false'),
       );
       final plan = buildPlan(
         off,
@@ -390,9 +391,9 @@ void main() {
 
     DeployPlan backendPlan() {
       final withStamp = DeployConfig.parse(
-        File('example/deploy.yaml')
-            .readAsStringSync()
-            .replaceFirst('  experiments: []', '  experiments: []\n  stamp_file: $stampPath'),
+        File(
+          'example/deploy.yaml',
+        ).readAsStringSync().replaceFirst('  experiments: []', '  experiments: []\n  stamp_file: $stampPath'),
       );
       return buildPlan(
         withStamp,
