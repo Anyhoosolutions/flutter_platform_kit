@@ -32,4 +32,21 @@ void main() {
     expect(banner.location, BannerLocation.topEnd);
     expect(banner.color, Colors.purple);
   });
+
+  testWidgets('the ribbon stays inside the safe area, the page does not', (tester) async {
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(padding: EdgeInsets.only(top: 24)),
+        child: host(
+          const StagingBanner(
+            location: BannerLocation.topEnd,
+            child: SizedBox.expand(key: Key('page')),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.getTopLeft(find.byKey(const Key('page'))).dy, 0);
+    expect(tester.getTopLeft(find.byType(Banner)).dy, 24);
+  });
 }
