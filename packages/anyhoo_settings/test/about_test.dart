@@ -1,5 +1,6 @@
 import 'package:anyhoo_design_system/anyhoo_design_system.dart';
 import 'package:anyhoo_settings/anyhoo_settings.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -50,6 +51,7 @@ Future<void> _tapVersion(WidgetTester tester, int times) async {
 }
 
 void main() {
+  licensesAndHeaderTests();
   group('build info', () {
     test('short commit is seven characters', () {
       expect(_app.commitHashShort, 'abcdef1');
@@ -184,5 +186,31 @@ void main() {
       expect(find.text('No backend address.'), findsOneWidget);
       expect(find.text('Telemetry tools'), findsOneWidget);
     });
+  });
+}
+
+void licensesAndHeaderTests() {
+  testWidgets('showHeader: false hides the headline', (tester) async {
+    await _pump(tester, AboutPage(strings: _aboutStrings, build: _app, showHeader: false));
+    expect(find.text('About'), findsNothing);
+    expect(find.text('Version'), findsOneWidget);
+  });
+
+  testWidgets('onOpenLicenses replaces the built-in license page', (tester) async {
+    var opened = false;
+    await _pump(tester, AboutPage(strings: _aboutStrings, build: _app, onOpenLicenses: () => opened = true));
+    await tester.tap(find.byKey(const Key('about-licenses')));
+    expect(opened, isTrue);
+    expect(find.byType(LicensePage), findsNothing);
+  });
+
+  testWidgets('LicensesList lists packages without an app bar', (tester) async {
+    LicenseRegistry.addLicense(() async* {
+      yield const LicenseEntryWithLineBreaks(['test_package'], 'Test license text');
+    });
+    await _pump(tester, const LicensesList());
+    await tester.pumpAndSettle();
+    expect(find.text('test_package'), findsOneWidget);
+    expect(find.byType(AppBar), findsNothing);
   });
 }

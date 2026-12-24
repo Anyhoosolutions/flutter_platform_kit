@@ -23,6 +23,8 @@ class AboutPage extends StatefulWidget {
     this.onOpenDebug,
     this.unlockTaps = 7,
     this.extraSections = const [],
+    this.showHeader = true,
+    this.onOpenLicenses,
   });
 
   final AboutStrings strings;
@@ -41,6 +43,13 @@ class AboutPage extends StatefulWidget {
 
   /// App-specific widgets (links, contact) shown under the build date.
   final List<Widget> extraSections;
+
+  /// Draw the page's own headline. Turn off when the app's top bar already shows the title.
+  final bool showHeader;
+
+  /// Opens the licenses (the app owns navigation). Defaults to Flutter's `showLicensePage`, which brings its own
+  /// app bar; apps with a top bar of their own should pass this and show a [LicensesList].
+  final VoidCallback? onOpenLicenses;
 
   @override
   State<AboutPage> createState() => _AboutPageState();
@@ -78,8 +87,7 @@ class _AboutPageState extends State<AboutPage> {
     return ListView(
       padding: const EdgeInsets.all(DesignTokens.spacingMd),
       children: [
-        strings.header.headline(),
-        const SizedBox(height: DesignTokens.spacingMd),
+        if (widget.showHeader) ...[strings.header.headline(), const SizedBox(height: DesignTokens.spacingMd)],
         GestureDetector(
           key: const Key('about-version'),
           behavior: HitTestBehavior.opaque,
@@ -94,7 +102,9 @@ class _AboutPageState extends State<AboutPage> {
           key: const Key('about-licenses'),
           title: strings.licenses,
           leadingIcon: Icons.description_outlined,
-          onTap: () => showLicensePage(context: context, applicationVersion: widget.build.version),
+          onTap:
+              widget.onOpenLicenses ??
+              () => showLicensePage(context: context, applicationVersion: widget.build.version),
         ),
         if (showDebug)
           AnyhooListItem(

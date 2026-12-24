@@ -14,7 +14,7 @@ class AboutStrings {
   final String versionLabel;
   final String buildDateLabel;
 
-  /// The button that opens Flutter's license page.
+  /// The button that opens the license page.
   final String licenses;
 
   /// The entry that opens the debug page, shown once it is unlocked.
