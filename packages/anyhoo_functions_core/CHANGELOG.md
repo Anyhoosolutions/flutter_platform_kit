@@ -1,3 +1,8 @@
+## 0.3.0
+
+- `internalOnly(secret, handler)` and `readJson(request, fromJson)`: small helpers so a kit can expose a plain HTTP
+  `Handler` and the app only writes the `onRequest` registration.
+
 ## 0.2.0
 
 - `rejectUnlessAppCheck`: the same kind of guard as `rejectUnlessInternal`, for plain HTTP functions that have to check

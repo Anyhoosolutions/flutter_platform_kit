@@ -10,6 +10,10 @@ with the plain Dart SDK.
 - `rejectUnlessInternal(request, secret)`: returns a 405 or 401 `Response` unless the request is a POST with
   `Authorization: Bearer <secret>`. An empty secret rejects everyone. Use it on endpoints only a scheduler or another
   function should call.
+- `internalOnly(secret, handler)`: wraps a handler in `rejectUnlessInternal`. `secret` is a function so a Cloud Functions
+  secret is read per request: `internalOnly(() => INTERNAL_SECRET_KEY.value(), handler)`.
+- `readJson(request, fromJson)`: reads a JSON object body into a `T`; throws `FormatException` for anything else, so a
+  handler can answer 400.
 - `rejectUnlessAppCheck(request, verify)`: async; returns a 405, 401 (no `X-Firebase-AppCheck` header) or 403 (`verify`
   threw) `Response` unless the request is a POST with a valid App Check token. Pass the Admin SDK in as the verifier:
   `(token) => app.appCheck().verifyToken(token)`. It fails closed. Enforce callables and Firebase services in the
