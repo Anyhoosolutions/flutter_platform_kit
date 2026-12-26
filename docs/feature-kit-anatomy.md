@@ -40,7 +40,7 @@ Do not create empty packages for symmetry.
 1. **A single public entry file** per package that exports the public API (see `docs/how_to_new_package.md`).
 2. **A registration seam** for each runtime, so enabling a kit is one line (examples below):
    - Flutter: a `Feature` object exposing `routes`, `blocProviders`, `repositories` and `i18n`.
-   - Functions: a `register(FunctionsContext)` that adds its callables and triggers.
+   - Functions: exported `Handler`s for its callables and triggers (the app registers them; see the example).
 3. **A rules fragment.** Firestore and Storage rules, plus the index definitions it needs, in the form consumed by
    `anyhoo_firestore_rules` (`rules/app.rules`).
 4. **Fakes.** A fake repository for every real one, so the app's `fake` environment and widgetbook work without Firebase.
@@ -61,13 +61,14 @@ final features = [
 ];
 ```
 
-The app's router, providers, functions and rules are all derived from this list. Adding a kit to an app is then:
-add the dependency, add one line, run the rules generator.
+The app's router, providers and rules are derived from this list on the Flutter side. Functions are registered by the
+app (see the registration seam below). Adding a kit to an app is then: add the dependency, add one line, run the rules
+generator.
 
 ## Registration seam: how an app uses a kit
 
-Status: **today the wiring is done by hand in every app; the `Feature` and `register` API below is the proposed
-target.** Both are shown so you can see what the seam removes. Examples are from `glimpseandnudge`, the one app
+Status: **today the wiring is done by hand in every app. The Flutter `AnyhooFeature` below is a proposed target; the
+functions side is implemented as exported handlers (see below).** Both are shown so you can see what the seam removes. Examples are from `glimpseandnudge`, the one app
 that already uses the collaboration kit.
 
 ### Flutter side
@@ -142,37 +143,48 @@ firebase.https.onRequest(
 // ... and the same again for syncCollaborationAccess
 ```
 
-Target: the kit owns the whole body and the app only passes what is app-specific.
+A kit cannot register its own functions. `firebase_functions` builds the deploy manifest (`functions.yaml`) from
+the **app's own source**, and only sees literal `firebase.https.onRequest(name: 'x', options: const HttpsOptions(...))`
+calls (`name` and `options` are `@mustBeConst`). A function registered from inside a kit would be served but missing
+from the manifest, so its secrets, CORS and instance limits would not be deployed.
+
+So the functions seam is: **the kit exposes plain `Handler`s, and the app keeps one short, literal `onRequest` per
+function.** The body reading, validation, service wiring and status codes live in the kit and are tested there.
 
 ```dart
 // anyhoo_collaboration_functions
-class CollaborationFunctions implements AnyhooFunctions {
-  CollaborationFunctions({this.customInviteHandlers = const {}});
-  final Map<String, CustomInviteHandler> customInviteHandlers;
+Handler acceptInviteHandler({required DocumentStore Function() store, Map<String, CustomInviteHandler> customHandlers});
+Handler syncCollaborationAccessHandler({required DocumentStore Function() store});
 
-  @override
-  void register(FunctionsContext ctx) {
-    ctx.https('acceptInvite', secrets: [ctx.internalSecret], handler: (req) async { /* the body above */ });
-    ctx.https('syncCollaborationAccess', secrets: [ctx.internalSecret], handler: /* ... */);
-  }
-}
+// anyhoo_functions_core
+Handler internalOnly(String Function() secret, Handler next); // POST + Bearer <secret>, else 405/401
 
-// app: functions/bin/<app>.dart
-void main() => runAnyhooFunctions([
-      AppVersionFunctions(),
-      QuotaFunctions(defaults: quotaDefaults),
-      CollaborationFunctions(customInviteHandlers: {'team': handleTeamInvite}),
-      ...domainFunctions, // e.g. HazardPlay's verifyScore, built on hazardplay_scoring
-    ]);
+// app: functions/bin/<app>.dart (about 8 lines per function instead of 25)
+firebase.https.onRequest(
+  name: 'acceptInvite',
+  options: HttpsOptions(invoker: Invoker.public(), secrets: [INTERNAL_SECRET_KEY]),
+  internalOnly(
+    () => INTERNAL_SECRET_KEY.value(),
+    acceptInviteHandler(
+      store: () => FirestoreDocumentStore(firebase.adminApp.firestore()),
+      customHandlers: {'team': handleTeamInvite}, // app-specific, optional
+    ),
+  ),
+);
 ```
 
-`FunctionsContext` (in `anyhoo_functions_core`) holds what every function needs: the Admin app, the
-`DocumentStore`, auth validation, and the internal secret. Fakes swap in for the emulator and tests.
+`store` is a function because the Admin SDK only exists inside a running function. Secrets stay defined in the app
+(`final INTERNAL_SECRET_KEY = defineSecret(...)`) because the manifest records the secret id from that variable name.
+
+Possible later step: generate these literal `onRequest` calls into a checked-in app file from the kits' function
+specs, to get closer to one line per kit. That needs proving against a real build and deploy first.
 
 ### What the seam has to guarantee
 
-- One list per runtime, and nothing about a kit appears outside it.
-- Enabling a kit is: add the dependency, add one line to the list, run the rules generator.
+- Flutter: one list, and nothing about a kit appears outside it. Functions: the logic is in the kit, and the app only
+  writes the `onRequest` registration, because of the manifest.
+- Enabling a kit is: add the dependency, add its list entry (Flutter) or its `onRequest` calls (functions), and run the
+  rules generator.
 - The app's customisation points are constructor arguments or interfaces (`documentType`, `customInviteHandlers`),
   never edits to kit files.
 - The Flutter and functions lists can be generated from one manifest later, but they do not need to start that way.
