@@ -1,6 +1,6 @@
 name: anyhoo_collaboration_functions
 description: "Cloud Functions logic for collaboration (Dart), accepting an invite and keeping accessIds in sync."
-version: 0.2.0
+version: 0.2.1
 publish_to: none
 resolution: workspace
 

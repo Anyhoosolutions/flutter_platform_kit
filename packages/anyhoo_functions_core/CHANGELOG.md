@@ -1,3 +1,8 @@
+## 0.3.1
+
+- `internalOnly` returns `Future<Response> Function(Request)`, which is what `firebase.https.onRequest` takes; shelf's
+  `Handler` (`FutureOr`) did not fit.
+
 ## 0.3.0
 
 - `internalOnly(secret, handler)` and `readJson(request, fromJson)`: small helpers so a kit can expose a plain HTTP

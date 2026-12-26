@@ -148,16 +148,16 @@ the **app's own source**, and only sees literal `firebase.https.onRequest(name: 
 calls (`name` and `options` are `@mustBeConst`). A function registered from inside a kit would be served but missing
 from the manifest, so its secrets, CORS and instance limits would not be deployed.
 
-So the functions seam is: **the kit exposes plain `Handler`s, and the app keeps one short, literal `onRequest` per
+So the functions seam is: **the kit exposes plain request handlers (`Future<Response> Function(Request)`), and the app keeps one short, literal `onRequest` per
 function.** The body reading, validation, service wiring and status codes live in the kit and are tested there.
 
 ```dart
 // anyhoo_collaboration_functions
-Handler acceptInviteHandler({required DocumentStore Function() store, Map<String, CustomInviteHandler> customHandlers});
-Handler syncCollaborationAccessHandler({required DocumentStore Function() store});
+Future<Response> Function(Request) acceptInviteHandler({required DocumentStore Function() store, Map<String, CustomInviteHandler> customHandlers});
+Future<Response> Function(Request) syncCollaborationAccessHandler({required DocumentStore Function() store});
 
 // anyhoo_functions_core
-Handler internalOnly(String Function() secret, Handler next); // POST + Bearer <secret>, else 405/401
+Future<Response> Function(Request) internalOnly(String Function() secret, Handler next); // POST + Bearer <secret>, else 405/401
 
 // app: functions/bin/<app>.dart (about 8 lines per function instead of 25)
 firebase.https.onRequest(
