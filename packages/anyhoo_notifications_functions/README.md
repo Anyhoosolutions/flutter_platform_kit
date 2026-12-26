@@ -8,6 +8,7 @@ Cloud Functions logic for push notifications, in Dart. Pure Dart, no Flutter. Th
 | Type | Purpose |
 |---|---|
 | `NotificationSender` | `sendToUser(uid, message, category:)`, `sendToUsers`, `pruneStaleDevices` |
+| `pruneStaleDevicesHandler` | The HTTP handler for the scheduled clean-up |
 | `FcmClient` | The seam for sending. `AdminFcmClient` (in `firebase_admin.dart`) uses the Dart Admin SDK's `messaging().sendEach` |
 | `DeviceRegistrationStore` | Listing and deleting registrations. `FirestoreDeviceRegistrationStore` (in `firestore.dart`), `InMemoryDeviceRegistrationStore` for tests |
 
@@ -29,7 +30,19 @@ await sender.sendToUsers(
 );
 ```
 
-A scheduled function calls `sender.pruneStaleDevices()` once a day or week.
+A scheduled function calls the clean-up once a day or week. The app keeps the `onRequest` registration
+(`firebase_functions` builds its deploy manifest from the app's own source):
+
+```dart
+firebase.https.onRequest(
+  name: 'pruneStaleDevices',
+  options: HttpsOptions(invoker: Invoker.public(), maxInstances: const Instances(1), secrets: [INTERNAL_SECRET_KEY]),
+  internalOnly(
+    () => INTERNAL_SECRET_KEY.value(),           // anyhoo_functions_core
+    pruneStaleDevicesHandler(sender: () => sender), // `sender` built as above
+  ),
+);
+```
 
 ## Behaviour
 

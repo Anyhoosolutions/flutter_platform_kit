@@ -21,6 +21,10 @@ the client and the backend share them.
 
 ## Use
 
+The app keeps the `onRequest` registration (`firebase_functions` builds its deploy manifest from the app's own
+source) and the secret. The kit does the rest, including serving fixed places on the emulator, so local runs need no
+key and spend no quota.
+
 ```dart
 final GEOAPIFY_API_KEY = defineSecret('GEOAPIFY_API_KEY');
 
@@ -32,20 +36,11 @@ firebase.https.onRequest(
     maxInstances: const Instances(10),
     secrets: [GEOAPIFY_API_KEY],
   ),
-  (Request request) {
-    // The emulator serves fixed places, so local runs need no key and spend no quota.
-    final AddressSearch search = isFunctionsEmulator()
-        ? searchFakeAddresses
-        : GeoapifyGeocoder(apiKey: GEOAPIFY_API_KEY.value()).search;
-    return handleSearchAddresses(
-      request,
-      authenticate: (request) => requireFirebaseUid(request, firebase.adminApp),
-      service: AddressSearchService(
-        consumeQuota: quotaServiceConsumer(QuotaService(store: store)),
-        search: search,
-      ),
-    );
-  },
+  searchAddressesHandler(
+    store: () => FirestoreDocumentStore(firebase.adminApp.firestore()), // anyhoo_functions_core/firestore.dart
+    apiKey: () => GEOAPIFY_API_KEY.value(),
+    authenticate: (request) => requireFirebaseUid(request, firebase.adminApp),
+  ),
 );
 ```
 

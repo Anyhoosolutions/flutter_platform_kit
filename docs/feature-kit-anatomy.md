@@ -173,6 +173,16 @@ firebase.https.onRequest(
 );
 ```
 
+The handlers that exist today. Each package README shows the registration:
+
+| Function | Handler | Package | Wrap in `internalOnly` |
+|---|---|---|---|
+| `acceptInvite` | `acceptInviteHandler` | `anyhoo_collaboration_functions` | yes |
+| `syncCollaborationAccess` | `syncCollaborationAccessHandler` | `anyhoo_collaboration_functions` | yes |
+| `searchAddresses` | `searchAddressesHandler` | `anyhoo_address_search_functions` | no, it checks the Firebase ID token |
+| `pruneStaleDevices` | `pruneStaleDevicesHandler` | `anyhoo_notifications_functions` | yes |
+| `getAppVersion` | `appVersionHandler` | `anyhoo_functions_core` | no, it is public |
+
 `store` is a function because the Admin SDK only exists inside a running function. Secrets stay defined in the app
 (`final INTERNAL_SECRET_KEY = defineSecret(...)`) because the manifest records the secret id from that variable name.
 

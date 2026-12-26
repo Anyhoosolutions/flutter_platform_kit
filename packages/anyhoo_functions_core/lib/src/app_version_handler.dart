@@ -20,13 +20,16 @@ AppVersion deployedAppVersion(Map<String, String> stamp) => AppVersion(
   dirty: stamp['APP_DIRTY'] == 'true',
 );
 
-/// A shelf handler that answers with the deployed version as JSON.
+/// A handler that answers with the deployed version as JSON.
+///
+/// Returns `Future<Response> Function(Request)`, which `firebase.https.onRequest` takes and which is also a shelf
+/// `Handler`.
 ///
 /// ```dart
 /// import 'deployed_version.g.dart';
-/// final getAppVersion = appVersionHandler(deployedVersion);
+/// firebase.https.onRequest(name: 'getAppVersion', options: ..., appVersionHandler(deployedVersion));
 /// ```
-Handler appVersionHandler(Map<String, String> stamp) {
+Future<Response> Function(Request) appVersionHandler(Map<String, String> stamp) {
   return (Request request) async =>
       Response.ok(jsonEncode(deployedAppVersion(stamp).toJson()), headers: const {'content-type': 'application/json'});
 }
