@@ -1,6 +1,6 @@
 name: anyhoo_functions_core
 description: "Small building blocks for Cloud Functions written in Dart: DocumentStore, app version handler, internal auth."
-version: 0.3.0
+version: 0.3.1
 publish_to: none
 resolution: workspace
 

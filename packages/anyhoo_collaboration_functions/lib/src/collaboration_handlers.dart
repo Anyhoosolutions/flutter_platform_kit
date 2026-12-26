@@ -26,7 +26,7 @@ import 'sync_collaboration_access_service.dart';
 /// ```
 ///
 /// [customHandlers] are by `targetCollection`, for invites that join something other than a collaborative document.
-Handler acceptInviteHandler({
+Future<Response> Function(Request) acceptInviteHandler({
   required DocumentStore Function() store,
   Map<String, CustomInviteHandler> customHandlers = const {},
 }) {
@@ -45,7 +45,7 @@ Handler acceptInviteHandler({
 /// `{collection}/{id}/collaboration/info`. Runs [SyncCollaborationAccessService.sync]. A missing `path` gets a 400.
 ///
 /// See [acceptInviteHandler] for how the app registers it.
-Handler syncCollaborationAccessHandler({required DocumentStore Function() store}) {
+Future<Response> Function(Request) syncCollaborationAccessHandler({required DocumentStore Function() store}) {
   return (Request request) async {
     final Object? body;
     try {

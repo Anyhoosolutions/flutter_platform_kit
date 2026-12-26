@@ -10,6 +10,9 @@ import 'internal_auth.dart';
 /// (`defineSecret(...).value()`) can only be read while a request is being served. Other requests get the
 /// response of `rejectUnlessInternal`. An empty secret rejects everyone.
 ///
+/// Returns `Future<Response> Function(Request)`, not shelf's `Handler`, because that is what
+/// `firebase.https.onRequest` takes.
+///
 /// ```dart
 /// firebase.https.onRequest(
 ///   name: 'syncCollaborationAccess',
@@ -17,7 +20,7 @@ import 'internal_auth.dart';
 ///   internalOnly(() => INTERNAL_SECRET_KEY.value(), syncCollaborationAccessHandler(store: store)),
 /// );
 /// ```
-Handler internalOnly(String Function() secret, Handler next) {
+Future<Response> Function(Request) internalOnly(String Function() secret, Handler next) {
   return (Request request) async => rejectUnlessInternal(request, secret()) ?? await next(request);
 }
 
