@@ -67,13 +67,13 @@ generator.
 
 ## Registration seam: how an app uses a kit
 
-Status: **today the wiring is done by hand in every app. The Flutter `AnyhooFeature` below is a proposed target; the
-functions side is implemented as exported handlers (see below).** Both are shown so you can see what the seam removes. Examples are from `glimpseandnudge`, the one app
-that already uses the collaboration kit.
+Status: both sides are implemented for the collaboration kit: `AnyhooFeature` on the Flutter side and exported handlers
+on the functions side. No app has adopted `AnyhooFeature` yet. Examples are from `glimpseandnudge`, the one app that
+already uses the collaboration kit.
 
 ### Flutter side
 
-Today, one kit is wired in four places (about 25 lines): the repository interface, the production implementation,
+Wired by hand, one kit is in four places (about 25 lines): the repository interface, the production implementation,
 the bloc provider, and the route, plus the fake in the fake environment.
 
 ```dart
@@ -95,33 +95,29 @@ BlocProvider<CollaborationCubit>(
 // app_routes.dart, app_codec.dart, build_app_page.dart: CollaborationRoute, '/share', CollaborationPage
 ```
 
-Target: the kit exposes one `Feature` and the app lists it once.
+With the kit's `AnyhooFeature`, the app lists it once:
 
 ```dart
-// anyhoo_collaboration_flutter
-class CollaborationFeature extends AnyhooFeature {
-  CollaborationFeature({required this.documentType, this.inviteLinks});
-  final CollaborativeDocumentType documentType; // app-supplied implementation of the interface
-  final InviteLinkConfig? inviteLinks;
-
-  @override List<RepositoryProvider> repositories(Env env) => [/* real or fake, by env */];
-  @override List<BlocProvider> blocs() => [/* CollaborationCubit, AcceptInviteCodeCubit */];
-  @override List<AnyhooRoute> routes() => [/* '/share', '/invite/:code' */];
-}
-
-// app: packages/<app>_domain/lib/features.dart (the only place the app mentions the kit)
-final features = <AnyhooFeature>[
-  CollaborationFeature(documentType: ListDocumentType()),
-  NotificationsFeature(),
+// app: features.dart
+List<AnyhooFeature> buildFeatures({required bool fake}) => [
+  CollaborationFeature<User>(
+    inviteLinks: const InviteLinkBuilder(baseUrl: inviteBaseUrl),
+    sharePage: (context, document) => /* the app's page */,
+    acceptInvitePage: (context) => const AcceptInvitePage(),
+    fake: fake,
+  ),
 ];
 
-// app: main.dart
-runAnyhooApp(features: features, domainRoutes: domainRoutes, palette: appPalette);
+// app_spec.dart
+AppSpec(features: features, /* ... */);
 ```
 
-The shared `runAnyhooApp` builds the repositories (real or fake from the environment), the providers and the
-router from that list. The page widgets still come from the app when they need its strings, as noted in the
-collaboration kit's library docs.
+`AnyhooAppShell` registers the repository and bloc providers. Routes are router-neutral (`FeatureRoute`: a path and a
+page builder), because a kit cannot add to the app's sealed route types. The app has **one** route for all kit pages,
+written once, and `features.match(uri)` picks the page. See the Features section of the `anyhoo_app_shell` README.
+
+A kit's feature can read what the app provides (`FirestoreService`, `PublicProfileRepository`) through `context.read`.
+The page widgets still come from the app, because they use its strings.
 
 ### Functions side
 
@@ -181,7 +177,7 @@ specs, to get closer to one line per kit. That needs proving against a real buil
 
 ### What the seam has to guarantee
 
-- Flutter: one list, and nothing about a kit appears outside it. Functions: the logic is in the kit, and the app only
+- Flutter: one list, and nothing about a kit appears outside it except its pages and the app's one feature route. Functions: the logic is in the kit, and the app only
   writes the `onRequest` registration, because of the manifest.
 - Enabling a kit is: add the dependency, add its list entry (Flutter) or its `onRequest` calls (functions), and run the
   rules generator.

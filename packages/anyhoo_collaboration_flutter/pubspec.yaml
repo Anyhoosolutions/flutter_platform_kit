@@ -1,16 +1,18 @@
 name: anyhoo_collaboration_flutter
 description: "Flutter side of collaboration: repositories, invite links and cubits. Pages stay in each app."
-version: 0.1.0
+version: 0.2.0
 publish_to: none
 resolution: workspace
 
 environment:
-  sdk: ">=3.12.0 <4.0.0"
+  sdk: ">=3.13.0 <4.0.0"
   flutter: ">=3.47.4"
 
 dependencies:
   flutter:
     sdk: flutter
+  anyhoo_app_shell:
+    path: ../anyhoo_app_shell
   anyhoo_auth:
     path: ../anyhoo_auth
   anyhoo_collaboration_models:
@@ -19,6 +21,8 @@ dependencies:
     path: ../anyhoo_core
   anyhoo_firebase:
     path: ../anyhoo_firebase
+  anyhoo_models:
+    path: ../anyhoo_models
   equatable: ^2.0.8
   flutter_bloc: ^9.1.1
   freezed_annotation: ^3.1.0
