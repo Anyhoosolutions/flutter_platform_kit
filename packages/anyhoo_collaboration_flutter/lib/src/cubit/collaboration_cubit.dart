@@ -43,12 +43,15 @@ class CollaborationCubit extends Cubit<CollaborationState> {
     emit(CollaborationState(isCollaborated: settings?.isCollaborative ?? false));
   }
 
-  /// Makes (or reuses) an invite code for [role] and emits a `linkCreated` state.
-  /// [profile] is the signed-in owner, published so joiners can see their name.
+  /// Makes (or reuses) an invite code for [role], turns sharing on and emits a `linkCreated` state that says which
+  /// [role] it is for. Asking for a link is asking to share.
+  ///
+  /// [action] is passed through to the state, for screens that copy the link or show a QR code. [profile] is the
+  /// signed-in owner, published so joiners can see their name.
   Future<void> getLink(
     CollaborativeDocument document,
-    CollaborationRole role,
-    CollaborationAction action, {
+    CollaborationRole role, {
+    CollaborationAction? action,
     PublicProfile? profile,
   }) async {
     emit(CollaborationState(isLoading: true, isCollaborated: state.isCollaborated));
@@ -58,11 +61,13 @@ class CollaborationCubit extends Cubit<CollaborationState> {
     code = switch (_checkCode(code)) {
       CollaborationCodeStatus.none => await _createNewCode(document, role),
       CollaborationCodeStatus.expired => await _createNewCode(document, role),
-      CollaborationCodeStatus.shortlived => await _updateCode(document.collection, document.id, code!),
+      CollaborationCodeStatus.shortlived => await _updateCode(code!),
       CollaborationCodeStatus.valid => code,
     };
 
     _inviteCodes[(document.id, role)] = code;
+    // Every time, not only for a new code: a code kept from before sharing was turned off is valid again.
+    await collaborativeDocumentRepository.setCollaborative(document.collection, document.id, true);
 
     final Uri link;
     try {
@@ -75,7 +80,12 @@ class CollaborationCubit extends Cubit<CollaborationState> {
 
     await _publishPublicProfile(profile);
 
-    emit(CollaborationState(data: CollaborationStateData.linkCreated(link.toString(), action), isCollaborated: true));
+    emit(
+      CollaborationState(
+        data: CollaborationStateData.linkCreated(link.toString(), action, role: role),
+        isCollaborated: true,
+      ),
+    );
   }
 
   Future<InviteCode> _createNewCode(CollaborativeDocument document, CollaborationRole role) async {
@@ -98,14 +108,10 @@ class CollaborationCubit extends Cubit<CollaborationState> {
       usedCount: 0,
     );
     await inviteCodeRepository.createInviteCode(inviteCode);
-
-    _setItemToCollaborative(document.collection, document.id);
     return inviteCode;
   }
 
-  Future<InviteCode> _updateCode(String collection, String documentId, InviteCode code) async {
-    _setItemToCollaborative(collection, documentId);
-
+  Future<InviteCode> _updateCode(InviteCode code) {
     return inviteCodeRepository.updateInviteCode(
       code.copyWith(expiresAt: DateTime.now().add(expiryTime), updatedAt: DateTime.now()),
     );
@@ -136,11 +142,26 @@ class CollaborationCubit extends Cubit<CollaborationState> {
     }
   }
 
-  void _setItemToCollaborative(String collection, String documentId) {
-    collaborativeDocumentRepository.setCollaborative(collection, documentId, true);
+  /// Turns sharing on, showing the link for [role], or off, which stops every link from working.
+  ///
+  /// Awaits the change, and on off clears the link and emits `isCollaborated: false`.
+  Future<void> setSharing(
+    CollaborativeDocument document,
+    bool value, {
+    required CollaborationRole role,
+    CollaborationAction? action,
+    PublicProfile? profile,
+  }) async {
+    if (value) {
+      return getLink(document, role, action: action, profile: profile);
+    }
+    await changeCollaborationStatus(document, false);
   }
 
-  void changeCollaborationStatus(CollaborativeDocument document, bool value) {
-    collaborativeDocumentRepository.setCollaborative(document.collection, document.id, value);
+  /// Sets whether the document is shared, without making a link. Awaits the change and emits the new
+  /// `isCollaborated`. Turning it off also clears the link; turning it on leaves the link to [getLink].
+  Future<void> changeCollaborationStatus(CollaborativeDocument document, bool value) async {
+    await collaborativeDocumentRepository.setCollaborative(document.collection, document.id, value);
+    emit(value ? CollaborationState(data: state.data, isCollaborated: true) : const CollaborationState());
   }
 }

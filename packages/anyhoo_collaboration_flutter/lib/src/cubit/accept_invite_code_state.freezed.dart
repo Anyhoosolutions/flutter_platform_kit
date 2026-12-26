@@ -128,14 +128,14 @@ return inviteAccepted(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function()?  waitingForAccept,TResult Function( InviteCode inviteCode)?  loadedInviteCode,TResult Function( InviteAcceptance inviteAcceptance)?  inviteAccepted,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function()?  waitingForAccept,TResult Function( InviteCode inviteCode)?  loadedInviteCode,TResult Function( InviteAcceptance inviteAcceptance,  CollaborationRole role)?  inviteAccepted,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AcceptInviteCodeInitialStateData() when initial != null:
 return initial();case AcceptInviteCodeLoadingStateData() when loading != null:
 return loading();case AcceptInviteCodeWaitingForAcceptStateData() when waitingForAccept != null:
 return waitingForAccept();case AcceptInviteCodeLoadedInviteCodeStateData() when loadedInviteCode != null:
 return loadedInviteCode(_that.inviteCode);case AcceptInviteCodeInviteAcceptedStateData() when inviteAccepted != null:
-return inviteAccepted(_that.inviteAcceptance);case _:
+return inviteAccepted(_that.inviteAcceptance,_that.role);case _:
   return orElse();
 
 }
@@ -153,14 +153,14 @@ return inviteAccepted(_that.inviteAcceptance);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function()  waitingForAccept,required TResult Function( InviteCode inviteCode)  loadedInviteCode,required TResult Function( InviteAcceptance inviteAcceptance)  inviteAccepted,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function()  waitingForAccept,required TResult Function( InviteCode inviteCode)  loadedInviteCode,required TResult Function( InviteAcceptance inviteAcceptance,  CollaborationRole role)  inviteAccepted,}) {final _that = this;
 switch (_that) {
 case AcceptInviteCodeInitialStateData():
 return initial();case AcceptInviteCodeLoadingStateData():
 return loading();case AcceptInviteCodeWaitingForAcceptStateData():
 return waitingForAccept();case AcceptInviteCodeLoadedInviteCodeStateData():
 return loadedInviteCode(_that.inviteCode);case AcceptInviteCodeInviteAcceptedStateData():
-return inviteAccepted(_that.inviteAcceptance);}
+return inviteAccepted(_that.inviteAcceptance,_that.role);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -174,14 +174,14 @@ return inviteAccepted(_that.inviteAcceptance);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function()?  waitingForAccept,TResult? Function( InviteCode inviteCode)?  loadedInviteCode,TResult? Function( InviteAcceptance inviteAcceptance)?  inviteAccepted,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function()?  waitingForAccept,TResult? Function( InviteCode inviteCode)?  loadedInviteCode,TResult? Function( InviteAcceptance inviteAcceptance,  CollaborationRole role)?  inviteAccepted,}) {final _that = this;
 switch (_that) {
 case AcceptInviteCodeInitialStateData() when initial != null:
 return initial();case AcceptInviteCodeLoadingStateData() when loading != null:
 return loading();case AcceptInviteCodeWaitingForAcceptStateData() when waitingForAccept != null:
 return waitingForAccept();case AcceptInviteCodeLoadedInviteCodeStateData() when loadedInviteCode != null:
 return loadedInviteCode(_that.inviteCode);case AcceptInviteCodeInviteAcceptedStateData() when inviteAccepted != null:
-return inviteAccepted(_that.inviteAcceptance);case _:
+return inviteAccepted(_that.inviteAcceptance,_that.role);case _:
   return null;
 
 }
@@ -364,10 +364,11 @@ $InviteCodeCopyWith<$Res> get inviteCode {
 
 
 class AcceptInviteCodeInviteAcceptedStateData implements AcceptInviteCodeStateData {
-   AcceptInviteCodeInviteAcceptedStateData(this.inviteAcceptance);
+   AcceptInviteCodeInviteAcceptedStateData(this.inviteAcceptance, {required this.role});
   
 
  final  InviteAcceptance inviteAcceptance;
+ final  CollaborationRole role;
 
 /// Create a copy of AcceptInviteCodeStateData
 /// with the given fields replaced by the non-null parameter values.
@@ -379,16 +380,16 @@ $AcceptInviteCodeInviteAcceptedStateDataCopyWith<AcceptInviteCodeInviteAcceptedS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AcceptInviteCodeInviteAcceptedStateData&&(identical(other.inviteAcceptance, inviteAcceptance) || other.inviteAcceptance == inviteAcceptance));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AcceptInviteCodeInviteAcceptedStateData&&(identical(other.inviteAcceptance, inviteAcceptance) || other.inviteAcceptance == inviteAcceptance)&&(identical(other.role, role) || other.role == role));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,inviteAcceptance);
+int get hashCode => Object.hash(runtimeType,inviteAcceptance,role);
 
 @override
 String toString() {
-  return 'AcceptInviteCodeStateData.inviteAccepted(inviteAcceptance: $inviteAcceptance)';
+  return 'AcceptInviteCodeStateData.inviteAccepted(inviteAcceptance: $inviteAcceptance, role: $role)';
 }
 
 
@@ -399,7 +400,7 @@ abstract mixin class $AcceptInviteCodeInviteAcceptedStateDataCopyWith<$Res> impl
   factory $AcceptInviteCodeInviteAcceptedStateDataCopyWith(AcceptInviteCodeInviteAcceptedStateData value, $Res Function(AcceptInviteCodeInviteAcceptedStateData) _then) = _$AcceptInviteCodeInviteAcceptedStateDataCopyWithImpl;
 @useResult
 $Res call({
- InviteAcceptance inviteAcceptance
+ InviteAcceptance inviteAcceptance, CollaborationRole role
 });
 
 
@@ -416,10 +417,11 @@ class _$AcceptInviteCodeInviteAcceptedStateDataCopyWithImpl<$Res>
 
 /// Create a copy of AcceptInviteCodeStateData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? inviteAcceptance = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? inviteAcceptance = null,Object? role = null,}) {
   return _then(AcceptInviteCodeInviteAcceptedStateData(
 null == inviteAcceptance ? _self.inviteAcceptance : inviteAcceptance // ignore: cast_nullable_to_non_nullable
-as InviteAcceptance,
+as InviteAcceptance,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as CollaborationRole,
   ));
 }
 

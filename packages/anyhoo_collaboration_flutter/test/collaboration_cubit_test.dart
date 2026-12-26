@@ -45,7 +45,7 @@ void main() {
     final result = cubit.stream.firstWhere(
       (s) => s.data is CollaborationStateDataLinkCreated || s.errorMessage != null,
     );
-    cubit.getLink(document, CollaborationRole.viewer, CollaborationAction.copy, profile: profile);
+    cubit.getLink(document, CollaborationRole.viewer, action: CollaborationAction.copy, profile: profile);
     return result;
   }
 
@@ -88,7 +88,7 @@ void main() {
     final cubit = build();
     await requestLink(cubit);
     final result = cubit.stream.firstWhere((s) => s.data is CollaborationStateDataLinkCreated);
-    cubit.getLink(document, CollaborationRole.editor, CollaborationAction.copy);
+    cubit.getLink(document, CollaborationRole.editor, action: CollaborationAction.copy);
     await result;
     expect(invites.inviteCodes, hasLength(2));
   });
@@ -130,12 +130,73 @@ void main() {
 
   test('changeCollaborationStatus and loadCollaborationSettings', () async {
     final cubit = build();
-    cubit.changeCollaborationStatus(document, true);
+    await cubit.changeCollaborationStatus(document, true);
     await cubit.loadCollaborationSettings(document);
     expect(cubit.state.isCollaborated, isTrue);
-    cubit.changeCollaborationStatus(document, false);
+    await cubit.changeCollaborationStatus(document, false);
     await cubit.loadCollaborationSettings(document);
     expect(cubit.state.isCollaborated, isFalse);
+  });
+
+  test('changeCollaborationStatus awaits the change and emits the new state', () async {
+    final cubit = build();
+    await requestLink(cubit);
+
+    await cubit.changeCollaborationStatus(document, false);
+
+    expect((await documents.getCollaborationSettings('recipes', 'r1'))?.isCollaborative, isFalse);
+    expect(cubit.state.isCollaborated, isFalse);
+    expect(cubit.state.data, isNull, reason: 'the link is dropped when sharing stops');
+  });
+
+  test('the state says which role the link is for', () async {
+    final cubit = build();
+    final state = await requestLink(cubit);
+    expect((state.data! as CollaborationStateDataLinkCreated).role, CollaborationRole.viewer);
+    expect((state.data! as CollaborationStateDataLinkCreated).action, CollaborationAction.copy);
+  });
+
+  test('a link without an action has a null action', () async {
+    final cubit = build();
+    final result = cubit.stream.firstWhere((s) => s.data is CollaborationStateDataLinkCreated);
+    await cubit.getLink(document, CollaborationRole.editor);
+    final data = (await result).data! as CollaborationStateDataLinkCreated;
+    expect(data.action, isNull);
+    expect(data.role, CollaborationRole.editor);
+  });
+
+  test('setSharing(false) stops sharing and drops the link', () async {
+    final cubit = build();
+    await requestLink(cubit);
+
+    await cubit.setSharing(document, false, role: CollaborationRole.viewer);
+
+    expect((await documents.getCollaborationSettings('recipes', 'r1'))?.isCollaborative, isFalse);
+    expect(cubit.state.isCollaborated, isFalse);
+    expect(cubit.state.data, isNull);
+  });
+
+  test('setSharing(true) after off reuses the code and shares again, even though the code is still valid', () async {
+    final cubit = build();
+    final first = await requestLink(cubit);
+    await cubit.setSharing(document, false, role: CollaborationRole.viewer);
+
+    final again = cubit.stream.firstWhere((s) => s.data is CollaborationStateDataLinkCreated);
+    await cubit.setSharing(document, true, role: CollaborationRole.viewer);
+
+    expect(linkOf(await again), linkOf(first));
+    expect(invites.inviteCodes, hasLength(1));
+    expect((await documents.getCollaborationSettings('recipes', 'r1'))?.isCollaborative, isTrue);
+  });
+
+  test('asking again for a link after sharing was turned off turns it back on', () async {
+    final cubit = build();
+    await requestLink(cubit);
+    await cubit.changeCollaborationStatus(document, false);
+
+    await requestLink(cubit);
+
+    expect((await documents.getCollaborationSettings('recipes', 'r1'))?.isCollaborative, isTrue);
   });
 }
 
