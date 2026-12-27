@@ -53,6 +53,29 @@ class _PerUserThing {
   final void Function() created;
 }
 
+class _FeatureThing {
+  _FeatureThing(this.appThing);
+
+  final _PerUserThing appThing;
+}
+
+class _FeatureCubit extends Cubit<int> {
+  _FeatureCubit() : super(0);
+}
+
+class _Feature extends AnyhooFeature {
+  @override
+  List<RepositoryProvider<dynamic>> repositories() => [
+    // Reads an app repository, so it only works when registered below the app's.
+    RepositoryProvider<_FeatureThing>(create: (context) => _FeatureThing(context.read<_PerUserThing>())),
+  ];
+
+  @override
+  List<BlocProvider<dynamic>> blocs(AnyhooAuthCubit<dynamic> authCubit) => [
+    BlocProvider<_FeatureCubit>(create: (_) => _FeatureCubit()),
+  ];
+}
+
 /// The smallest router there is: one page, built from [pageBuilder].
 class _TestRouter extends RouterConfig<Object> {
   _TestRouter(WidgetBuilder pageBuilder)
@@ -157,7 +180,11 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 20));
   });
 
-  Widget buildShell({bool isStaging = false}) {
+  Widget buildShell({
+    bool isStaging = false,
+    List<AnyhooFeature> features = const [],
+    void Function(BuildContext context)? onPage,
+  }) {
     final loggingCubit = LoggingCubit(maxLogs: 1);
     return AnyhooAppShell<_User, _Config, _Repositories, _Variant, _TestRouter>(
       spec: AppShellSpec(
@@ -191,6 +218,7 @@ void main() {
             context.read<RemoteConfigCubit<_Config>>();
             context.read<ThemeSettingsCubit<_Variant>>();
             context.read<_PerUserThing>();
+            onPage?.call(context);
             return Text('user: ${userId ?? 'nobody'}', textDirection: TextDirection.ltr);
           });
         },
@@ -199,6 +227,7 @@ void main() {
             RepositoryProvider<_PerUserThing>(create: (_) => _PerUserThing(() => perUserThingsCreated++)..created()),
           ],
         ),
+        features: features,
         wrapApp: (context, router, app) {
           events.add('wrapped');
           return KeyedSubtree(key: const Key('wrapper'), child: app);
@@ -224,6 +253,23 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('user: nobody'), findsOneWidget);
     expect(find.byKey(const Key('wrapper')), findsOneWidget);
+  });
+
+  testWidgets('registers the providers of the features', (tester) async {
+    _FeatureThing? thing;
+    await tester.pumpWidget(
+      buildShell(
+        features: [_Feature()],
+        onPage: (context) {
+          thing = context.read<_FeatureThing>();
+          context.read<_FeatureCubit>();
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(thing, isNotNull);
   });
 
   testWidgets('builds the router once and keeps the wrapper across sign-in changes', (tester) async {
