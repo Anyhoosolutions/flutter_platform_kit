@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:anyhoo_app_shell/src/app_environment.dart';
+import 'package:anyhoo_app_shell/src/features/anyhoo_feature.dart';
 import 'package:anyhoo_app_shell/src/locale_info.dart';
 import 'package:anyhoo_app_shell/src/logging_info.dart';
 import 'package:anyhoo_app_shell/src/providers_info.dart';
@@ -43,6 +44,10 @@ class const AppShellSpec<
 
   /// The providers the app adds to the widget tree.
   final ProvidersInfo<AppUser, AppRepositories> providers = const ProvidersInfo(),
+
+  /// The feature kits the app uses. The shell registers their providers; the app's router gets their pages from
+  /// `features.match`.
+  final List<AnyhooFeature> features = const [],
 
   /// The app's translations.
   final LocaleInfo locale = const LocaleInfo(),

@@ -80,6 +80,43 @@ Future<void> main() {
 }
 ```
 
+## Features
+
+A feature kit can ship an `AnyhooFeature`: its repositories, app-wide cubits and pages in one object. List them once:
+
+```dart
+final features = <AnyhooFeature>[
+  CollaborationFeature(...),
+];
+
+AppSpec createAppSpec(...) => AppSpec(features: features, ...);
+```
+
+The shell registers the providers. Repositories go below the app's own, so a feature reads what it needs (such as a
+`FirestoreService`) from the app's providers. Cubits go above the app's own, so the app's cubits can read them.
+
+Pages need one route in the app, because a kit cannot add to the app's route types. With `kaisel`:
+
+```dart
+// app_routes.dart
+final class FeatureRoutePage extends ShellPage {
+  const FeatureRoutePage(this.uri, {this.extra});
+  final Uri uri;
+  final Object? extra; // only set when navigating in-app
+  @override
+  List<Object?> get props => [uri];
+}
+
+// app_codec.dart, as the last case of decode and one case of encode
+_ when features.match(uri) != null => _tab(0, [const HomeRoute(), FeatureRoutePage(uri)]),
+FeatureRoutePage(:final uri) => uri,
+
+// build_app_page.dart
+FeatureRoutePage(:final uri, :final extra) => features.match(uri)!.build(context, extra: extra),
+```
+
+Signed-out redirects and onboarding guards stay as they are: they work on locations.
+
 ## What is not in here (on purpose)
 
 - **The router, codec and routes.** Pass in the whole router with `routerBuilder`.

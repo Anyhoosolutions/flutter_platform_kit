@@ -1,3 +1,7 @@
+## 0.0.3
+
+* Add `AnyhooFeature`, `FeatureRoute` and `AppShellSpec.features`: a feature kit registers its repositories, cubits and pages with one list entry.
+
 ## 0.0.2
 
 * Add `StagingBanner`, the corner ribbon that marks a staging build. `AnyhooAppShell` now shows it over every page when `isStaging` is true, at the bottom left. Message, location and colour can be changed.

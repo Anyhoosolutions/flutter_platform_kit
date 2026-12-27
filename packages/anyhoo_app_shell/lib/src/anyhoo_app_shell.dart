@@ -105,6 +105,8 @@ class _AnyhooAppShellState<
               RepositoryProvider<AppRepositories>.value(value: widget.repositories),
               RepositoryProvider<Arguments>.value(value: widget.arguments),
               ...?spec.providers.repositories?.call(widget.repositories),
+              // After the app's, so a feature can read what the app provides.
+              for (final feature in spec.features) ...feature.repositories(),
             ],
             child: MultiBlocProvider(
               providers: [
@@ -112,6 +114,8 @@ class _AnyhooAppShellState<
                 BlocProvider<LoggingCubit>.value(value: widget.spec.logging.cubit),
                 BlocProvider<RemoteConfigCubit<AppRemoteConfigValues>>.value(value: widget.remoteConfigCubit),
                 BlocProvider<ThemeSettingsCubit<ThemeVariant>>.value(value: widget.themeSettingsCubit),
+                // Before the app's, so the app's cubits can read a feature's.
+                for (final feature in spec.features) ...feature.blocs(widget.authCubit),
                 ...?spec.providers.blocs?.call(widget.authCubit),
               ],
               child: materialApp,

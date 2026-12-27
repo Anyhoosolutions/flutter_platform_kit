@@ -16,3 +16,23 @@ Differences from the copies in the apps:
 - State classes are plain `Equatable`s, so there is no `LoadableState` to share.
 
 See `docs/anyhoo_collaboration/README.md` for how to wire it into an app.
+
+## As a feature
+
+`CollaborationFeature` wires all of the above in one place. See the Features section of `anyhoo_app_shell`'s README for
+the shell and router side.
+
+```dart
+final features = <AnyhooFeature>[
+  CollaborationFeature<User>(
+    inviteLinks: const InviteLinkBuilder(baseUrl: String.fromEnvironment('INVITE_BASE_URL')),
+    sharePage: (context, document) =>
+        document == null ? const NothingToShare() : CollaborationPage(collaborativeDocument: document),
+    acceptInvitePage: (context) => const AcceptInvitePage(),
+    fake: useFake,
+  ),
+];
+```
+
+The app's repository providers must supply a `PublicProfileRepository`, and a `FirestoreService` unless `fake`.
+To open a page in-app, push the app's feature route: `FeatureRoutePage(Uri(path: '/share'), extra: document)`.
