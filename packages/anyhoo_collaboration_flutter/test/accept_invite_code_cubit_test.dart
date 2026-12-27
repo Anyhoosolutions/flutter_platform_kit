@@ -57,6 +57,7 @@ void main() {
     final data = cubit.state.data! as AcceptInviteCodeInviteAcceptedStateData;
     expect(data.inviteAcceptance.collectionType, 'recipes');
     expect(data.inviteAcceptance.itemId, 'r1');
+    expect(data.role, CollaborationRole.viewer, reason: 'the role of the invite');
   });
 
   test('publishes the joiner profile, and joining works even if that fails', () async {

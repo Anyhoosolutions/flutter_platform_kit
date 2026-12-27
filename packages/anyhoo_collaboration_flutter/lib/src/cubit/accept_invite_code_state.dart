@@ -21,6 +21,8 @@ sealed class AcceptInviteCodeStateData with _$AcceptInviteCodeStateData {
   factory AcceptInviteCodeStateData.loading() = AcceptInviteCodeLoadingStateData;
   factory AcceptInviteCodeStateData.waitingForAccept() = AcceptInviteCodeWaitingForAcceptStateData;
   factory AcceptInviteCodeStateData.loadedInviteCode(InviteCode inviteCode) = AcceptInviteCodeLoadedInviteCodeStateData;
-  factory AcceptInviteCodeStateData.inviteAccepted(InviteAcceptance inviteAcceptance) =
-      AcceptInviteCodeInviteAcceptedStateData;
+  factory AcceptInviteCodeStateData.inviteAccepted(
+    InviteAcceptance inviteAcceptance, {
+    required CollaborationRole role,
+  }) = AcceptInviteCodeInviteAcceptedStateData;
 }

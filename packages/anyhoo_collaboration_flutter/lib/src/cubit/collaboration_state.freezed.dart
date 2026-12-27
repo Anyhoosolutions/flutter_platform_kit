@@ -122,12 +122,12 @@ return linkCreated(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( CollaborativeDocument document)?  loadedItem,TResult Function( CollaborativeDocument document,  CollaborationRole role)?  creatingLink,TResult Function( String link,  CollaborationAction? action)?  linkCreated,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( CollaborativeDocument document)?  loadedItem,TResult Function( CollaborativeDocument document,  CollaborationRole role)?  creatingLink,TResult Function( String link,  CollaborationAction? action,  CollaborationRole role)?  linkCreated,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case CollaborationStateDataLoadedItem() when loadedItem != null:
 return loadedItem(_that.document);case CollaborationStateDataCreatingLink() when creatingLink != null:
 return creatingLink(_that.document,_that.role);case CollaborationStateDataLinkCreated() when linkCreated != null:
-return linkCreated(_that.link,_that.action);case _:
+return linkCreated(_that.link,_that.action,_that.role);case _:
   return orElse();
 
 }
@@ -145,12 +145,12 @@ return linkCreated(_that.link,_that.action);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( CollaborativeDocument document)  loadedItem,required TResult Function( CollaborativeDocument document,  CollaborationRole role)  creatingLink,required TResult Function( String link,  CollaborationAction? action)  linkCreated,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( CollaborativeDocument document)  loadedItem,required TResult Function( CollaborativeDocument document,  CollaborationRole role)  creatingLink,required TResult Function( String link,  CollaborationAction? action,  CollaborationRole role)  linkCreated,}) {final _that = this;
 switch (_that) {
 case CollaborationStateDataLoadedItem():
 return loadedItem(_that.document);case CollaborationStateDataCreatingLink():
 return creatingLink(_that.document,_that.role);case CollaborationStateDataLinkCreated():
-return linkCreated(_that.link,_that.action);}
+return linkCreated(_that.link,_that.action,_that.role);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -164,12 +164,12 @@ return linkCreated(_that.link,_that.action);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( CollaborativeDocument document)?  loadedItem,TResult? Function( CollaborativeDocument document,  CollaborationRole role)?  creatingLink,TResult? Function( String link,  CollaborationAction? action)?  linkCreated,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( CollaborativeDocument document)?  loadedItem,TResult? Function( CollaborativeDocument document,  CollaborationRole role)?  creatingLink,TResult? Function( String link,  CollaborationAction? action,  CollaborationRole role)?  linkCreated,}) {final _that = this;
 switch (_that) {
 case CollaborationStateDataLoadedItem() when loadedItem != null:
 return loadedItem(_that.document);case CollaborationStateDataCreatingLink() when creatingLink != null:
 return creatingLink(_that.document,_that.role);case CollaborationStateDataLinkCreated() when linkCreated != null:
-return linkCreated(_that.link,_that.action);case _:
+return linkCreated(_that.link,_that.action,_that.role);case _:
   return null;
 
 }
@@ -315,11 +315,12 @@ as CollaborationRole,
 
 
 class CollaborationStateDataLinkCreated implements CollaborationStateData {
-   CollaborationStateDataLinkCreated(this.link, this.action);
+   CollaborationStateDataLinkCreated(this.link, this.action, {required this.role});
   
 
  final  String link;
  final  CollaborationAction? action;
+ final  CollaborationRole role;
 
 /// Create a copy of CollaborationStateData
 /// with the given fields replaced by the non-null parameter values.
@@ -331,16 +332,16 @@ $CollaborationStateDataLinkCreatedCopyWith<CollaborationStateDataLinkCreated> ge
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CollaborationStateDataLinkCreated&&(identical(other.link, link) || other.link == link)&&(identical(other.action, action) || other.action == action));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CollaborationStateDataLinkCreated&&(identical(other.link, link) || other.link == link)&&(identical(other.action, action) || other.action == action)&&(identical(other.role, role) || other.role == role));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,link,action);
+int get hashCode => Object.hash(runtimeType,link,action,role);
 
 @override
 String toString() {
-  return 'CollaborationStateData.linkCreated(link: $link, action: $action)';
+  return 'CollaborationStateData.linkCreated(link: $link, action: $action, role: $role)';
 }
 
 
@@ -351,7 +352,7 @@ abstract mixin class $CollaborationStateDataLinkCreatedCopyWith<$Res> implements
   factory $CollaborationStateDataLinkCreatedCopyWith(CollaborationStateDataLinkCreated value, $Res Function(CollaborationStateDataLinkCreated) _then) = _$CollaborationStateDataLinkCreatedCopyWithImpl;
 @useResult
 $Res call({
- String link, CollaborationAction? action
+ String link, CollaborationAction? action, CollaborationRole role
 });
 
 
@@ -368,11 +369,12 @@ class _$CollaborationStateDataLinkCreatedCopyWithImpl<$Res>
 
 /// Create a copy of CollaborationStateData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? link = null,Object? action = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? link = null,Object? action = freezed,Object? role = null,}) {
   return _then(CollaborationStateDataLinkCreated(
 null == link ? _self.link : link // ignore: cast_nullable_to_non_nullable
 as String,freezed == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
-as CollaborationAction?,
+as CollaborationAction?,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as CollaborationRole,
   ));
 }
 

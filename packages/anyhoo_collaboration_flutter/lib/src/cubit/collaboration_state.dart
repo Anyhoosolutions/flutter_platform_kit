@@ -25,6 +25,9 @@ sealed class CollaborationStateData with _$CollaborationStateData {
   factory CollaborationStateData.loadedItem(CollaborativeDocument document) = CollaborationStateDataLoadedItem;
   factory CollaborationStateData.creatingLink(CollaborativeDocument document, CollaborationRole role) =
       CollaborationStateDataCreatingLink;
-  factory CollaborationStateData.linkCreated(String link, CollaborationAction? action) =
-      CollaborationStateDataLinkCreated;
+  factory CollaborationStateData.linkCreated(
+    String link,
+    CollaborationAction? action, {
+    required CollaborationRole role,
+  }) = CollaborationStateDataLinkCreated;
 }

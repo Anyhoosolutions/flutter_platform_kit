@@ -163,7 +163,7 @@ BlocProvider(
 The page asks for a link with:
 
 ```dart
-cubit.getLink(document, CollaborationRole.editor, CollaborationAction.copy,
+cubit.getLink(document, CollaborationRole.editor, action: CollaborationAction.copy,
     profile: PublicProfile(id: user.id, displayName: user.name, photoUrl: user.photoUrl));
 ```
 
@@ -261,7 +261,7 @@ Do these in order; each step leaves the app working.
 |---|---|---|
 | glimpseandnudge, listwhatever | Same as the template. | Swap the model imports; wire `AcceptInviteService` and `SyncCollaborationAccessService` through `DocumentStore`; swap the Flutter feature's repositories, cubits and link builder for the package; keep the pages. |
 | shucked | The models are the same; its accept-invite logic is in the TypeScript triggers and there are no Dart collaboration functions. | Swap the models and the Flutter side. Leave the TypeScript as it is, or move it to the Dart function later. |
-| snapandsavor | A superset: has `grantedByEvents` (now `grantedBy`) and nullable `description`. | As above, plus rename `grantedByEvents` to `grantedBy` in its rules (4 places), rules tests and event service, and migrate the stored field (see [Access through another document](#access-through-another-document-grantedby)). Keep `sync_event_recipe_access_service.dart` in the app: it fills `grantedBy` from event membership. Change `getLink(user:)` to `getLink(profile:)` and `currentUser:` to `currentProfile:`. |
+| snapandsavor | A superset: has `grantedByEvents` (now `grantedBy`) and nullable `description`. | As above, plus rename `grantedByEvents` to `grantedBy` in its rules (4 places), rules tests and event service, and migrate the stored field (see [Access through another document](#access-through-another-document-grantedby)). Keep `sync_event_recipe_access_service.dart` in the app: it fills `grantedBy` from event membership. Change `getLink(user:)` to `getLink(profile:)` and `currentUser:` to `currentProfile:`; `getLink`'s action is now `action:` (named). |
 | clubstack | Same design, different names (`Share*`, `isShared`, `/share/info`). | See [clubstack-migration.md](clubstack-migration.md). It needs a rename and a data migration. |
 
 For each app, keep the old code until its existing tests (cubit tests, the emulator test for accept invite) pass against the package, then delete it.

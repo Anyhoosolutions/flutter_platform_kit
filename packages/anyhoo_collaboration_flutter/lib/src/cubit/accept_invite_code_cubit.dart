@@ -95,6 +95,6 @@ class AcceptInviteCodeCubit extends Cubit<AcceptInviteCodeState> {
       return;
     }
 
-    emit(AcceptInviteCodeState(data: AcceptInviteCodeStateData.inviteAccepted(accept)));
+    emit(AcceptInviteCodeState(data: AcceptInviteCodeStateData.inviteAccepted(accept, role: inviteCode.permission)));
   }
 }
