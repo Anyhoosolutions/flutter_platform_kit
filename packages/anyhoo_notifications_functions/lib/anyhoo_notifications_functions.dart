@@ -7,4 +7,5 @@ library;
 
 export 'src/device_registration_store.dart';
 export 'src/fcm_client.dart';
+export 'src/notification_handlers.dart';
 export 'src/notification_sender.dart';

@@ -1,3 +1,8 @@
+## 0.3.2
+
+- `appVersionHandler` returns `Future<Response> Function(Request)` so it can be passed straight to
+  `firebase.https.onRequest`.
+
 ## 0.3.1
 
 - `internalOnly` returns `Future<Response> Function(Request)`, which is what `firebase.https.onRequest` takes; shelf's
