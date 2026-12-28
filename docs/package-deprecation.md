@@ -15,7 +15,7 @@ and **imported** if a Dart file imports it. Declared but never imported means a 
 | `anyhoo_search_bar` | 1 widget | 4 declare it, **0 import it** | Deprecate and remove. |
 | `anyhoo_shimmer` | 5 | 3 declare it; `anyhoo_games` (3 files) and `anyhootrivia` (5 files) import it; `anyhoocentral` declares it unused | Merge into `anyhoo_design_system`, then deprecate. |
 | `anyhoo_image_selector` | 9, with a cubit and a stock photo page | `anyhoocentral` (1 file), `anyhoo_games` (2), `anyhootrivia` (3) | **Keep.** It is a feature, not a plain widget. Candidate kit (see classification). |
-| `anyhoo_form_builder_widgets` | 12 form controls | declared in 9 apps; imported in `listwhatever` (2 files), `glimpseandnudge`, `clubstack`, `snapandsavor`, `anyhoocentral` (1 each); declared but unused in 4 apps | Move into `anyhoo_design_system`, then deprecate. Larger. |
+| `anyhoo_form_builder_widgets` | 12 form controls | declared in 9 apps; imported in `listwhatever` (2 files), `glimpseandnudge`, `clubstack`, `snapandsavor`, `anyhoocentral` (1 each); declared but unused in 4 apps | Keep forms out of the design system. Replacement package undecided. |
 | `anyhoo_form_builder` | none tracked | not in git, not in the workspace | Leftover local folder (only `.dart_tool`, `lib`, `test`, a lockfile). Delete locally. |
 
 `anyhoo_map` was not asked about: it is used by `listwhatever` (8 files) only. Leave it for now.
@@ -33,13 +33,16 @@ and **imported** if a Dart file imports it. Declared but never imported means a 
 - Re-export nothing: the apps that import it (`anyhoo_games`, `anyhootrivia`) switch to `anyhoo_design_system`.
 - Then deprecate `anyhoo_shimmer`.
 
-### 3. `anyhoo_form_builder_widgets`: move into the design system
-- It already depends on `anyhoo_design_system`, so the layering is right. The move adds `flutter_form_builder` and
-  `form_builder_validators` to the design system's dependencies. Decide whether that is acceptable, or whether form
-  controls live in a separate entry point of the same package (`package:anyhoo_design_system/forms.dart`) so apps that
-  do not use forms do not pay for it.
-- It depends on `anyhoo_widget_extension_methods`, which should come along or be inlined.
-- Largest change here: five apps import it. Do it after the shimmer move proves the process.
+### 3. `anyhoo_form_builder_widgets`: keep forms out of the design system
+Decision: the design system should not depend on `flutter_form_builder` or `form_builder_validators`, so the form
+controls do **not** move into it. They stay in a separate package. Whether that is the current package renamed,
+a slimmer rewrite, or something else is **not decided yet** and can wait.
+
+- Today it already depends on `anyhoo_design_system` (right direction) and on `anyhoo_widget_extension_methods`.
+- Five apps import it, so any replacement needs a migration path.
+- What can be decided now: plain widgets in it that do not need form builder (for example `anyhoo_filter_chip`)
+  can move into the design system whenever convenient.
+- Deprecating it only makes sense once the replacement exists and is named, so the deprecation notice can point to it.
 
 ### 4. `anyhoo_image_selector`: keep, reclassify
 Not a deprecation. It has state and a stock photo flow, so it behaves like a kit with a `flutter` member.
@@ -59,6 +62,6 @@ Doing deprecations before the directory move in `package-classification.md` mean
 
 ## Open questions
 
-- Is `flutter_form_builder` acceptable as a design system dependency, or do forms get their own entry point?
+- What is the form controls package: this one renamed, or a new one? (Not a design system dependency, decided.)
 - Does `anyhoo_skeleton` already cover what `anyhoo_shimmer` does, or does shimmer need to keep its own animation?
 - Should `anyhoo_map` be reviewed in the same pass?
