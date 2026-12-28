@@ -1,3 +1,6 @@
+> **Deprecated.** Use `AnyhooSkeleton` from `anyhoo_design_system` for placeholder blocks. Wrapping an arbitrary
+> child in a shimmer (`AnyhooShimmer`) has no replacement yet, so keep using this package for that until one exists.
+
 
 # anyhoo_shimmer
 

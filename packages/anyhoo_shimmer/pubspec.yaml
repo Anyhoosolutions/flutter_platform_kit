@@ -1,7 +1,7 @@
 name: anyhoo_shimmer
 resolution: workspace
-description: "A new Flutter package project."
-version: 0.0.2
+description: "DEPRECATED: use AnyhooSkeleton from anyhoo_design_system."
+version: 0.0.3
 homepage: https://anyhoosolutions.web.app/documentation/flutter_platform_kit
 publish_to: none
 

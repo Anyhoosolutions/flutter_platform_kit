@@ -1,6 +1,8 @@
 import 'package:anyhoo_shimmer/src/shimmer.dart';
 import 'package:flutter/material.dart';
 
+@Deprecated(
+    'anyhoo_shimmer is deprecated. Use AnyhooSkeleton from anyhoo_design_system for placeholder blocks. Wrapping an arbitrary child in a shimmer is not covered there yet.')
 class AnyhooShimmer extends StatelessWidget {
   final Widget? child;
   final bool enabled;
