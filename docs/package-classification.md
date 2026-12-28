@@ -56,6 +56,25 @@ building blocks go in ui, dev tooling in tools.
   to `firestore_rules`, so it needs its own task, with the same constraint as before: the generated `firestore.rules`
   must stay byte-compatible for existing apps.
 
+How the builder finds fragments today: `RulesBuilder.bundled()` resolves its own package and reads one folder,
+`fragments/`. `// @include <name>` is a flat name, looked up as `<name>.rules` there. An unknown name fails and lists
+the available ones. `// Needs:` is checked by name.
+
+Proposed lookup:
+
+- The builder reads the app's `.dart_tool/package_config.json` and collects `rules/*.rules` from **every package the
+  app depends on**, plus its own bundled `fragments/`. A kit only contributes fragments when the app depends on it, so
+  enabling a kit is still the dependency plus an explicit `// @include`. Having the dependency never widens access by
+  itself.
+- Names stay flat and unprefixed (`// @include collaboration`), so existing `rules/app.rules` files and the generated
+  output do not change.
+- Two packages providing the same name fails the build and names both packages. An optional qualified form
+  `// @include anyhoo_collaboration_models:collaboration` is accepted to disambiguate, but nothing needs it today.
+- `Needs:` keeps working by name across packages, so `collaboration` can still need `auth` and `access_ids` from
+  `firestore_rules`. This is resolved when the app builds its rules, so a kit does not need a pubspec dependency on
+  `anyhoo_firestore_rules`.
+- The unknown-name error lists each available fragment with the package that provides it.
+
 ## Proposed layout
 
 One directory per kit, containing its members under short names:
