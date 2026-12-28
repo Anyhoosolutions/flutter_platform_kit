@@ -48,6 +48,10 @@ Do not create empty packages for symmetry.
 6. **A README** stating: what it provides, how to enable it, what the app must supply (interfaces to implement,
    config values), and which collections it owns.
 
+`tools/kit_check` checks these in CI for every kit listed in `tools/kit_check/kits.json`. The README must have the
+sections **What is in it**, **Using it**, **What the app must supply** (flutter and functions members) and
+**Collections** (models members). Known gaps are waived there with a reason; see `tools/kit_check/README.md`.
+
 ## The app manifest
 
 Each app lists the kits it uses in one place, read by both the Flutter app and the functions:
