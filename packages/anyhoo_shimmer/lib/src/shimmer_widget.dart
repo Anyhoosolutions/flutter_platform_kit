@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 /// Shimmer widget that works with global DefaultShimmer wrapper
 /// This eliminates the need for individual ShimmerWidget instances
-@Deprecated('anyhoo_shimmer is deprecated. Use AnyhooSkeleton from anyhoo_design_system for placeholder blocks.')
+@Deprecated('anyhoo_shimmer is deprecated. Use AnyhooSkeleton from anyhoo_design_system for placeholder blocks, or AnyhooShimmerLoading inside an AnyhooShimmer to keep them in sync.')
 class ShimmerWidget extends StatelessWidget {
   const ShimmerWidget({
     super.key,
@@ -39,7 +39,7 @@ class ShimmerWidget extends StatelessWidget {
 }
 
 /// Predefined shimmer shapes that work with global DefaultShimmer
-@Deprecated('anyhoo_shimmer is deprecated. Use AnyhooSkeleton from anyhoo_design_system for placeholder blocks.')
+@Deprecated('anyhoo_shimmer is deprecated. Use AnyhooSkeleton from anyhoo_design_system for placeholder blocks, or AnyhooShimmerLoading inside an AnyhooShimmer to keep them in sync.')
 class ShimmerShapes {
   /// Standard button shimmer
   static Widget button({double width = double.infinity, double height = 56, BorderRadius? borderRadius}) {

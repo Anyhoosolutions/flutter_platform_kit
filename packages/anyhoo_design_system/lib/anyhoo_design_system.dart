@@ -42,6 +42,7 @@ export 'src/widgets/lists/anyhoo_list_item.dart';
 
 export 'src/widgets/progress/anyhoo_circular_progress.dart';
 export 'src/widgets/progress/anyhoo_linear_progress.dart';
+export 'src/widgets/progress/anyhoo_shimmer.dart';
 export 'src/widgets/progress/anyhoo_skeleton.dart';
 
 export 'src/widgets/feedback/anyhoo_banner.dart';
