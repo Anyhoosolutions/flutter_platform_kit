@@ -44,6 +44,8 @@ import 'package:widgetbook_workspace/anyhoo_design_system/forms/anyhoo_forms_gal
     as _widgetbook_workspace_anyhoo_design_system_forms_anyhoo_forms_gallery;
 import 'package:widgetbook_workspace/anyhoo_design_system/navigation/anyhoo_navigation_gallery.dart'
     as _widgetbook_workspace_anyhoo_design_system_navigation_anyhoo_navigation_gallery;
+import 'package:widgetbook_workspace/anyhoo_design_system/progress/anyhoo_shimmer.dart'
+    as _widgetbook_workspace_anyhoo_design_system_progress_anyhoo_shimmer;
 import 'package:widgetbook_workspace/anyhoo_design_system/screens/app_settings_screen.dart'
     as _widgetbook_workspace_anyhoo_design_system_screens_app_settings_screen;
 import 'package:widgetbook_workspace/anyhoo_design_system/screens/executive_dashboard_screen.dart'
@@ -284,6 +286,22 @@ final directories = <_widgetbook.WidgetbookNode>[
                 builder:
                     _widgetbook_workspace_anyhoo_design_system_navigation_anyhoo_navigation_gallery
                         .buildAnyhooNavigationGallery,
+              ),
+            ],
+          ),
+        ],
+      ),
+      _widgetbook.WidgetbookFolder(
+        name: 'progress',
+        children: [
+          _widgetbook.WidgetbookComponent(
+            name: 'AnyhooShimmer',
+            useCases: [
+              _widgetbook.WidgetbookUseCase(
+                name: 'Shimmer',
+                builder:
+                    _widgetbook_workspace_anyhoo_design_system_progress_anyhoo_shimmer
+                        .buildAnyhooShimmer,
               ),
             ],
           ),
