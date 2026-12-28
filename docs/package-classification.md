@@ -16,35 +16,74 @@ do not, and what it would take to group them in directories.
 
 | Group | Packages | Standard |
 |---|---|---|
-| **kits** | `collaboration_{models,functions,flutter}`, `notifications_{models,functions}` + `notifications`, `address_search_{models,functions}` + `address_search` | Baseline + kit standard |
-| **foundation** | `core`, `models`, `app_shell`, `router`, `auth`, `firebase`, `logging`, `telemetry`, `remote_config`, `app_check`, `min_version`, `firestore_rules`, `firestore_converters`, `functions_core`, `quota_functions` | Baseline |
+| **kits** | `collaboration`, `notifications`, `address_search`, `telemetry`, `app_check`, `min_version`, `settings`, `onboarding`, `sharing` (see below) | Baseline + kit standard, with only the members that exist |
+| **foundation** | `core`, `models`, `app_shell`, `router`, `auth`, `firebase`, `logging`, `remote_config`, `firestore_rules`, `firestore_converters`, `functions_core`, `quota_functions` | Baseline |
 | **ui** | `design_system`, `shimmer`, `search_bar`, `map`, `image_selector`, `form_builder`, `form_builder_widgets`, `cubit_helpers`, `extension_methods`, `widget_extension_methods` | Baseline |
 | **tools** | `screenshot_kit`, `widgetbook_wrappers` | Baseline |
+
+### Principle
+
+A package is a **kit** when an app *enables* it (one list entry, one registration, one rules fragment), whether or
+not it has all three parts. A kit with only a Flutter package is still a kit: apps then use every kit the same way,
+and the anatomy already says to skip members that have nothing to hold.
+
+**Layering rule:** foundation never depends on a kit. So a package that foundation depends on stays in foundation, even
+if it looks like a feature. `logging` (used by `core`, `auth`, `app_shell`, `firebase`) and `remote_config` (used by
+`app_shell`) stay foundation for that reason. `telemetry`, `app_check` and `min_version` have no dependents inside the
+repo, so they can be kits.
 
 ### Judgement calls (decide before moving)
 
 | Package | Question | Leaning |
 |---|---|---|
-| `settings` | Has Flutter UI and maybe stored state, but no server side. | foundation, no trio |
-| `onboarding` | Same: UI flow, no server side. | kit only if it gains functions or rules; otherwise ui |
-| `sharing` | Overlaps with collaboration. Is it a kit or a helper of the collaboration kit? | decide with the collaboration owner |
+| `min_version` | Its server handler (`appVersionHandler`) lives in `functions_core` today. | kit; move the handler into a `functions` package when the kit is reshaped |
+| `sharing` | Overlaps with collaboration. Is it a kit, or part of the collaboration kit? | decide with the collaboration owner |
 | `quota_functions` | Server-only, used by `address_search_functions`. | foundation (a backend service) |
 | `models` | Shared by auth, core, app_shell. | foundation |
 
-Rule for new packages: if it ships server code or Firestore rules for a user-facing feature, it is a kit. Otherwise
-it is foundation, ui or tools.
+Rule for new packages: if an app enables it, it is a kit. If other packages build on it, it is foundation. UI-only
+building blocks go in ui, dev tooling in tools.
+
+### Firestore rules fragments
+
+`anyhoo_firestore_rules` today holds the build step plus all fragments (`auth`, `access_ids`, `collaboration`,
+`notifications`). The kit standard already says each kit ships its rules fragment, so:
+
+- The build step and the genuinely shared helpers (`auth`, `access_ids`) stay in `firestore_rules` (foundation).
+- `collaboration.rules` and `notifications.rules` move into their kits (`rules/<kit>.rules` in the kit's `models`
+  package, since it is pure data and next to the paths and converters the rules protect), along with their rules tests.
+- The build step must then find fragments in the app's dependencies instead of its own folder. That is a design change
+  to `firestore_rules`, so it needs its own task, with the same constraint as before: the generated `firestore.rules`
+  must stay byte-compatible for existing apps.
 
 ## Proposed layout
 
+One directory per kit, containing its members under short names:
+
 ```
 packages/
-  kits/         collaboration_*, notifications_*, address_search_*
+  kits/
+    collaboration/   models/  functions/  flutter/
+    notifications/   models/  functions/  flutter/
+    address_search/  models/  functions/  flutter/
+    app_check/       flutter/
+    settings/        flutter/
+    ...
   foundation/   core, models, app_shell, router, auth, firebase, ...
   ui/           design_system, shimmer, search_bar, map, ...
   tools/        screenshot_kit, widgetbook_wrappers
 ```
 
-Package names do not change, so Dart imports do not change. Only the folders move.
+Package names do not change (`packages/kits/collaboration/models` is still `anyhoo_collaboration_models`), so Dart
+imports do not change. Only the folders move. The directory grouping makes the three parts of a kit visible at a
+glance, and a kit with a missing member is obvious. Cost: a few more path segments, and the folder name no longer
+equals the package name, so tooling must not assume it does (check `create_package.sh`, `sync_docs.sh`, CI globs).
+
+### Out of scope here
+
+- Deprecating and removing unused packages, especially in the ui group. Separate task. Do it first if possible: every
+  package removed is one fewer to move.
+- Removing `scripts/sync_docs.sh` and having docs link to the packages directly. Separate task.
 
 ## What a move touches
 
@@ -52,11 +91,14 @@ Package names do not change, so Dart imports do not change. Only the folders mov
 
 - Root `pubspec.yaml`: the `workspace:` list (`packages/anyhoo_x` becomes `packages/<group>/anyhoo_x`) and the melos
   `libs` category glob (`packages/**` still works).
-- Sibling dependencies: every `path: ../anyhoo_x` in `packages/*/pubspec.yaml` becomes `../../<group>/anyhoo_x`.
-  Most packages have several, so this is the largest edit. Same for `example_app/pubspec.yaml` and `widgetbook/pubspec.yaml`.
-- `scripts/create_package.sh`: takes a group argument and creates `packages/<group>/<name>`.
-- `scripts/sync_docs.sh`: `PACKAGE_DIRS="packages/*/ tools/*/"` becomes `packages/*/*/ tools/*/`.
-- `.github/tests-config.json`: `"packages": ["packages/*", "tools/*"]` becomes `"packages/*/*"`.
+- Sibling dependencies: every `path: ../anyhoo_x` in package pubspecs is rewritten. Between members of one kit it
+  becomes `../models` and similar; to foundation it becomes `../../../foundation/anyhoo_x`; for flat groups it becomes
+  `../../<group>/anyhoo_x`. Most packages have several, so this is the largest edit. Same for
+  `example_app/pubspec.yaml` and `widgetbook/pubspec.yaml`. Best done by script, from a name-to-directory map.
+- `scripts/create_package.sh`: takes a group (and kit name) argument and creates the right folder.
+- `scripts/sync_docs.sh`: `PACKAGE_DIRS="packages/*/ tools/*/"` needs deeper globs. Skip if the script is removed first.
+- `.github/tests-config.json`: `"packages": ["packages/*", "tools/*"]` becomes `"packages/**"` style globs that reach
+  the kit members, or an explicit list.
 - `.github/workflows/firestore_rules.yml`: path filter and two `working-directory` entries for `anyhoo_firestore_rules`.
 - Docs that name `packages/anyhoo_x`: `docs/feature-kit-anatomy.md`, `docs/how_to_new_package.md`, `docs/plans/*`, several
   package READMEs, `tools/*/README.md`.
@@ -82,5 +124,5 @@ every consumer when bumping `ref`.
 1. Merge this classification, and agree on the judgement calls.
 2. Add a CI check that each package under `kits/` meets the kit standard (trio members present as applicable,
    README, rules fragment). This is the real payoff and does not need the move.
-3. Move `kits/` only (3 families, 8 packages): fewest consumer edits, clearest group.
+3. Move `kits/` only (about 15 packages): clearest group, and it carries the structure that matters.
 4. Move the other groups later, only if the flat list is still a problem.
