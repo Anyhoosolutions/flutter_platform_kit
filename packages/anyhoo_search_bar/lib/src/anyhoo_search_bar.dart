@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+@Deprecated(
+    'anyhoo_search_bar is deprecated and will be removed. No app imports it. '
+    'Use the Material SearchBar, or ask for a search field in anyhoo_design_system.')
 class AnyhooSearchBar extends StatefulWidget {
   final bool showIncludeEverythingCheckbox;
   final void Function(String) onChanged;
