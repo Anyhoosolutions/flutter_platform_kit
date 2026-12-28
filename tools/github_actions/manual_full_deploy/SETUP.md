@@ -88,7 +88,7 @@ Copy the **entire contents** of `age-key.txt` (including the `# created:` and `#
 3. Name: `SOPS_AGE_KEY`
 4. Value: Paste the full content of `age-key.txt`
 
-**Reference:** See [SOPS Secrets tools documentation](../../../docs/sops_secrets/README.md) for more details.
+**Reference:** See [SOPS Secrets tools documentation](../../sops_secrets/README.md) for more details.
 
 ---
 
@@ -256,7 +256,7 @@ ls -la firebase_service_account.json lib/firebase_options.dart
 | Item | Location |
 |------|----------|
 | Age key generation | `age-keygen -o age-key.txt` |
-| SOPS tools docs | [docs/sops_secrets/README.md](../../../docs/sops_secrets/README.md) |
+| SOPS tools docs | [tools/sops_secrets/README.md](../../sops_secrets/README.md) |
 | Firebase App Distribution auth | [firebase.google.com/docs/app-distribution/authenticate-service-account](https://firebase.google.com/docs/app-distribution/authenticate-service-account?platform=ios) |
 | Firebase IAM roles | [firebase.google.com/docs/projects/iam/roles-predefined-product](https://firebase.google.com/docs/projects/iam/roles-predefined-product) |
 | Google Cloud Service Accounts | [console.cloud.google.com/iam-admin/serviceaccounts](https://console.cloud.google.com/iam-admin/serviceaccounts) |

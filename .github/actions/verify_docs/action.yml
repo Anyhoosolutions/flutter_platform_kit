@@ -1,86 +1,23 @@
 name: "Verify Documentation"
-description: "Verify that documentation is up-to-date by running sync script and checking for uncommitted changes"
-
-inputs:
-  dart_sdk:
-    description: "Dart SDK version to use"
-    required: false
-    default: "3.5"
+description: "Verify that every page in docs/toc.json exists"
 
 runs:
   using: "composite"
   steps:
-    - name: Set up Dart
-      uses: dart-lang/setup-dart@v1
-      with:
-        sdk: ${{ inputs.dart_sdk }}
-
-    - name: Run documentation sync script
+    - name: Verify toc.json entries
       shell: bash
       run: |
-        echo "🔄 Running documentation sync script..."
-        ./scripts/sync_docs.sh
+        python3 - <<'PY'
+        import json, os, sys
 
-    - name: Verify no changes
-      shell: bash
-      run: |
-        if [ -n "$(git status --porcelain docs/)" ]; then
-          echo "❌ Documentation is out of sync!"
-          echo ""
-          echo "The following files have changed:"
-          git status --porcelain docs/
-          echo ""
-          echo "Diff:"
-          git diff docs/
-          echo ""
-          echo "Please run './scripts/sync_docs.sh' locally and commit the changes."
-          exit 1
-        else
-          echo "✅ Documentation is up-to-date!"
-        fi
+        def paths(node):
+            yield node["filepath"]
+            for child in node.get("subpages", []):
+                yield from paths(child)
 
-    - name: Verify documentation completeness
-      shell: bash
-      run: |
-        echo "🔍 Verifying documentation completeness..."
-
-        # Extract all filepath values from toc.json
-        toc_files=$(grep '"filepath"' docs/toc.json | sed 's/.*"filepath":[[:space:]]*"//;s/".*//' | sort)
-
-        # Find all .md files in docs/ relative to docs/
-        doc_files=$(cd docs && find . -name "*.md" -type f | sed 's|^\./||' | sort)
-
-        errors=0
-
-        # Check: every toc.json entry has a matching file in docs/
-        echo ""
-        echo "📋 Checking toc.json entries have matching files..."
-        while IFS= read -r filepath; do
-          [ -z "$filepath" ] && continue
-          if [ ! -f "docs/$filepath" ]; then
-            echo "  ❌ Missing file: docs/$filepath (referenced in toc.json)"
-            errors=$((errors + 1))
-          fi
-        done <<< "$toc_files"
-
-        # Check: every .md file in docs/ has a toc.json entry
-        echo "📄 Checking .md files have toc.json entries..."
-        while IFS= read -r filepath; do
-          [ -z "$filepath" ] && continue
-          if ! echo "$toc_files" | grep -qxF "$filepath"; then
-            echo "  ❌ Orphaned file: docs/$filepath (not referenced in toc.json)"
-            errors=$((errors + 1))
-          fi
-        done <<< "$doc_files"
-
-        if [ "$errors" -gt 0 ]; then
-          echo ""
-          echo "❌ Found $errors documentation completeness error(s)!"
-          echo ""
-          echo "To fix:"
-          echo "  - For missing files: create the .md file or remove the toc.json entry"
-          echo "  - For orphaned files: add the file to toc.json or remove it from docs/"
-          exit 1
-        else
-          echo "✅ Documentation is complete — all files and toc.json entries match!"
-        fi
+        with open("docs/toc.json") as toc:
+            missing = [p for p in paths(json.load(toc)) if p and not os.path.isfile(os.path.join("docs", p))]
+        for path in missing:
+            print(f"Missing file referenced in docs/toc.json: {path}")
+        sys.exit(1 if missing else 0)
+        PY

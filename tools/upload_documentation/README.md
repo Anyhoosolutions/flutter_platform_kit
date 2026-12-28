@@ -197,7 +197,7 @@ The table of contents defines the structure of your documentation:
 ```
 
 **Important**:
-- All `filepath` values must match actual markdown files in your `docs/` directory
+- All `filepath` values must match actual markdown files. Paths are relative to `docs/` and may point outside it, such as `../packages/my_package/README.md`
 - Directories (folders) should have `filepath` ending with `/`
 - The `onlyAllowedUsers` flag determines if the page is restricted to users in `allowedUsers` from metadata
 

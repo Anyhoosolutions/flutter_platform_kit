@@ -91,6 +91,8 @@ class FileReader {
         .where((f) => f.endsWith('.md'))
         .map((f) => path.relative(f, from: docsDirectory))
         .toList();
+    // Pages outside the docs directory, such as ../packages/x/README.md, are only found through the ToC.
+    pageFilepaths.addAll(_filepaths(tableOfContent).where((f) => f.startsWith('../') && f.endsWith('.md')));
 
     final output = <Page>[];
     for (final pageFilepath in pageFilepaths) {
@@ -113,6 +115,13 @@ class FileReader {
     }
 
     return output;
+  }
+
+  Iterable<String> _filepaths(TableOfContent toc) sync* {
+    yield toc.filepath;
+    for (final subpage in toc.subpages) {
+      yield* _filepaths(subpage);
+    }
   }
 
   TableOfContent? findTocItem(TableOfContent toc, String pageFilepath) {

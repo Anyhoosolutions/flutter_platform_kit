@@ -96,13 +96,12 @@ packages/
 Package names do not change (`packages/kits/collaboration/models` is still `anyhoo_collaboration_models`), so Dart
 imports do not change. Only the folders move. The directory grouping makes the three parts of a kit visible at a
 glance, and a kit with a missing member is obvious. Cost: a few more path segments, and the folder name no longer
-equals the package name, so tooling must not assume it does (check `create_package.sh`, `sync_docs.sh`, CI globs).
+equals the package name, so tooling must not assume it does (check `create_package.sh`, `docs/toc.json` paths, CI globs).
 
 ### Out of scope here
 
 - Deprecating and removing unused packages, especially in the ui group. Separate task. Do it first if possible: every
   package removed is one fewer to move.
-- Removing `scripts/sync_docs.sh` and having docs link to the packages directly. Separate task.
 
 ## What a move touches
 
@@ -115,7 +114,7 @@ equals the package name, so tooling must not assume it does (check `create_packa
   `../../<group>/anyhoo_x`. Most packages have several, so this is the largest edit. Same for
   `example_app/pubspec.yaml` and `widgetbook/pubspec.yaml`. Best done by script, from a name-to-directory map.
 - `scripts/create_package.sh`: takes a group (and kit name) argument and creates the right folder.
-- `scripts/sync_docs.sh`: `PACKAGE_DIRS="packages/*/ tools/*/"` needs deeper globs. Skip if the script is removed first.
+- `docs/toc.json`: the `../packages/...` filepaths must follow the moved folders.
 - `.github/tests-config.json`: `"packages": ["packages/*", "tools/*"]` becomes `"packages/**"` style globs that reach
   the kit members, or an explicit list.
 - `.github/workflows/firestore_rules.yml`: path filter and two `working-directory` entries for `anyhoo_firestore_rules`.
