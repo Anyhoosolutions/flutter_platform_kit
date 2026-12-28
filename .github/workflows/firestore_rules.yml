@@ -45,5 +45,7 @@ jobs:
         working-directory: packages/anyhoo_firestore_rules
         run: |
           npm ci
-          npx --yes firebase-tools@latest --version
+          # `npm test` runs `firebase emulators:exec`, so the CLI has to be on the PATH. Pinned: `latest` can change under us.
+          npm install --global firebase-tools@16.0.1
+          firebase --version
           npm test

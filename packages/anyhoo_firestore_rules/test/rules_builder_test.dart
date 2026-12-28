@@ -62,12 +62,20 @@ void main() {
     );
   });
 
-  test('the shipped fragments all build together', () async {
-    final bundled = await RulesBuilder.bundled();
-    expect(bundled.availableFragments, containsAll(['auth', 'access_ids', 'collaboration', 'notifications']));
-    final out = bundled.build(bundled.availableFragments.map((n) => '// @include $n').join('\n'), sourceName: 'all');
-    expect(out, contains('function hasAccess(doc)'));
-    expect(out, contains('match /inviteCodes/{code}'));
-    expect(out, contains('match /users/{userId}/devices/{installId}'));
-  });
+  test(
+    'the shipped fragments all build together',
+    // `flutter test` (melos runs it for every package) has no Isolate.resolvePackageUri, which bundled() needs.
+    // `dart test` runs this in the Firestore rules workflow, and `build --check` there uses bundled() too.
+    skip: Platform.environment.containsKey('FLUTTER_TEST')
+        ? 'Isolate.resolvePackageUri is unsupported in flutter test'
+        : false,
+    () async {
+      final bundled = await RulesBuilder.bundled();
+      expect(bundled.availableFragments, containsAll(['auth', 'access_ids', 'collaboration', 'notifications']));
+      final out = bundled.build(bundled.availableFragments.map((n) => '// @include $n').join('\n'), sourceName: 'all');
+      expect(out, contains('function hasAccess(doc)'));
+      expect(out, contains('match /inviteCodes/{code}'));
+      expect(out, contains('match /users/{userId}/devices/{installId}'));
+    },
+  );
 }
