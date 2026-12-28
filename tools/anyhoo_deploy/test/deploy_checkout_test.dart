@@ -73,12 +73,12 @@ void main() {
       expect(File(p.join(wtDir, 'd.txt')).existsSync(), isFalse, reason: 'unrelated branch is not');
     });
 
-    test('reuses the worktree, keeping ignored files, dropping stray ones', () async {
+    test('starts from a fresh worktree each time, dropping ignored and stray files', () async {
       File(p.join(repo, '.gitignore')).writeAsStringSync('cache/\n');
       final first = await commit('a.txt', 'one');
       await prepare();
       Directory(p.join(wtDir, 'cache')).createSync();
-      File(p.join(wtDir, 'cache', 'x')).writeAsStringSync('keep');
+      File(p.join(wtDir, 'cache', 'x')).writeAsStringSync('stale');
       File(p.join(wtDir, 'stray.txt')).writeAsStringSync('drop');
       File(p.join(wtDir, 'a.txt')).writeAsStringSync('edited');
 
@@ -88,8 +88,19 @@ void main() {
       expect(c.commit, second);
       expect(second, isNot(first));
       expect(File(p.join(wtDir, 'a.txt')).readAsStringSync(), 'two');
-      expect(File(p.join(wtDir, 'cache', 'x')).existsSync(), isTrue);
+      expect(File(p.join(wtDir, 'cache', 'x')).existsSync(), isFalse);
       expect(File(p.join(wtDir, 'stray.txt')).existsSync(), isFalse);
+    });
+
+    test('removeDeployCheckout deletes the worktree and unregisters it', () async {
+      await commit('a.txt', 'one');
+      final c = await prepare();
+      expect(c.worktreeDir, wtDir);
+      await removeDeployCheckout(git: git, dir: wtDir);
+      expect(Directory(wtDir).existsSync(), isFalse);
+      expect(await g(['worktree', 'list', '--porcelain']), isNot(contains(wtDir)));
+      // Removing it again is harmless.
+      await removeDeployCheckout(git: git, dir: wtDir);
     });
 
     test('refuses the GitButler workspace without --commit', () async {
@@ -195,6 +206,7 @@ void main() {
       expect(c.root, wtDir);
       expect(c.commit, first);
       expect(c.mainRepo, repo);
+      expect(c.worktreeDir, isNull);
     });
   });
 

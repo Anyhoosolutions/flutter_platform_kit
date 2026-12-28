@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.2
+
+- Deploy worktrees are no longer reused. `build` and `release` remove a
+  leftover worktree and create a fresh one, and `release` / `deploy` remove it
+  again after a successful run. `build` keeps it so `deploy` can upload its
+  output; a failed run keeps it for inspection. The cost is a cold
+  `.dart_tool` / `build/` on every deploy.
+
 ## 0.10.1
 
 - Says where it deploys: `plan` / `--dry-run` print a `Deploys:` line (the

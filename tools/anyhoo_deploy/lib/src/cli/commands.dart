@@ -215,12 +215,40 @@ class RunCommand extends BaseCommand {
 
   @override
   Future<int> run() async {
+    // Before the config is read: it comes from the commit being deployed.
+    final checkout = await _prepareCheckout();
+    var code = 1;
+    try {
+      code = await _execute(checkout);
+      return code;
+    } finally {
+      // `build` keeps the worktree for the `deploy` that uploads it; a deploy
+      // that went through is done with it. A failed one is kept to look at
+      // (the next run replaces it anyway).
+      final dir = checkout?.worktreeDir;
+      if (code == 0 && dir != null && _phases.contains(PlanPhase.deploy)) {
+        await _removeWorktree(checkout!, dir);
+      }
+    }
+  }
+
+  Future<void> _removeWorktree(DeployCheckout checkout, String dir) async {
+    try {
+      await removeDeployCheckout(
+        git: ProcessGitClient(workingDirectory: checkout.mainRepo),
+        dir: dir,
+      );
+      stderr.writeln('Removed the deploy worktree $dir.');
+    } on GitException catch (e) {
+      stderr.writeln('Warning: could not remove the deploy worktree $dir: $e');
+    }
+  }
+
+  Future<int> _execute(DeployCheckout? checkout) async {
     final target = parseTarget(argResults!['target'] as String);
     final flavorName = argResults!['flavor'] as String?;
     final json = argResults!['json'] as bool;
     final environment = BuildEnvironment.fromMap(Platform.environment);
-    // Before the config is read: it comes from the commit being deployed.
-    final checkout = await _prepareCheckout();
     final config = loadConfig();
     final ageKey = checkout == null ? const AgeKeyResolution(provided: true) : _findAgeKey(checkout, config);
     final git = ProcessGitClient(workingDirectory: root);

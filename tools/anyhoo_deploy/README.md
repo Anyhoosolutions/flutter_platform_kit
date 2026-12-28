@@ -36,9 +36,12 @@ worktree has its own `.dart_tool`, so you can keep the emulators (and their
 data) running while you deploy. It also means uncommitted work never ships by
 accident.
 
-- The worktree lives in `<repo parent>/.anyhoo-worktrees/<repo>` and is reused
-  (ignored files such as `.dart_tool` and `build/` stay, so it is fast after
-  the first time). Change it with `--worktree-dir`.
+- The worktree lives in `<repo parent>/.anyhoo-worktrees/<repo>`. Every
+  `build` / `release` starts from a fresh one (a leftover is removed first, so
+  no cached `.dart_tool` or `build/` carries over). `release` and `deploy`
+  remove it again once they succeed; `build` keeps it for the `deploy` that
+  uploads its output, and a failed run keeps it to look at. Change the folder
+  with `--worktree-dir`.
 - `--commit` takes a hash, branch or tag. A stacked branch's tip includes the
   branches below it. **Under GitButler `HEAD` is the workspace merge of every
   applied branch, so `--commit` is required;** pass the branch you want, and
