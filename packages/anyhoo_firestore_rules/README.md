@@ -59,6 +59,23 @@ changes `rules/app.rules` or bumps the package `ref`.
 - A fragment can start with `// Needs: auth, access_ids`. The build fails if those are not included as well.
   The line is not copied to the output.
 
+### Fragments from kits
+
+A kit can ship its own rules fragment as `rules/fragments/<name>.rules` in one of its packages (normally the `models`
+package). The build reads the package config of the app (`.dart_tool/package_config.json`) and offers the
+fragments of every package it lists, next to the ones bundled here:
+
+- Names stay flat: `// @include collaboration`, whichever package provides it. Output is the same as for a bundled fragment.
+- The app still has to write the `@include`. Having the dependency never adds rules by itself.
+- `// Needs:` works by name across packages, so a kit fragment can need `auth` from here without a pubspec dependency.
+- If two packages provide the same name, the build fails and names both. Pick one with
+  `// @include <package>:<name>`, for example `// @include anyhoo_collaboration_models:collaboration`.
+- `dart run anyhoo_firestore_rules:build --list` prints the fragments available to the app and who provides each.
+- The folder is `rules/fragments/`, not `rules/`, because an app's own source is `rules/app.rules`.
+
+In a pub workspace the package config lists every member of the workspace, so an app sees the fragments of kits that
+only a sibling app depends on. That is harmless, since nothing is included without the marker.
+
 ## Fragments
 
 | Fragment | Needs | Provides |

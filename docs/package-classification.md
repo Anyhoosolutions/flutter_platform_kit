@@ -50,7 +50,7 @@ building blocks go in ui, dev tooling in tools.
 `notifications`). The kit standard already says each kit ships its rules fragment, so:
 
 - The build step and the genuinely shared helpers (`auth`, `access_ids`) stay in `firestore_rules` (foundation).
-- `collaboration.rules` and `notifications.rules` move into their kits (`rules/<kit>.rules` in the kit's `models`
+- `collaboration.rules` and `notifications.rules` move into their kits (`rules/fragments/<kit>.rules` in the kit's `models`
   package, since it is pure data and next to the paths and converters the rules protect), along with their rules tests.
 - The build step must then find fragments in the app's dependencies instead of its own folder. That is a design change
   to `firestore_rules`, so it needs its own task, with the same constraint as before: the generated `firestore.rules`
@@ -62,10 +62,12 @@ the available ones. `// Needs:` is checked by name.
 
 Proposed lookup:
 
-- The builder reads the app's `.dart_tool/package_config.json` and collects `rules/*.rules` from **every package the
+- The builder reads the app's `.dart_tool/package_config.json` and collects `rules/fragments/*.rules` from **every package the
   app depends on**, plus its own bundled `fragments/`. A kit only contributes fragments when the app depends on it, so
   enabling a kit is still the dependency plus an explicit `// @include`. Having the dependency never widens access by
   itself.
+- The folder is `rules/fragments/`, not `rules/`: an app's own source is `rules/app.rules`, and the app is in its own
+  package config, so scanning `rules/` would treat it as a fragment named `app`.
 - Names stay flat and unprefixed (`// @include collaboration`), so existing `rules/app.rules` files and the generated
   output do not change.
 - Two packages providing the same name fails the build and names both packages. An optional qualified form

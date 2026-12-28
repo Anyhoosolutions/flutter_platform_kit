@@ -78,7 +78,7 @@ def check_member(pkg: str, kind: str, pkg_dir: Path, kit_rules: list[str], root:
         for fragment in kit_rules:
             candidates = [
                 root / "packages" / "anyhoo_firestore_rules" / "fragments" / f"{fragment}.rules",
-                pkg_dir / "rules" / f"{fragment}.rules",
+                pkg_dir / "rules" / "fragments" / f"{fragment}.rules",
             ]
             if not any(c.is_file() for c in candidates):
                 out.append(Finding(pkg, "rules-fragment", f'rules fragment "{fragment}" not found'))

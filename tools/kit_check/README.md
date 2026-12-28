@@ -23,7 +23,7 @@ CI runs it in `.github/workflows/kit_standard.yml` on pull requests that touch `
 | `tests` | every member | `test/` has at least one `*_test.dart` |
 | `fakes` | `flutter` | every `abstract class *Repository` has a `Fake*` or `InMemory*` class implementing it in `lib/` |
 | `seam` | `flutter`, `functions` | `flutter`: a class extends `AnyhooFeature`. `functions`: an exported `Future<Response> Function(Request) <name>Handler(...)` |
-| `rules-fragment` | kit's `rules` list | each named fragment exists in `anyhoo_firestore_rules/fragments/` or in the models package's `rules/` |
+| `rules-fragment` | kit's `rules` list | each named fragment exists in `anyhoo_firestore_rules/fragments/` or in the models package's `rules/fragments/` |
 
 README sections: every member needs **What is in it** and **Using it**. `flutter` and `functions` members also need
 **What the app must supply** (interfaces to implement, config values). `models` members also need **Collections**
