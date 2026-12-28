@@ -1,0 +1,121 @@
+{
+  "kits": {
+    "collaboration": {
+      "members": {
+        "models": "anyhoo_collaboration_models",
+        "functions": "anyhoo_collaboration_functions",
+        "flutter": "anyhoo_collaboration_flutter"
+      },
+      "rules": [
+        "collaboration"
+      ],
+      "waivers": {
+        "anyhoo_collaboration_models": {
+          "readme-section:*": "README predates the standard sections."
+        },
+        "anyhoo_collaboration_functions": {
+          "readme-section:*": "README predates the standard sections."
+        },
+        "anyhoo_collaboration_flutter": {
+          "readme-section:*": "README predates the standard sections."
+        }
+      }
+    },
+    "notifications": {
+      "members": {
+        "models": "anyhoo_notifications_models",
+        "functions": "anyhoo_notifications_functions",
+        "flutter": "anyhoo_notifications"
+      },
+      "rules": [
+        "notifications"
+      ],
+      "waivers": {
+        "anyhoo_notifications_models": {
+          "readme-section:*": "README predates the standard sections."
+        },
+        "anyhoo_notifications_functions": {
+          "readme-section:*": "README predates the standard sections."
+        },
+        "anyhoo_notifications": {
+          "readme-section:*": "README predates the standard sections.",
+          "seam": "Not an AnyhooFeature yet."
+        }
+      }
+    },
+    "address_search": {
+      "members": {
+        "models": "anyhoo_address_search_models",
+        "functions": "anyhoo_address_search_functions",
+        "flutter": "anyhoo_address_search"
+      },
+      "waivers": {
+        "anyhoo_address_search_models": {
+          "readme": "No README yet."
+        },
+        "anyhoo_address_search_functions": {
+          "readme-section:*": "README predates the standard sections."
+        },
+        "anyhoo_address_search": {
+          "readme-section:*": "README predates the standard sections.",
+          "seam": "Not an AnyhooFeature yet."
+        }
+      }
+    },
+    "telemetry": {
+      "members": {
+        "flutter": "anyhoo_telemetry"
+      },
+      "waivers": {
+        "anyhoo_telemetry": {
+          "readme-section:*": "README predates the standard sections.",
+          "seam": "Not an AnyhooFeature yet."
+        }
+      }
+    },
+    "app_check": {
+      "members": {
+        "flutter": "anyhoo_app_check"
+      },
+      "waivers": {
+        "anyhoo_app_check": {
+          "readme-section:*": "README predates the standard sections.",
+          "seam": "Not an AnyhooFeature yet."
+        }
+      }
+    },
+    "min_version": {
+      "members": {
+        "flutter": "anyhoo_min_version"
+      },
+      "waivers": {
+        "anyhoo_min_version": {
+          "readme-section:*": "README predates the standard sections.",
+          "seam": "Not an AnyhooFeature yet."
+        }
+      }
+    },
+    "settings": {
+      "members": {
+        "flutter": "anyhoo_settings"
+      },
+      "waivers": {
+        "anyhoo_settings": {
+          "readme-section:*": "README predates the standard sections.",
+          "seam": "Not an AnyhooFeature yet."
+        }
+      }
+    },
+    "onboarding": {
+      "members": {
+        "flutter": "anyhoo_onboarding"
+      },
+      "waivers": {
+        "anyhoo_onboarding": {
+          "readme-section:*": "README predates the standard sections.",
+          "seam": "Not an AnyhooFeature yet."
+        }
+      }
+    }
+  }
+}

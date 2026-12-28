@@ -1,0 +1,23 @@
+name: Kit standard
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "packages/**"
+      - "tools/kit_check/**"
+      - ".github/workflows/kit_standard.yml"
+
+jobs:
+  kit-standard:
+    name: Kit packages meet the standard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test the checker
+        run: python3 -m unittest discover -s tools/kit_check -q
+
+      - name: Check the kits
+        run: python3 tools/kit_check/kit_check.py
