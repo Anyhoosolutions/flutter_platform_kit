@@ -20,6 +20,7 @@ class DeployCheckout {
     required this.commit,
     required this.worktree,
     required this.mainRepo,
+    this.worktreeDir,
     this.warnings = const [],
   });
 
@@ -35,6 +36,10 @@ class DeployCheckout {
   /// The main checkout (the same folder from any worktree). Its name is the
   /// project name used to find the age key.
   final String mainRepo;
+
+  /// The worktree folder this run may remove when it is done. Null when the
+  /// run is inside the worktree already (it cannot remove its own folder).
+  final String? worktreeDir;
 
   final List<String> warnings;
 
@@ -162,8 +167,10 @@ Future<_Location> _locate(String root, GitClient git, String? worktreeDir) async
 ///
 /// A deploy can then run while the main checkout keeps its running emulators
 /// and `build_runner watch` (they lock `.dart_tool`), and a deploy never picks
-/// up uncommitted changes. The deploy worktree is reused between deploys, so
-/// ignored files such as `.dart_tool` and `build/` stay cached.
+/// up uncommitted changes. Every call starts from a fresh worktree: one left
+/// behind by an earlier `build` is removed and created again, so nothing
+/// (not even ignored files such as `.dart_tool`) leaks from one deploy into
+/// the next. [removeDeployCheckout] cleans it up once the deploy is done.
 ///
 /// [ref] is anything git can resolve to a commit (hash, branch, tag). Without
 /// it the current `HEAD` is used, except under GitButler, where `HEAD` is the
@@ -200,7 +207,13 @@ Future<DeployCheckout> prepareDeployCheckout({
     }
     final wt = gitIn(dir);
     final head = (await wt.run(['rev-parse', 'HEAD'])).trim();
-    return DeployCheckout(root: p.normalize(p.join(dir, subPath)), commit: head, worktree: true, mainRepo: mainRepo);
+    return DeployCheckout(
+      root: p.normalize(p.join(dir, subPath)),
+      commit: head,
+      worktree: true,
+      mainRepo: mainRepo,
+      worktreeDir: dir,
+    );
   }
 
   final warnings = <String>[];
@@ -235,32 +248,36 @@ Future<DeployCheckout> prepareDeployCheckout({
     throw DeployCheckoutException('"$target" is not a commit in this repository.');
   }
 
-  final registered = await _isRegisteredWorktree(git, dir);
-  if (!registered) {
-    if (FileSystemEntity.typeSync(dir) != FileSystemEntityType.notFound) {
-      throw DeployCheckoutException(
-        '$dir exists but is not a git worktree of this repository. Move it '
-        'away or choose another folder with --worktree-dir.',
-      );
-    }
-    Directory(p.dirname(dir)).createSync(recursive: true);
-    await git.run(['worktree', 'add', '--detach', dir, commit]);
-  } else {
-    final wt = gitIn(dir);
-    // Scratch checkout: tracked edits and untracked, non-ignored files from an
-    // earlier run must not leak into this deploy. Ignored files (caches,
-    // decrypted secrets) are kept.
-    await wt.run(['checkout', '--detach', '--force', commit]);
-    await wt.run(['clean', '-fd']);
+  // Always a fresh worktree: drop one left over from an earlier run.
+  if (await _isRegisteredWorktree(git, dir)) {
+    await removeDeployCheckout(git: git, dir: dir);
   }
+  if (FileSystemEntity.typeSync(dir) != FileSystemEntityType.notFound) {
+    throw DeployCheckoutException(
+      '$dir exists but is not a git worktree of this repository. Move it '
+      'away or choose another folder with --worktree-dir.',
+    );
+  }
+  Directory(p.dirname(dir)).createSync(recursive: true);
+  await git.run(['worktree', 'add', '--detach', dir, commit]);
 
   return DeployCheckout(
     root: p.normalize(p.join(dir, subPath)),
     commit: commit,
     worktree: true,
     mainRepo: mainRepo,
+    worktreeDir: dir,
     warnings: warnings,
   );
+}
+
+/// Removes the deploy worktree at [dir], with everything in it (ignored files
+/// too), and forgets it in git. [git] runs in the main checkout.
+Future<void> removeDeployCheckout({required GitClient git, required String dir}) async {
+  if (await _isRegisteredWorktree(git, dir)) {
+    await git.run(['worktree', 'remove', '--force', dir]);
+  }
+  await git.run(['worktree', 'prune']);
 }
 
 Future<bool> _isRegisteredWorktree(GitClient git, String dir) async {
