@@ -14,6 +14,10 @@ apps (glimpseandnudge as the baseline) on 2026-12-19. Re-check them before relyi
 | [firestore_rules_fragments](firestore_rules_fragments.md) | Shared rule helpers, built into each app's `firestore.rules` | ~20-60 lines x6, plus tested rules | medium | 4 |
 | [anyhoo_collaboration](anyhoo_collaboration.md) | Models, repository, cubit, view for shared documents | ~600 lines x3 plus models x4 | medium-high | 5 |
 | [app_shell_additions](app_shell_additions.md) | Auth guard helper, Firebase init, config base classes | small per app | low | alongside any |
+| [anyhoo_app_check](anyhoo_app_check.md) | Firebase App Check setup, debug providers, optional server check | small code, rollout risk | medium (lockout on enforcing) | new feature, any time |
+| [anyhoo_notifications](anyhoo_notifications.md) | FCM push: models, Flutter registration and settings, Dart sender, rules | new feature, first user clubstack | medium | new feature, after functions_core PR 1 |
+| [anyhoo_min_version](anyhoo_min_version.md) | Force-update gate driven by Remote Config, with a store-link page | small, same in every app | low-medium (lockout, so fails open) | new feature, any time |
+| [terraform_infrastructure](terraform_infrastructure.md) | Terraform modules for Firebase and Sentry (not a package), `features` map, staging and prod | removes manual setup | medium (never applied to prod without review) | new, after Step 1 research |
 | [template_standards](template_standards.md) | CI, dependabot, missing template files | no code | very low | any time |
 
 Order reasoning: the first ones are almost pure copy-moves with identical code, so they prove the "pin one kit
