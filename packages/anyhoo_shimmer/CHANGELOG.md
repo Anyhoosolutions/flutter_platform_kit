@@ -1,3 +1,8 @@
+## 0.0.4
+
+* Deprecation notices now point to the replacements in `anyhoo_design_system` 0.0.7: `AnyhooShimmer` and
+  `AnyhooShimmerLoading` (same behaviour, themed colours) and `AnyhooSkeleton`.
+
 ## 0.0.3
 
 * Deprecated. Use `AnyhooSkeleton` from `anyhoo_design_system` for placeholder blocks (`ShimmerWidget`,

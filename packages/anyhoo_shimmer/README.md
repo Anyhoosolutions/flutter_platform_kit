@@ -1,5 +1,7 @@
-> **Deprecated.** Use `AnyhooSkeleton` from `anyhoo_design_system` for placeholder blocks. Wrapping an arbitrary
-> child in a shimmer (`AnyhooShimmer`) has no replacement yet, so keep using this package for that until one exists.
+> **Deprecated.** Use `AnyhooShimmer` and `AnyhooShimmerLoading` from `anyhoo_design_system` (0.0.7 or later). They
+> work the same way: wrap a page once, wrap each placeholder in `AnyhooShimmerLoading`. For a single standalone
+> placeholder block use `AnyhooSkeleton`. To migrate, drop the `anyhoo_shimmer` import; if both packages are imported
+> the `AnyhooShimmer` name is ambiguous, so remove this one first.
 
 
 # anyhoo_shimmer

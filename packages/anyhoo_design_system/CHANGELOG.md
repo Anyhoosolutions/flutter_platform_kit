@@ -1,3 +1,9 @@
+## 0.0.7
+
+* Added `AnyhooShimmer` and `AnyhooShimmerLoading`: wrap a page or section once, then wrap each placeholder in
+  `AnyhooShimmerLoading` so they shimmer in sync. Uses the theme's `ShimmerColors` (so it follows dark mode). Replaces
+  the deprecated `anyhoo_shimmer` package; `AnyhooSkeleton` remains for a single standalone block.
+
 ## 0.0.6
 
 * Added `AnyhooPalettes`: the navy, forest, sunset and plum palettes (light and dark) that apps were copying.
