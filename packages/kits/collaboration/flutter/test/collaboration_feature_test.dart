@@ -131,6 +131,32 @@ void main() {
     expect(seen.read<InviteLinkBuilder>().baseUrl, 'https://app.example.com');
   });
 
+  group('accept timeout', () {
+    Future<Duration> timeoutOf(WidgetTester tester, {Duration? acceptTimeout}) async {
+      late Duration seen;
+      final custom = CollaborationFeature<_User>(
+        inviteLinks: const InviteLinkBuilder(baseUrl: 'https://app.example.com'),
+        sharePage: (context, document) => const Text('share'),
+        acceptInvitePage: (context) {
+          seen = context.read<AcceptInviteCodeCubit>().acceptTimeout;
+          return const Text('accept');
+        },
+        fake: true,
+        acceptTimeout: acceptTimeout ?? AcceptInviteCodeCubit.defaultAcceptTimeout,
+      );
+      await tester.pumpWidget(app('/invite/abc', using: custom));
+      return seen;
+    }
+
+    testWidgets('waits 15 seconds by default, for a cold start', (tester) async {
+      expect(await timeoutOf(tester), const Duration(seconds: 15));
+    });
+
+    testWidgets('takes the app\'s timeout', (tester) async {
+      expect(await timeoutOf(tester, acceptTimeout: const Duration(seconds: 30)), const Duration(seconds: 30));
+    });
+  });
+
   group('accepting an invite', () {
     CollaborationFeature<_User> acceptingFeature({PublicProfile Function(_User user)? profileOf}) {
       return CollaborationFeature<_User>(

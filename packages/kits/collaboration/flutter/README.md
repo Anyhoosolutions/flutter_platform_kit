@@ -56,6 +56,7 @@ Optional parameters:
 | `fake` | Keeps everything in memory, for the fake environment, widgetbook and tests. |
 | `inviteCodeRepositoryOf`, `collaborativeDocumentRepositoryOf` | Use these repositories instead of the Firestore ones or the in-memory ones. They get a `BuildContext` below the app's own repository providers, so an app whose repository bundle already has them reads them from there. For an app whose fake data is tied to its own fake documents. |
 | `inviteLinksOf` | Builds the `InviteLinkBuilder` the cubits use instead of `inviteLinks`, for example with another base URL in the fake environment. The route path still comes from `inviteLinks`. |
+| `acceptTimeout` | How long the accept-invite page waits for the Cloud Function to complete the acceptance. 15 seconds by default, because the first call after a quiet period is a cold start (the Firestore trigger, then the Dart function). |
 | `profileOf` | Maps the app's user to a `PublicProfile`. With it, the accept-invite route publishes the joiner's profile when they accept, so the owner can see who joined. Without it nothing is published. |
 
 ```dart

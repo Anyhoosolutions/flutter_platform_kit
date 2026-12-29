@@ -13,7 +13,7 @@ class AcceptInviteCodeCubit extends Cubit<AcceptInviteCodeState> {
     required this.currentUserId,
     this.publicProfiles,
     this.currentProfile,
-    this.acceptTimeout = const Duration(seconds: 5),
+    this.acceptTimeout = defaultAcceptTimeout,
   }) : super(AcceptInviteCodeState(data: AcceptInviteCodeStateData.initial()));
 
   final InviteCodeRepository inviteCodeRepository;
@@ -25,6 +25,11 @@ class AcceptInviteCodeCubit extends Cubit<AcceptInviteCodeState> {
   final PublicProfile? currentProfile;
 
   /// How long to wait for the Cloud Function to complete the acceptance.
+  /// How long to wait for the Cloud Function before giving up. A cold start is two functions in a row (the Firestore
+  /// trigger, then the Dart function that completes the acceptance), which can take several seconds the first time.
+  static const defaultAcceptTimeout = Duration(seconds: 15);
+
+  /// How long to wait for the function to complete the acceptance.
   final Duration acceptTimeout;
 
   Future<void> getCode(String code) async {

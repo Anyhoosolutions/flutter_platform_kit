@@ -34,6 +34,7 @@ class CollaborationFeature<AppUser extends AnyhooUser> extends AnyhooFeature {
     this.collaborativeDocumentRepositoryOf,
     this.inviteLinksOf,
     this.profileOf,
+    this.acceptTimeout = AcceptInviteCodeCubit.defaultAcceptTimeout,
   });
 
   /// Its `acceptInvitePath` is also the path of the accept-invite page.
@@ -60,6 +61,10 @@ class CollaborationFeature<AppUser extends AnyhooUser> extends AnyhooFeature {
   /// The person's public profile (name and photo) from the app's user. With it, the accept-invite route publishes the
   /// joiner's profile when they accept, so the owner can see who joined. Without it, nothing is published.
   final PublicProfile Function(AppUser user)? profileOf;
+
+  /// How long the accept-invite page waits for the Cloud Function to complete the acceptance. The default is 15 seconds,
+  /// because the first call after a quiet period is a cold start.
+  final Duration acceptTimeout;
 
   // Kept here so the fake data survives a sign-out, which rebuilds the providers.
   late final _fakeInviteCodes = InMemoryInviteCodeRepository();
@@ -113,6 +118,7 @@ class CollaborationFeature<AppUser extends AnyhooUser> extends AnyhooFeature {
             currentUserId: user.id,
             publicProfiles: context.read<PublicProfileRepository>(),
             currentProfile: profileOf?.call(user),
+            acceptTimeout: acceptTimeout,
           )..getCode(parameters['code']!);
         },
         child: Builder(builder: acceptInvitePage),
