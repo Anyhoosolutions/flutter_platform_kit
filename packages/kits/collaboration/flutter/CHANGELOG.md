@@ -1,3 +1,9 @@
+## 0.2.2
+
+`FirestoreCollaborativeDocumentRepository.setCollaborative` creates default settings (`collaboration/info`) when the
+document has none, instead of failing on an update of a document that is not there. A group made before collaboration
+existed, or whose settings write failed, can now be shared.
+
 ## 0.2.1
 
 `CollaborationFeature` takes optional `inviteCodeRepositoryOf`, `collaborativeDocumentRepositoryOf` and `inviteLinksOf`

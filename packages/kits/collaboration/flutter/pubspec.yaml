@@ -1,6 +1,6 @@
 name: anyhoo_collaboration_flutter
 description: "Flutter side of collaboration: repositories, invite links and cubits. Pages stay in each app."
-version: 0.2.1
+version: 0.2.2
 publish_to: none
 resolution: workspace
 

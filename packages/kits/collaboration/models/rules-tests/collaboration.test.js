@@ -56,6 +56,18 @@ describe("fragment collaboration: inviteAcceptances", () => {
     await assertFails(db.doc("inviteAcceptances/c2-eve").set({ userId: "eve" }));
   });
 
+  it("only the joiner can read an acceptance, and signed-out users cannot", async () => {
+    await assertSucceeds(env.authenticatedContext("bob").firestore().doc("inviteAcceptances/c1-bob").get());
+    await assertFails(env.authenticatedContext("alice").firestore().doc("inviteAcceptances/c1-bob").get());
+    await assertFails(env.authenticatedContext("bob").firestore().doc("inviteAcceptances/c1-carol").get());
+    await assertFails(env.unauthenticatedContext().firestore().doc("inviteAcceptances/c1-bob").get());
+  });
+
+  it("a signed-in user can read an acceptance that does not exist yet, to clear an earlier attempt", async () => {
+    await assertSucceeds(env.authenticatedContext("bob").firestore().doc("inviteAcceptances/c9-bob").get());
+    await assertFails(env.unauthenticatedContext().firestore().doc("inviteAcceptances/c9-bob").get());
+  });
+
   it("the joiner can delete an acceptance without itemId, not one with it", async () => {
     await assertSucceeds(env.authenticatedContext("bob").firestore().doc("inviteAcceptances/c1-bob").delete());
     await assertFails(env.authenticatedContext("carol").firestore().doc("inviteAcceptances/c1-carol").delete());
