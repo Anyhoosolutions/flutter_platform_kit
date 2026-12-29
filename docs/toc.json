@@ -40,10 +40,17 @@
 			"title": "Flutter packages",
 			"subpages": [
 				{
-					"filepath": "anyhoo_auth/README.md",
+					"filepath": "../packages/anyhoo_auth/README.md",
 					"name": "Anyhoo Auth",
 					"title": "Anyhoo Auth",
-					"subpages": []
+					"subpages": [
+						{
+							"filepath": "../packages/anyhoo_auth/CHANGELOG.md",
+							"name": "Changelog",
+							"title": "Changelog",
+							"subpages": []
+						}
+					]
 				},
 				{
 					"filepath": "anyhoo_collaboration/README.md",
@@ -59,101 +66,191 @@
 					]
 				},
 				{
-					"filepath": "anyhoo_core/README.md",
+					"filepath": "../packages/anyhoo_core/README.md",
 					"name": "Anyhoo Core",
 					"title": "Anyhoo Core",
-					"subpages": []
-				},
-				{
-					"filepath": "anyhoo_extension_methods/README.md",
-					"name": "Anyhoo Extensions Methods",
-					"title": "Anyhoo Extensions Methods",
-					"subpages": []
-				},
-				{
-					"filepath": "anyhoo_widget_extensions_methods/README.md",
-					"name": "Anyhoo Extensions Methods",
-					"title": "Anyhoo Extensions Methods",
-					"subpages": []
-				},
-				{
-					"filepath": "anyhoo_firebase/README.md",
-					"name": "Anyhoo Firebase",
-					"title": "Anyhoo Firebase",
-					"subpages": []
-				},
-				{
-					"filepath": "anyhoo_firestore_rules/README.md",
-					"name": "Anyhoo Firestore Rules",
-					"title": "Anyhoo Firestore Rules",
-					"subpages": []
-				},
-				{
-					"filepath": "anyhoo_form_builder_widgets/README.md",
-					"name": "Anyhoo Form Builder Widgets",
-					"title": "Anyhoo Form Builder Widgets",
-					"subpages": []
-				},
-				{
-					"filepath": "anyhoo_image_selector/README.md",
-					"name": "Anyhoo Image Selector",
-					"title": "Anyhoo Image Selector",
-					"subpages": []
-				},
-				{
-					"filepath": "anyhoo_logging/README.md",
-					"name": "Anyhoo Logging",
-					"title": "Anyhoo Logging",
 					"subpages": [
 						{
-							"filepath": "anyhoo_logging/EXAMPLE_USAGE.md",
-							"name": "Example Usage",
-							"title": "Example Usage",
-							"subpages": []
-						},
-						{
-							"filepath": "anyhoo_logging/SENTRY_SETUP.md",
-							"name": "Sentry Setup",
-							"title": "Sentry Setup",
+							"filepath": "../packages/anyhoo_core/CHANGELOG.md",
+							"name": "Changelog",
+							"title": "Changelog",
 							"subpages": []
 						}
 					]
 				},
 				{
-					"filepath": "anyhoo_map/README.md",
+					"filepath": "../packages/anyhoo_extension_methods/README.md",
+					"name": "Anyhoo Extensions Methods",
+					"title": "Anyhoo Extensions Methods",
+					"subpages": [
+						{
+							"filepath": "../packages/anyhoo_extension_methods/CHANGELOG.md",
+							"name": "Changelog",
+							"title": "Changelog",
+							"subpages": []
+						}
+					]
+				},
+				{
+					"filepath": "../packages/anyhoo_widget_extension_methods/README.md",
+					"name": "Anyhoo Extensions Methods",
+					"title": "Anyhoo Extensions Methods",
+					"subpages": [
+						{
+							"filepath": "../packages/anyhoo_widget_extension_methods/CHANGELOG.md",
+							"name": "Changelog",
+							"title": "Changelog",
+							"subpages": []
+						}
+					]
+				},
+				{
+					"filepath": "../packages/anyhoo_firebase/README.md",
+					"name": "Anyhoo Firebase",
+					"title": "Anyhoo Firebase",
+					"subpages": [
+						{
+							"filepath": "../packages/anyhoo_firebase/CHANGELOG.md",
+							"name": "Changelog",
+							"title": "Changelog",
+							"subpages": []
+						}
+					]
+				},
+				{
+					"filepath": "../packages/anyhoo_firestore_rules/README.md",
+					"name": "Anyhoo Firestore Rules",
+					"title": "Anyhoo Firestore Rules",
+					"subpages": []
+				},
+				{
+					"filepath": "../packages/anyhoo_form_builder_widgets/README.md",
+					"name": "Anyhoo Form Builder Widgets",
+					"title": "Anyhoo Form Builder Widgets",
+					"subpages": [
+						{
+							"filepath": "../packages/anyhoo_form_builder_widgets/CHANGELOG.md",
+							"name": "Changelog",
+							"title": "Changelog",
+							"subpages": []
+						}
+					]
+				},
+				{
+					"filepath": "../packages/anyhoo_image_selector/README.md",
+					"name": "Anyhoo Image Selector",
+					"title": "Anyhoo Image Selector",
+					"subpages": [
+						{
+							"filepath": "../packages/anyhoo_image_selector/CHANGELOG.md",
+							"name": "Changelog",
+							"title": "Changelog",
+							"subpages": []
+						}
+					]
+				},
+				{
+					"filepath": "../packages/anyhoo_logging/README.md",
+					"name": "Anyhoo Logging",
+					"title": "Anyhoo Logging",
+					"subpages": [
+						{
+							"filepath": "../packages/anyhoo_logging/EXAMPLE_USAGE.md",
+							"name": "Example Usage",
+							"title": "Example Usage",
+							"subpages": []
+						},
+						{
+							"filepath": "../packages/anyhoo_logging/SENTRY_SETUP.md",
+							"name": "Sentry Setup",
+							"title": "Sentry Setup",
+							"subpages": []
+						},
+						{
+							"filepath": "../packages/anyhoo_logging/CHANGELOG.md",
+							"name": "Changelog",
+							"title": "Changelog",
+							"subpages": []
+						}
+					]
+				},
+				{
+					"filepath": "../packages/anyhoo_map/README.md",
 					"name": "Anyhoo Map",
 					"title": "Anyhoo Map",
-					"subpages": []
+					"subpages": [
+						{
+							"filepath": "../packages/anyhoo_map/CHANGELOG.md",
+							"name": "Changelog",
+							"title": "Changelog",
+							"subpages": []
+						}
+					]
 				},
 				{
-					"filepath": "anyhoo_remote_config/README.md",
+					"filepath": "../packages/anyhoo_remote_config/README.md",
 					"name": "Anyhoo Remote Config",
 					"title": "Anyhoo Remote Config",
-					"subpages": []
+					"subpages": [
+						{
+							"filepath": "../packages/anyhoo_remote_config/CHANGELOG.md",
+							"name": "Changelog",
+							"title": "Changelog",
+							"subpages": []
+						}
+					]
 				},
 				{
-					"filepath": "anyhoo_router/README.md",
+					"filepath": "../packages/anyhoo_router/README.md",
 					"name": "Anyhoo Router",
 					"title": "Anyhoo Router",
-					"subpages": []
+					"subpages": [
+						{
+							"filepath": "../packages/anyhoo_router/CHANGELOG.md",
+							"name": "Changelog",
+							"title": "Changelog",
+							"subpages": []
+						}
+					]
 				},
 				{
-					"filepath": "anyhoo_search_bar/README.md",
+					"filepath": "../packages/anyhoo_search_bar/README.md",
 					"name": "Anyhoo Search Bar",
 					"title": "Anyhoo Search Bar",
-					"subpages": []
+					"subpages": [
+						{
+							"filepath": "../packages/anyhoo_search_bar/CHANGELOG.md",
+							"name": "Changelog",
+							"title": "Changelog",
+							"subpages": []
+						}
+					]
 				},
 				{
-					"filepath": "anyhoo_shimmer/README.md",
+					"filepath": "../packages/anyhoo_shimmer/README.md",
 					"name": "Anyhoo Shimmer",
 					"title": "Anyhoo Shimmer",
-					"subpages": []
+					"subpages": [
+						{
+							"filepath": "../packages/anyhoo_shimmer/CHANGELOG.md",
+							"name": "Changelog",
+							"title": "Changelog",
+							"subpages": []
+						}
+					]
 				},
 				{
-					"filepath": "widgetbook_wrappers/README.md",
+					"filepath": "../packages/widgetbook_wrappers/README.md",
 					"name": "Widgetbook Wrappers",
 					"title": "Widgetbook Wrappers",
-					"subpages": []
+					"subpages": [
+						{
+							"filepath": "../packages/widgetbook_wrappers/CHANGELOG.md",
+							"name": "Changelog",
+							"title": "Changelog",
+							"subpages": []
+						}
+					]
 				}
 			]
 		},
@@ -163,36 +260,57 @@
 			"title": "Tools",
 			"subpages": [
 				{
-					"filepath": "freezed_to_ts/README.md",
+					"filepath": "../tools/freezed_to_ts/README.md",
 					"name": "Freezed To Ts",
 					"title": "Freezed To Ts",
-					"subpages": []
+					"subpages": [
+						{
+							"filepath": "../tools/freezed_to_ts/CHANGELOG.md",
+							"name": "Changelog",
+							"title": "Changelog",
+							"subpages": []
+						}
+					]
 				},
 				{
-					"filepath": "github_actions/README.md",
+					"filepath": "../tools/github_actions/README.md",
 					"name": "Github Actions",
 					"title": "Github Actions",
-					"subpages": []
+					"subpages": [
+						{
+							"filepath": "../tools/github_actions/CHANGELOG.md",
+							"name": "Changelog",
+							"title": "Changelog",
+							"subpages": []
+						}
+					]
 				},
 				{
-					"filepath": "sentry_cli/README.md",
+					"filepath": "../tools/sentry_cli/README.md",
 					"name": "Sentry Cli",
 					"title": "Sentry Cli",
 					"subpages": []
 				},
 				{
-					"filepath": "sops_secrets/README.md",
+					"filepath": "../tools/sops_secrets/README.md",
 					"name": "Sops Secrets",
 					"title": "Sops Secrets",
-					"subpages": []
+					"subpages": [
+						{
+							"filepath": "../tools/sops_secrets/CHANGELOG.md",
+							"name": "Changelog",
+							"title": "Changelog",
+							"subpages": []
+						}
+					]
 				},
 				{
-					"filepath": "tablet_viewing_service/README.md",
+					"filepath": "../tools/tablet_viewing_service/README.md",
 					"name": "Tablet Viewing Service",
 					"title": "Tablet Viewing Service",
 					"subpages": [
 						{
-							"filepath": "tablet_viewing_service/tablet_content.md",
+							"filepath": "../tools/tablet_viewing_service/tablet_content.md",
 							"name": "Tablet Content",
 							"title": "Tablet Content",
 							"subpages": []
@@ -200,16 +318,30 @@
 					]
 				},
 				{
-					"filepath": "upload_documentation/README.md",
+					"filepath": "../tools/upload_documentation/README.md",
 					"name": "Upload Documentation",
 					"title": "Upload Documentation",
-					"subpages": []
+					"subpages": [
+						{
+							"filepath": "../tools/upload_documentation/CHANGELOG.md",
+							"name": "Changelog",
+							"title": "Changelog",
+							"subpages": []
+						}
+					]
 				},
 				{
-					"filepath": "widgetbook_screenshots/README.md",
+					"filepath": "../tools/widgetbook_screenshots/README.md",
 					"name": "Widgetbook Screenshots",
 					"title": "Widgetbook Screenshots",
-					"subpages": []
+					"subpages": [
+						{
+							"filepath": "../tools/widgetbook_screenshots/CHANGELOG.md",
+							"name": "Changelog",
+							"title": "Changelog",
+							"subpages": []
+						}
+					]
 				}
 			]
 		},
@@ -219,60 +351,60 @@
 			"title": "GitHub Actions",
 			"subpages": [
 				{
-					"filepath": "build-deploy-flutter-apk/README.md",
+					"filepath": "../tools/github_actions/build-deploy-flutter-apk/README.md",
 					"name": "Build Deploy Flutter Apk",
 					"title": "Build Deploy Flutter Apk",
 					"subpages": []
 				},
 				{
-					"filepath": "build-deploy-flutter-web/README.md",
+					"filepath": "../tools/github_actions/build-deploy-flutter-web/README.md",
 					"name": "Build Deploy Flutter Web",
 					"title": "Build Deploy Flutter Web",
 					"subpages": []
 				},
 				{
-					"filepath": "check-version/README.md",
+					"filepath": "../tools/github_actions/check-version/README.md",
 					"name": "Check Version",
 					"title": "Check Version",
 					"subpages": []
 				},
 				{
-					"filepath": "copy-shared-models-to-docs/README.md",
+					"filepath": "../tools/github_actions/copy-shared-models-to-docs/README.md",
 					"name": "Copy Shared Models To Docs",
 					"title": "Copy Shared Models To Docs",
 					"subpages": []
 				},
 				{
-					"filepath": "firebase-functions-quality/README.md",
+					"filepath": "../tools/github_actions/firebase-functions-quality/README.md",
 					"name": "Firebase Functions Quality",
 					"title": "Firebase Functions Quality",
 					"subpages": []
 				},
 				{
-					"filepath": "firebase-functions-test/README.md",
+					"filepath": "../tools/github_actions/firebase-functions-test/README.md",
 					"name": "Firebase Functions Test",
 					"title": "Firebase Functions Test",
 					"subpages": []
 				},
 				{
-					"filepath": "manual_full_deploy/README.md",
+					"filepath": "../tools/github_actions/manual_full_deploy/README.md",
 					"name": "Manual Full Deploy",
 					"title": "Manual Full Deploy",
 					"subpages": [
 						{
-							"filepath": "manual_full_deploy/CONFIG-REFERENCE.md",
+							"filepath": "../tools/github_actions/manual_full_deploy/CONFIG-REFERENCE.md",
 							"name": "Config Reference",
 							"title": "Config Reference",
 							"subpages": []
 						},
 						{
-							"filepath": "manual_full_deploy/SETUP.md",
+							"filepath": "../tools/github_actions/manual_full_deploy/SETUP.md",
 							"name": "Setup",
 							"title": "Setup",
 							"subpages": []
 						},
 						{
-							"filepath": "manual_full_deploy/WORKFLOW-REFERENCE.md",
+							"filepath": "../tools/github_actions/manual_full_deploy/WORKFLOW-REFERENCE.md",
 							"name": "Workflow Reference",
 							"title": "Workflow Reference",
 							"subpages": []
@@ -280,18 +412,18 @@
 					]
 				},
 				{
-					"filepath": "manual_tests/README.md",
+					"filepath": "../tools/github_actions/manual_tests/README.md",
 					"name": "Manual Tests",
 					"title": "Manual Tests",
 					"subpages": [
 						{
-							"filepath": "manual_tests/CONFIG-REFERENCE.md",
+							"filepath": "../tools/github_actions/manual_tests/CONFIG-REFERENCE.md",
 							"name": "Config Reference",
 							"title": "Config Reference",
 							"subpages": []
 						},
 						{
-							"filepath": "manual_tests/SETUP.md",
+							"filepath": "../tools/github_actions/manual_tests/SETUP.md",
 							"name": "Setup",
 							"title": "Setup",
 							"subpages": []
@@ -299,19 +431,19 @@
 					]
 				},
 				{
-					"filepath": "prepare-deployment/README.md",
+					"filepath": "../tools/github_actions/prepare-deployment/README.md",
 					"name": "Prepare Deployment",
 					"title": "Prepare Deployment",
 					"subpages": []
 				},
 				{
-					"filepath": "upload-docs/README.md",
+					"filepath": "../tools/github_actions/upload-docs/README.md",
 					"name": "Upload Docs",
 					"title": "Upload Docs",
 					"subpages": []
 				},
 				{
-					"filepath": "verify-ts-generation/README.md",
+					"filepath": "../tools/github_actions/verify-ts-generation/README.md",
 					"name": "Verify Ts Generation",
 					"title": "Verify Ts Generation",
 					"subpages": []

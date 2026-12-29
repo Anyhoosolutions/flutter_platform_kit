@@ -1,3 +1,7 @@
+## 1.0.5
+
+- Upload pages that `toc.json` points to outside the docs directory
+
 ## 1.0.4
 
 - Fix homepage URL
