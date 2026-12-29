@@ -41,8 +41,9 @@ Do not create empty packages for symmetry.
 2. **A registration seam** for each runtime, so enabling a kit is one line (examples below):
    - Flutter: a `Feature` object exposing `routes`, `blocProviders`, `repositories` and `i18n`.
    - Functions: exported `Handler`s for its callables and triggers (the app registers them; see the example).
-3. **A rules fragment.** Firestore and Storage rules, plus the index definitions it needs, in the form consumed by
-   `anyhoo_firestore_rules` (`rules/app.rules`).
+3. **A rules fragment.** Firestore and Storage rules, plus the index definitions it needs, as
+   `rules/fragments/<kit>.rules` in the kit's models package. `anyhoo_firestore_rules` finds it through the app's
+   dependencies, so the app writes `// @include <kit>` and nothing else.
 4. **Fakes.** A fake repository for every real one, so the app's `fake` environment and widgetbook work without Firebase.
 5. **Tests**, including rules tests for its rules fragment.
 6. **A README** stating: what it provides, how to enable it, what the app must supply (interfaces to implement,

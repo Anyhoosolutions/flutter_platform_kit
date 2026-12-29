@@ -1,6 +1,6 @@
 name: anyhoo_collaboration_models
 description: Pure Dart models for collaboration on documents (roles, settings, invite codes). Shared by Flutter apps and Cloud Functions.
-version: 0.1.0
+version: 0.1.1
 publish_to: none
 resolution: workspace
 

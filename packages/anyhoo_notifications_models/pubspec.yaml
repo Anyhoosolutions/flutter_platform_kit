@@ -1,6 +1,6 @@
 name: anyhoo_notifications_models
 description: Pure Dart models for push notifications (device registrations, categories, preferences, payloads). Shared by Flutter apps and Cloud Functions.
-version: 0.1.0
+version: 0.1.1
 publish_to: none
 resolution: workspace
 
