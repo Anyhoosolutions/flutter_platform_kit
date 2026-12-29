@@ -23,7 +23,9 @@ match /inviteCodes/{code} {
 
 match /inviteAcceptances/{id} {
   allow create: if request.resource.data.userId == request.auth.uid;
-  allow read: if isAuthenticated();
+  // Only the joiner reads their acceptance. A missing document is readable too, because accepting first looks for an
+  // earlier attempt to clear and a read of a missing document has no resource to check.
+  allow read: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid);
   allow delete: if resource.data.userId == request.auth.uid
     && resource.data.get('itemId', null) == null;
 }

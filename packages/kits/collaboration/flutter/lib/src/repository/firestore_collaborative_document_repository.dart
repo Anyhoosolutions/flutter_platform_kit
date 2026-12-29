@@ -21,6 +21,18 @@ class FirestoreCollaborativeDocumentRepository implements CollaborativeDocumentR
       throw Exception('Document not found');
     }
 
+    // A document made before collaboration existed, or whose settings could not be written, has none. Updating a
+    // document that is not there fails, so create the defaults.
+    final settings = await getCollaborationSettings(collection, documentId);
+    if (settings == null) {
+      await _firestoreService.addDocument(
+        path: collaborationSettingsCollection(collection, documentId),
+        docId: 'info',
+        data: CollaborationSettings(isCollaborative: isCollaborative, roles: {}, blockedUserIds: []).toJson(),
+      );
+      return;
+    }
+
     await _firestoreService.updateDocument(collaborationSettingsCollection(collection, documentId), 'info', {
       'isCollaborative': isCollaborative,
     });

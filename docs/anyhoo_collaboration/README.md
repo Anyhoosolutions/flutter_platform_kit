@@ -181,7 +181,7 @@ For the fake environment, widgetbook and tests use `InMemoryInviteCodeRepository
 | `{collection}/{id}` | owner creates; functions change `accessIds` | `ownerId`, `accessIds`, `title`, `description?`, `ownerName` |
 | `{collection}/{id}/collaboration/info` | owner (not `roles`); functions (`roles`) | `isCollaborative`, `roles`, `blockedUserIds`, `grantedBy?` |
 | `inviteCodes/{code}` | owner | readable by signed-in users for the preview |
-| `inviteAcceptances/{code}-{userId}` | the joiner creates; the function completes | the joiner may delete one that has no `itemId` yet |
+| `inviteAcceptances/{code}-{userId}` | the joiner creates; the function completes | only the joiner reads it (a missing one is readable, because accepting looks for an earlier attempt first); the joiner may delete one that has no `itemId` yet |
 
 Rules (see `clubstack/firestore.rules` for a full example):
 
@@ -204,7 +204,7 @@ match /inviteCodes/{code} {
 }
 match /inviteAcceptances/{id} {
   allow create: if request.resource.data.userId == request.auth.uid;
-  allow read: if request.auth != null;
+  allow read: if request.auth != null && (resource == null || resource.data.userId == request.auth.uid);
   allow delete: if resource.data.userId == request.auth.uid && resource.data.get('itemId', null) == null;
 }
 ```
