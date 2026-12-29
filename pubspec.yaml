@@ -6,15 +6,15 @@ environment:
   sdk: ^3.9.0
 
 workspace:
-  - packages/anyhoo_address_search
-  - packages/anyhoo_address_search_functions
-  - packages/anyhoo_address_search_models
-  - packages/anyhoo_app_check
+  - packages/kits/address_search/flutter
+  - packages/kits/address_search/functions
+  - packages/kits/address_search/models
+  - packages/kits/app_check/flutter
   - packages/anyhoo_app_shell
   - packages/anyhoo_auth
-  - packages/anyhoo_collaboration_flutter
-  - packages/anyhoo_collaboration_functions
-  - packages/anyhoo_collaboration_models
+  - packages/kits/collaboration/flutter
+  - packages/kits/collaboration/functions
+  - packages/kits/collaboration/models
   - packages/anyhoo_core
   - packages/anyhoo_cubit_helpers
   - packages/anyhoo_design_system
@@ -26,19 +26,19 @@ workspace:
   - packages/anyhoo_image_selector
   - packages/anyhoo_logging
   - packages/anyhoo_map
-  - packages/anyhoo_min_version
-  - packages/anyhoo_notifications
-  - packages/anyhoo_notifications_functions
-  - packages/anyhoo_notifications_models
-  - packages/anyhoo_onboarding
+  - packages/kits/min_version/flutter
+  - packages/kits/notifications/flutter
+  - packages/kits/notifications/functions
+  - packages/kits/notifications/models
+  - packages/kits/onboarding/flutter
   - packages/anyhoo_quota_functions
   - packages/anyhoo_remote_config
   - packages/anyhoo_router
   - packages/anyhoo_search_bar
-  - packages/anyhoo_settings
+  - packages/kits/settings/flutter
   - packages/anyhoo_sharing
   - packages/anyhoo_shimmer
-  - packages/anyhoo_telemetry
+  - packages/kits/telemetry/flutter
   - packages/screenshot_kit
   - packages/anyhoo_widget_extension_methods
   - packages/widgetbook_wrappers

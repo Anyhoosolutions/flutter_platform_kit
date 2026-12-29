@@ -3,7 +3,7 @@ import { defineConfig } from "vitest/config";
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const harness = here("./package.json");
-const kitTests = /anyhoo_[a-z_]+_models\/rules-tests\//;
+const kitTests = /\/kits\/[a-z_]+\/models\/rules-tests\//;
 
 /**
  * A kit's fragment tests live in that kit, outside this package, so they cannot see its node_modules. Resolve their
@@ -24,7 +24,7 @@ export default defineConfig({
   plugins: [resolveFromHarness],
   test: {
     // The auth and access_ids tests live here. A kit's fragment tests live in that kit, under `rules-tests/`.
-    include: ["rules-tests/tests/**/*.test.js", "../anyhoo_*_models/rules-tests/**/*.test.js"],
+    include: ["rules-tests/tests/**/*.test.js", "../kits/*/models/rules-tests/**/*.test.js"],
     fileParallelism: false,
     testTimeout: 15000,
   },

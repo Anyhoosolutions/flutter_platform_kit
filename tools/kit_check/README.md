@@ -11,6 +11,20 @@ python3 -m unittest discover -s tools/kit_check    # test the checker
 
 CI runs it in `.github/workflows/kit_standard.yml` on pull requests that touch `packages/`.
 
+## Layout and moving packages
+
+A kit's members live in `packages/kits/<kit>/<member>` (`models`, `functions`, `flutter`); the checker finds them from
+`kits.json`. `kit_paths.py` knows that layout:
+
+```
+python3 tools/kit_check/kit_paths.py map                         # package name -> directory
+python3 tools/kit_check/kit_paths.py rewrite-repo                # fix path dependencies in this repo after a move
+python3 tools/kit_check/kit_paths.py rewrite-consumer FILE...    # fix `path: packages/<name>` git dependencies in an app
+```
+
+`rewrite-consumer` is for apps that depend on this repo by git: run it in the commit that bumps `ref` to a commit with
+the kit layout. It only touches `path:` lines under a `flutter_platform_kit` git `url:`, and running it twice is safe.
+
 ## What is checked
 
 `kits.json` lists each kit and its members: `models`, `functions` and `flutter`. A kit only lists the members it has.

@@ -41,21 +41,21 @@ dependencies:
   anyhoo_collaboration_models:
     git:
       url: https://github.com/Anyhoosolutions/flutter_platform_kit.git
-      path: packages/anyhoo_collaboration_models
+      path: packages/kits/collaboration/models
       ref: <ref>
 
 # functions/pubspec.yaml
   anyhoo_collaboration_functions:
     git:
       url: https://github.com/Anyhoosolutions/flutter_platform_kit.git
-      path: packages/anyhoo_collaboration_functions
+      path: packages/kits/collaboration/functions
       ref: <ref>
 
 # apps/app/pubspec.yaml
   anyhoo_collaboration_flutter:
     git:
       url: https://github.com/Anyhoosolutions/flutter_platform_kit.git
-      path: packages/anyhoo_collaboration_flutter
+      path: packages/kits/collaboration/flutter
       ref: <ref>
 ```
 
@@ -129,7 +129,7 @@ AcceptInviteService(
 
 The service marks the invite used and the acceptance completed after the handler returns null.
 
-For tests use `InMemoryDocumentStore` (see `packages/anyhoo_collaboration_functions/test`).
+For tests use `InMemoryDocumentStore` (see `packages/kits/collaboration/functions/test`).
 
 ### 4. Flutter
 
@@ -268,6 +268,6 @@ For each app, keep the old code until its existing tests (cubit tests, the emula
 
 ## Changing these packages
 
-Generated files are committed. After changing a model run `dart run build_runner build` in `packages/anyhoo_collaboration_models`.
+Generated files are committed. After changing a model run `dart run build_runner build` in `packages/kits/collaboration/models`.
 Keep `anyhoo_collaboration_models` and `anyhoo_collaboration_functions` free of Flutter imports; Cloud Functions compile them with the plain Dart SDK.
 Use the same `ref` for all three packages in an app.

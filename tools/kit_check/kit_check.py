@@ -17,6 +17,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+import kit_paths
+
 # Section titles every README must have, by kind of member. Matched as the start of a `##` or `###` heading.
 README_SECTIONS = {
     "all": ["What is in it", "Using it"],
@@ -105,9 +107,9 @@ def run(config: dict, root: Path, use_waivers: bool = True) -> tuple[list[Findin
         # The rules fragment is checked once per kit, on its models member, or on the first member if it has none.
         rules_owner = "models" if "models" in members else next(iter(members))
         for kind, pkg in members.items():
-            pkg_dir = root / "packages" / pkg
+            pkg_dir = root / kit_paths.layout({"kits": {kit_name: kit}})[pkg]
             if not pkg_dir.is_dir():
-                unwaived.append(Finding(pkg, "entry-file", f"package directory packages/{pkg} does not exist"))
+                unwaived.append(Finding(pkg, "entry-file", f"package directory {pkg_dir.relative_to(root)} does not exist"))
                 continue
             findings = check_member(pkg, kind, pkg_dir, kit.get("rules", []) if kind == rules_owner else [], root)
             waivers = dict(kit.get("waivers", {}).get(pkg, {})) if use_waivers else {}
