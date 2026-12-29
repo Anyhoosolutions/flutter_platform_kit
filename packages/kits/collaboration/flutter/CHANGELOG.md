@@ -1,3 +1,10 @@
+## 0.2.3
+
+`AcceptInviteCodeCubit` waits 15 seconds, not 5, for the Cloud Function to complete an acceptance, and
+`CollaborationFeature` takes `acceptTimeout`. The first call after a quiet period is a cold start of two functions in a
+row (the Firestore trigger, then the Dart function), which went past 5 seconds in the emulator and showed "Error
+accepting invite" although the invite was accepted a moment later.
+
 ## 0.2.2
 
 `FirestoreCollaborativeDocumentRepository.setCollaborative` creates default settings (`collaboration/info`) when the
