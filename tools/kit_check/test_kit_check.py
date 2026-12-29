@@ -8,13 +8,21 @@ import kit_check
 GOOD_README = "# x\n\n## What is in it\n\n## Using it\n\n## What the app must supply\n\n## Collections\n"
 
 
+# The tests' kit is called "k" (see config()); its members live where the layout puts them.
+KIND = {"p_models": "models", "p_functions": "functions", "p": "flutter", "nope": "flutter"}
+
+
+def pkg_dir(root: Path, name: str) -> Path:
+    return root / "packages" / "kits" / "k" / KIND[name]
+
+
 def write(path: Path, text: str = "") -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(textwrap.dedent(text))
 
 
 def make_pkg(root: Path, name: str, *, readme: str | None = GOOD_README, test: bool = True, lib: str = "") -> None:
-    pkg = root / "packages" / name
+    pkg = pkg_dir(root, name)
     write(pkg / "lib" / f"{name}.dart", "export 'src/a.dart';\n")
     write(pkg / "lib" / "src" / "a.dart", lib)
     if readme is not None:
@@ -75,7 +83,7 @@ class KitCheckTest(unittest.TestCase):
         self.assertEqual(self.rules(cfg)[0], ["rules-fragment"])
         write(self.root / "packages" / "anyhoo_firestore_rules" / "fragments" / "auth.rules")
         self.assertEqual(self.rules(cfg)[0], [])
-        write(self.root / "packages" / "p_models" / "rules" / "fragments" / "other.rules")
+        write(pkg_dir(self.root, "p_models") / "rules" / "fragments" / "other.rules")
         self.assertEqual(self.rules(config({"models": "p_models"}, rules=["other"]))[0], [])
 
     def test_waivers_hide_gaps_and_wildcards_match_prefixes(self):

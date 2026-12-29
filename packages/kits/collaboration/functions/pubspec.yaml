@@ -1,0 +1,22 @@
+name: anyhoo_collaboration_functions
+description: "Cloud Functions logic for collaboration (Dart), accepting an invite and keeping accessIds in sync."
+version: 0.2.1
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+
+dependencies:
+  anyhoo_functions_core:
+    path: ../../../anyhoo_functions_core
+  anyhoo_collaboration_models:
+    path: ../models
+  # A range, not a pin: Cloud Functions apps get their version from firebase_functions.
+  google_cloud_firestore: ">=0.5.3 <1.0.0"
+  shelf: ^1.4.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

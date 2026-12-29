@@ -18,6 +18,10 @@ If a file would be byte-identical in a second app, it belongs in the foundation 
 
 ## Anatomy of a kit: the trio
 
+Each kit has one directory, `packages/kits/<kit>/`, with its members as `models/`, `functions/` and `flutter/` (only the ones it
+has). Package names do not change: `packages/kits/collaboration/models` is `anyhoo_collaboration_models`. New members:
+`./scripts/create_package.sh <package-name> <kit>/<member>`, then list the kit in `tools/kit_check/kits.json`.
+
 A feature is split by *where the code runs*, because Cloud Functions are pure Dart and cannot import Flutter.
 
 | Package | Depends on | Contains |

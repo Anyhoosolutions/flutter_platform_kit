@@ -1,6 +1,7 @@
 # Package classification and layout
 
-Status: draft proposal. Nothing here has been moved yet.
+Status: the kits are moved (`packages/kits/<kit>/{models,functions,flutter}`); foundation, ui and tools are still flat
+under `packages/`. Consumers migrate with `tools/kit_check/kit_paths.py` (see below).
 
 Not every package should follow the feature-kit standard in `feature-kit-anatomy.md`. This doc says which do, which
 do not, and what it would take to group them in directories.
@@ -136,8 +137,9 @@ Consumers use git dependencies with `path: packages/anyhoo_x` and a pinned `ref`
   mapping (a package name to group lookup).
 - Other apps (HazardPlay and siblings) need the same bump.
 
-Mitigation: ship a one-shot script that rewrites `path: packages/anyhoo_x` using a name-to-group map, and run it in
-every consumer when bumping `ref`.
+Mitigation: `python3 tools/kit_check/kit_paths.py rewrite-consumer <pubspec.yaml>...` (run from a checkout of this repo, or
+copy the script) rewrites `path: packages/anyhoo_x` for the kit packages in an app's pubspecs. Run it in the same
+commit that bumps `ref` to a commit with the new layout. It is safe to run twice.
 
 ## Suggested order
 

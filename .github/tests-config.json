@@ -3,7 +3,7 @@
   "flutter_channel": "stable",
   "firebase_project_id": "demo-project-id",
   "flutter_unit_tests": {
-    "packages": ["packages/*", "tools/*"],
+    "packages": ["packages/*", "packages/kits/*/*", "tools/*"],
     "command": "flutter test"
   },
   "patrol_integration_tests": {
