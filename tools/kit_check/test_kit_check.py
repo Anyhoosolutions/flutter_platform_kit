@@ -75,7 +75,7 @@ class KitCheckTest(unittest.TestCase):
         self.assertEqual(self.rules(cfg)[0], ["rules-fragment"])
         write(self.root / "packages" / "anyhoo_firestore_rules" / "fragments" / "auth.rules")
         self.assertEqual(self.rules(cfg)[0], [])
-        write(self.root / "packages" / "p_models" / "rules" / "other.rules")
+        write(self.root / "packages" / "p_models" / "rules" / "fragments" / "other.rules")
         self.assertEqual(self.rules(config({"models": "p_models"}, rules=["other"]))[0], [])
 
     def test_waivers_hide_gaps_and_wildcards_match_prefixes(self):

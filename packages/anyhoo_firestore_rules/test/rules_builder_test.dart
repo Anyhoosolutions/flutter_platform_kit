@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:anyhoo_firestore_rules/anyhoo_firestore_rules.dart';
@@ -78,4 +79,145 @@ void main() {
       expect(out, contains('match /users/{userId}/devices/{installId}'));
     },
   );
+
+  group('fragments from other packages', () {
+    late Directory root;
+
+    /// Writes `<root>/<package>/rules/fragments/<name>.rules` for each entry and a package config listing them.
+    Uri writeWorkspace(Map<String, Map<String, String>> packages, {List<String> extraPackages = const []}) {
+      for (final MapEntry(key: package, value: fragments) in packages.entries) {
+        for (final MapEntry(key: name, value: text) in fragments.entries) {
+          final file = File('${root.path}/$package/rules/fragments/$name.rules')..createSync(recursive: true);
+          file.writeAsStringSync(text);
+        }
+      }
+      final config = File('${root.path}/.dart_tool/package_config.json')..createSync(recursive: true);
+      config.writeAsStringSync(
+        jsonEncode({
+          'configVersion': 2,
+          'packages': [
+            for (final name in [...packages.keys, ...extraPackages])
+              {'name': name, 'rootUri': '../$name', 'packageUri': 'lib/'},
+          ],
+        }),
+      );
+      return config.uri;
+    }
+
+    RulesBuilder builderFor(Uri config) => RulesBuilder.withSources([
+      FragmentSource(package: RulesBuilder.bundledPackage, dir: dir.path),
+      ...RulesBuilder.discoverSources(config),
+    ]);
+
+    setUp(() => root = Directory.systemTemp.createTempSync('workspace'));
+    tearDown(() => root.deleteSync(recursive: true));
+
+    test('includes a fragment that a dependency ships, by its flat name', () {
+      final config = writeWorkspace({
+        'kit_models': {'kit': 'function k() {\n  return a();\n}\n'},
+      });
+      final out = builderFor(config).build('// @include auth\n// @include kit\n', sourceName: 'app.rules');
+      expect(out, contains('// --- begin @include kit ---\nfunction k() {'));
+    });
+
+    test('a fragment can need one from another package', () {
+      final config = writeWorkspace({
+        'kit_models': {'kit': '// Needs: auth\nfunction k() {}\n'},
+      });
+      final builder = builderFor(config);
+      expect(builder.build('// @include auth\n// @include kit\n', sourceName: 'app.rules'), contains('function k()'));
+      expect(
+        () => builder.build('// @include kit\n', sourceName: 'app.rules'),
+        throwsA(isA<RulesBuildException>().having((e) => e.message, 'message', contains('needs "auth"'))),
+      );
+    });
+
+    test('a package without rules/fragments contributes nothing and the unknown error names the providing package', () {
+      final config = writeWorkspace(
+        {
+          'kit_models': {'kit': 'function k() {}\n'},
+        },
+        extraPackages: ['plain_package'],
+      );
+      final builder = builderFor(config);
+      expect(builder.availableFragments, ['auth', 'dep', 'kit']);
+      expect(
+        () => builder.build('// @include nope\n', sourceName: 'app.rules'),
+        throwsA(
+          isA<RulesBuildException>().having((e) => e.message, 'message', contains('auth, dep, kit (kit_models).')),
+        ),
+      );
+    });
+
+    test('the same name in two packages fails and names both, and the qualified form picks one', () {
+      final config = writeWorkspace({
+        'one': {'shared': 'function one() {}\n'},
+        'two': {'shared': 'function two() {}\n'},
+      });
+      final builder = builderFor(config);
+      expect(
+        () => builder.build('// @include shared\n', sourceName: 'app.rules'),
+        throwsA(
+          isA<RulesBuildException>().having(
+            (e) => e.message,
+            'message',
+            allOf(
+              contains('provided by one and two'),
+              contains('// @include one:shared'),
+              contains('// @include two:shared'),
+            ),
+          ),
+        ),
+      );
+      final out = builder.build('// @include two:shared\n', sourceName: 'app.rules');
+      expect(out, contains('function two()'));
+      expect(out, isNot(contains('function one()')));
+      expect(out, contains('// --- begin @include shared ---'));
+    });
+
+    test('a bundled fragment can be qualified with this package name', () {
+      final config = writeWorkspace({
+        'one': {'auth': 'function other() {}\n'},
+      });
+      final builder = builderFor(config);
+      expect(
+        () => builder.build('// @include auth\n', sourceName: 'app.rules'),
+        throwsA(
+          isA<RulesBuildException>().having((e) => e.message, 'message', contains('anyhoo_firestore_rules and one')),
+        ),
+      );
+      expect(
+        builder.build('// @include anyhoo_firestore_rules:auth\n', sourceName: 'app.rules'),
+        contains('function a()'),
+      );
+    });
+
+    test('a qualified name for the wrong package is unknown', () {
+      final config = writeWorkspace({
+        'one': {'x': 'function x() {}\n'},
+      });
+      expect(
+        () => builderFor(config).build('// @include two:x\n', sourceName: 'app.rules'),
+        throwsA(isA<RulesBuildException>().having((e) => e.message, 'message', contains('unknown fragment "two:x"'))),
+      );
+    });
+
+    test('a missing package config is an error that says what to run', () {
+      expect(
+        () => RulesBuilder.discoverSources(Uri.file('${root.path}/nope/package_config.json')),
+        throwsA(isA<RulesBuildException>().having((e) => e.message, 'message', contains('dart pub get'))),
+      );
+    });
+
+    test('the output for an app that uses only bundled fragments does not change', () async {
+      final config = writeWorkspace({
+        'kit_models': {'kit': 'function k() {}\n'},
+      });
+      const source = 'service {\n  // @include auth\n}\n';
+      expect(
+        builderFor(config).build(source, sourceName: 'app.rules'),
+        RulesBuilder(fragmentsDir: dir.path).build(source, sourceName: 'app.rules'),
+      );
+    });
+  });
 }
