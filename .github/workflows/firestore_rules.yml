@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - "packages/anyhoo_firestore_rules/**"
+      - "packages/*/rules/fragments/**"
+      - "packages/*/rules-tests/**"
       - "example_app/rules/**"
       - "example_app/firestore.rules"
       - ".github/workflows/firestore_rules.yml"

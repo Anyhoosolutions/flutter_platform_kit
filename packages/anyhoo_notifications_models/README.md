@@ -23,3 +23,10 @@ The plan is in `docs/plans/anyhoo_notifications.md`.
 - `NotificationPayload` has no route names. The app maps `type` and `data` to navigation.
 - Tokens are personal data. Delete the device document on sign-out and on account deletion.
 - Generated files are committed. After changing a model run `dart run build_runner build` in this folder.
+
+## Rules fragment
+
+`rules/fragments/notifications.rules` is the Firestore rules fragment for this kit. It needs `auth` from
+`anyhoo_firestore_rules`. Include it in the app's `rules/app.rules` with `// @include notifications` and run
+`dart run anyhoo_firestore_rules:build`. Its emulator tests are in `rules-tests/`; run them with `npm test` in
+`packages/anyhoo_firestore_rules`.

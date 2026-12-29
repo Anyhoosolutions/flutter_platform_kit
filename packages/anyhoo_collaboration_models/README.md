@@ -25,3 +25,10 @@ Part of a stack: this package, then `anyhoo_collaboration_functions` (Cloud Func
 - `CollaborationSettings.fromJson` also reads the old ClubStack field name `isShared`; it always writes `isCollaborative`.
 - Generated files are committed. After changing a model run `dart run build_runner build` in this folder.
   `build.yaml` sets `explicit_to_json: true`, which the nested `PreviewData` needs.
+
+## Rules fragment
+
+`rules/fragments/collaboration.rules` is the Firestore rules fragment for this kit. It needs `auth` and `access_ids` from
+`anyhoo_firestore_rules`. Include it in the app's `rules/app.rules` with `// @include collaboration` and run
+`dart run anyhoo_firestore_rules:build`. Its emulator tests are in `rules-tests/`; run them with `npm test` in
+`packages/anyhoo_firestore_rules`.

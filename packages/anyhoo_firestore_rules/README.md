@@ -82,8 +82,12 @@ only a sibling app depends on. That is harmless, since nothing is included witho
 |---|---|---|
 | `auth` | | `isAuthenticated()`, `isOwner(userId)` |
 | `access_ids` | `auth` | `hasAccess(doc)` (the signed-in user is in `doc.data.accessIds`), `accessIdsUnchanged()` |
-| `collaboration` | `auth`, `access_ids` | `canManageCollaboration(ownerId)`, `collaborationRolesUnchanged()`, `grantedByUnchanged()`, and the `inviteCodes` and `inviteAcceptances` match blocks |
-| `notifications` | `auth` | `validDeviceRegistration(data, installId)`, `validNotificationPreferences(data)`, and the `users/{userId}/devices/{installId}` and `users/{userId}/settings/notifications` match blocks |
+| `collaboration` (in `anyhoo_collaboration_models`) | `auth`, `access_ids` | `canManageCollaboration(ownerId)`, `collaborationRolesUnchanged()`, `grantedByUnchanged()`, and the `inviteCodes` and `inviteAcceptances` match blocks |
+| `notifications` (in `anyhoo_notifications_models`) | `auth` | `validDeviceRegistration(data, installId)`, `validNotificationPreferences(data)`, and the `users/{userId}/devices/{installId}` and `users/{userId}/settings/notifications` match blocks |
+
+`auth` and `access_ids` are bundled with this package. `collaboration` and `notifications` ship with their kits, so the app
+needs that package resolved (it normally is, through the kit). `dart run anyhoo_firestore_rules:build --list` shows what
+the app can include.
 
 Fragments mostly hold *functions*. Firestore allows a request when any matching rule allows it, so a shared `match`
 block can widen access by accident. Only `collaboration` and `notifications` have `match` blocks, and an app opts in by including them. Rules
@@ -105,11 +109,14 @@ Fail the build when someone edits `rules/app.rules` without regenerating:
 
 ## Tests
 
-The fragments are tested here once, not in every app: `npm test` in this package builds a fixture that includes every
-fragment and runs vitest against the Firestore emulator (needs `firebase-tools`, Java and Dart). `dart test` covers the
+The fragments are tested once, not in every app: `npm test` in this package builds a fixture that includes every
+fragment and runs vitest against the Firestore emulator (needs `firebase-tools` on Java 25 or newer, and Dart). The
+tests for `auth` and `access_ids` are in `rules-tests/tests/`. A kit's own fragment tests live in that kit, under
+`rules-tests/`, and use this package's `rules-tests/helpers.js` and fixture. `dart test` covers the
 build step. App tests keep covering the app's own collections.
 
 ## Adding or changing a fragment
 
-Change `fragments/<name>.rules`, add a test in `rules-tests/tests/`, and explain in the PR what changes for apps that
+Change the fragment (`fragments/<name>.rules` here, or `rules/fragments/<name>.rules` in the kit that owns it), add a test
+(`rules-tests/tests/` here, or `rules-tests/` in the kit), and explain in the PR what changes for apps that
 include it. Do not change what a helper allows without saying so: a mistake here can open data in every app.

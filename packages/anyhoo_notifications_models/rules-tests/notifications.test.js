@@ -1,7 +1,7 @@
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { Timestamp } from "firebase/firestore";
 import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
-import { createEnv, seed } from "../helpers.js";
+import { createEnv, seed } from "../../anyhoo_firestore_rules/rules-tests/helpers.js";
 
 let env;
 beforeAll(async () => (env = await createEnv()));
