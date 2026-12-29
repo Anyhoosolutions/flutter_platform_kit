@@ -45,5 +45,26 @@ final features = <AnyhooFeature>[
 ];
 ```
 
-The app's repository providers must supply a `PublicProfileRepository`, and a `FirestoreService` unless `fake`.
+The app's repository providers must supply a `PublicProfileRepository`, and a `FirestoreService` unless `fake` or the
+repositories are given (below).
 To open a page in-app, push the app's feature route: `FeatureRoutePage(Uri(path: '/share'), extra: document)`.
+
+Optional parameters:
+
+| Parameter | What it does |
+|---|---|
+| `fake` | Keeps everything in memory, for the fake environment, widgetbook and tests. |
+| `inviteCodeRepositoryOf`, `collaborativeDocumentRepositoryOf` | Use these repositories instead of the Firestore ones or the in-memory ones. They get a `BuildContext` below the app's own repository providers, so an app whose repository bundle already has them reads them from there. For an app whose fake data is tied to its own fake documents. |
+| `inviteLinksOf` | Builds the `InviteLinkBuilder` the cubits use instead of `inviteLinks`, for example with another base URL in the fake environment. The route path still comes from `inviteLinks`. |
+| `profileOf` | Maps the app's user to a `PublicProfile`. With it, the accept-invite route publishes the joiner's profile when they accept, so the owner can see who joined. Without it nothing is published. |
+
+```dart
+CollaborationFeature<User>(
+  inviteLinks: const InviteLinkBuilder(baseUrl: String.fromEnvironment('INVITE_BASE_URL')),
+  sharePage: ...,
+  acceptInvitePage: ...,
+  inviteCodeRepositoryOf: (context) => context.read<AppRepositories>().inviteCodeRepository,
+  collaborativeDocumentRepositoryOf: (context) => context.read<AppRepositories>().collaborativeDocumentRepository,
+  profileOf: (user) => PublicProfile(id: user.id, displayName: user.name, photoUrl: user.photoUrl),
+);
+```

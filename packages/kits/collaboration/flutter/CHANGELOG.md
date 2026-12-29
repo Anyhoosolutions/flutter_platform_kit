@@ -1,3 +1,10 @@
+## 0.2.1
+
+`CollaborationFeature` takes optional `inviteCodeRepositoryOf`, `collaborativeDocumentRepositoryOf` and `inviteLinksOf`
+(use the app's own repositories and invite links instead of the Firestore or in-memory ones) and `profileOf` (the
+accept-invite route publishes the joiner's public profile). Nothing changes for apps that do not pass them, except that
+the invite link builder is now created with `create` instead of `.value`.
+
 ## 0.2.0
 
 Breaking, see the README: `getLink(document, role, {action, profile})`, sharing is turned on every time and awaited, the

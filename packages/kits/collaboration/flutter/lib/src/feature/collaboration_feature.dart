@@ -19,7 +19,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 ///
 /// [AppUser] is the app's user type, the same one its `AnyhooAuthCubit` has.
 ///
-/// The app's repository providers must supply a [PublicProfileRepository], and a [FirestoreService] unless [fake].
+/// The app's repository providers must supply a [PublicProfileRepository], and a [FirestoreService] unless [fake] or
+/// the repositories are given with [inviteCodeRepositoryOf] and [collaborativeDocumentRepositoryOf].
 ///
 /// The pages are the app's, because they use its strings and router. [sharePage] shows a share sheet and reads
 /// [CollaborationCubit]; [acceptInvitePage] reads [AcceptInviteCodeCubit], which already has the code loading.
@@ -29,6 +30,10 @@ class CollaborationFeature<AppUser extends AnyhooUser> extends AnyhooFeature {
     required this.sharePage,
     required this.acceptInvitePage,
     this.fake = false,
+    this.inviteCodeRepositoryOf,
+    this.collaborativeDocumentRepositoryOf,
+    this.inviteLinksOf,
+    this.profileOf,
   });
 
   /// Its `acceptInvitePath` is also the path of the accept-invite page.
@@ -42,21 +47,38 @@ class CollaborationFeature<AppUser extends AnyhooUser> extends AnyhooFeature {
   /// Keeps everything in memory, for the fake environment, widgetbook and tests.
   final bool fake;
 
+  /// Use these repositories instead of the Firestore ones, or the in-memory ones when [fake]. [context] is below the
+  /// app's own repository providers, so an app whose repository bundle already has them reads them from there. An app
+  /// whose fake data is tied to its own fake documents needs this, because the in-memory ones know nothing of it.
+  final InviteCodeRepository Function(BuildContext context)? inviteCodeRepositoryOf;
+  final CollaborativeDocumentRepository Function(BuildContext context)? collaborativeDocumentRepositoryOf;
+
+  /// Builds the [InviteLinkBuilder] the cubits use, instead of [inviteLinks]. For an app whose fake environment has
+  /// another base URL. The route path still comes from [inviteLinks].
+  final InviteLinkBuilder Function(BuildContext context)? inviteLinksOf;
+
+  /// The person's public profile (name and photo) from the app's user. With it, the accept-invite route publishes the
+  /// joiner's profile when they accept, so the owner can see who joined. Without it, nothing is published.
+  final PublicProfile Function(AppUser user)? profileOf;
+
   // Kept here so the fake data survives a sign-out, which rebuilds the providers.
   late final _fakeInviteCodes = InMemoryInviteCodeRepository();
   late final _fakeDocuments = InMemoryCollaborativeDocumentRepository();
 
   @override
   List<RepositoryProvider<dynamic>> repositories() => [
-    RepositoryProvider<InviteLinkBuilder>.value(value: inviteLinks),
+    RepositoryProvider<InviteLinkBuilder>(create: (context) => inviteLinksOf?.call(context) ?? inviteLinks),
     RepositoryProvider<InviteCodeRepository>(
       create: (context) =>
-          fake ? _fakeInviteCodes : FirestoreInviteCodeRepository(firestoreService: context.read<FirestoreService>()),
+          inviteCodeRepositoryOf?.call(context) ??
+          (fake ? _fakeInviteCodes : FirestoreInviteCodeRepository(firestoreService: context.read<FirestoreService>())),
     ),
     RepositoryProvider<CollaborativeDocumentRepository>(
-      create: (context) => fake
-          ? _fakeDocuments
-          : FirestoreCollaborativeDocumentRepository(firestoreService: context.read<FirestoreService>()),
+      create: (context) =>
+          collaborativeDocumentRepositoryOf?.call(context) ??
+          (fake
+              ? _fakeDocuments
+              : FirestoreCollaborativeDocumentRepository(firestoreService: context.read<FirestoreService>())),
     ),
   ];
 
@@ -83,12 +105,16 @@ class CollaborationFeature<AppUser extends AnyhooUser> extends AnyhooFeature {
       builder: (context, parameters, _) => BlocProvider<AcceptInviteCodeCubit>(
         // A new code is a new cubit, also when the page widget is reused.
         key: ValueKey(parameters['code']),
-        create: (context) => AcceptInviteCodeCubit(
-          inviteCodeRepository: context.read<InviteCodeRepository>(),
+        create: (context) {
           // The app's auth guard keeps signed-out visitors away from this page.
-          currentUserId: context.read<AnyhooAuthCubit<AppUser>>().state.user!.id,
-          publicProfiles: context.read<PublicProfileRepository>(),
-        )..getCode(parameters['code']!),
+          final user = context.read<AnyhooAuthCubit<AppUser>>().state.user!;
+          return AcceptInviteCodeCubit(
+            inviteCodeRepository: context.read<InviteCodeRepository>(),
+            currentUserId: user.id,
+            publicProfiles: context.read<PublicProfileRepository>(),
+            currentProfile: profileOf?.call(user),
+          )..getCode(parameters['code']!);
+        },
         child: Builder(builder: acceptInvitePage),
       ),
     ),
