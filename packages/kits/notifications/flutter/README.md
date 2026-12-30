@@ -62,6 +62,56 @@ BlocProvider(
 The master switch asks for permission the first time it is turned on. After a refusal the section shows the message and
 a button to the system settings; call `cubit.refreshPermission()` when the app resumes, so a grant made there is picked up.
 
+## As a feature
+
+`NotificationsFeature` does the set-up above in one place, so the app does not write it: it sets up the service once with
+the channels, keeps this install registered for whoever is signed in (including a person who signs in later, and
+unregistering on sign-out), forwards taps, and provides `PushNotifications` (the service, the preferences, the registrar)
+to the app. It never asks for permission. Where push is not set up (`fake`, web, desktop) nothing real starts. See the
+Features section of `anyhoo_app_shell`'s README for the shell side.
+
+```dart
+// main(), after Firebase has started and before runApp
+registerNotificationBackgroundHandler();
+
+final features = <AnyhooFeature>[
+  NotificationsFeature<User>(
+    channels: appNotificationChannels,
+    categories: appNotificationCategories,
+    openSettings: openAppSettings, // permission_handler
+    appVersion: const AppVersion().version, // the version the About page shows
+    onTap: (payload) => navigator.onTap(payload), // the app's router opens the page in payload.data['path']
+    fake: useFake,
+  ),
+];
+```
+
+The app's repository providers must supply a `FirestoreService`, unless `fake` or the repositories are given.
+`registerNotificationBackgroundHandler` has to be called in `main` and cannot be part of the feature: Firebase wants it
+before the shell builds its providers.
+
+The settings card is a widget in the kit. Put it in the app's settings page:
+
+```dart
+NotificationSettings<User>(
+  strings: NotificationSettingsStrings(title: t.title, masterLabel: t.masterLabel, ...),
+  categoryLabel: (category) => labelFor(category.id),
+)
+```
+
+It makes and loads the cubit for the signed-in user, picks up a permission granted in the system settings when the app
+comes back, and is hidden where push is not set up.
+
+| Parameter | What it does |
+|---|---|
+| `channels`, `categories` | The Android channels and the events the app can notify about. |
+| `openSettings` | `permission_handler`'s `openAppSettings`, for the button to the system settings. Needed unless `fake`. |
+| `appVersion` | The version written to the device registration, such as `const AppVersion().version`: the same one the About page and the min-version gate show. |
+| `onTap` | A tapped notification, including the one that cold-started the app. The app maps it to a route. |
+| `fake` | Keeps everything in memory and starts nothing, for the fake environment, widgetbook and tests. |
+| `supported` | Whether this platform has push set up. Android and iOS by default. |
+| `service`, `deviceRegistrations`, `preferences` | Use these instead of the Firebase and Firestore ones, for tests. |
+
 ## Rules to follow
 
 - **Do not ask for permission on start.** iOS only prompts once. Call `requestPermission()` after the user has seen why
