@@ -36,7 +36,7 @@ class NotificationsFeature<AppUser extends AnyhooUser> extends AnyhooFeature {
     required this.channels,
     required this.categories,
     this.openSettings,
-    this.appVersion,
+    required this.appVersion,
     this.onTap,
     this.fake = false,
     bool? supported,
@@ -60,9 +60,9 @@ class NotificationsFeature<AppUser extends AnyhooUser> extends AnyhooFeature {
   /// `openAppSettings`. The package has no `permission_handler` dependency.
   final Future<bool> Function()? openSettings;
 
-  /// The version written to the device registration. Defaults to `AppVersion().version`, the same version the About page
-  /// and the min-version gate show, which `anyhoo_deploy` sets with `--dart-define`.
-  final String? appVersion;
+  /// The version written to the device registration, such as `const AppVersion().version`: the same version the About
+  /// page and the min-version gate show, which `anyhoo_deploy` sets with `--dart-define`.
+  final String appVersion;
 
   /// The user tapped a notification. Includes the one that cold-started the app, which waits here for the first listener.
   final void Function(NotificationPayload payload)? onTap;
@@ -133,7 +133,7 @@ class NotificationsFeature<AppUser extends AnyhooUser> extends AnyhooFeature {
       service: push.service,
       repository: push.deviceRegistrations,
       installIds: InstallIdStore(),
-      appVersion: appVersion ?? const AppVersion().version,
+      appVersion: appVersion,
       platform: defaultTargetPlatform == TargetPlatform.iOS ? DevicePlatform.ios : DevicePlatform.android,
       locale: () => PlatformDispatcher.instance.locale.toLanguageTag(),
     );

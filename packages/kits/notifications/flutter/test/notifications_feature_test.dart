@@ -99,7 +99,12 @@ void main() {
 
   group('NotificationsFeature', () {
     testWidgets('fake provides fake notifications and starts nothing', (tester) async {
-      final feature = NotificationsFeature<_User>(channels: _channels, categories: const [_updates], fake: true);
+      final feature = NotificationsFeature<_User>(
+        channels: _channels,
+        categories: const [_updates],
+        appVersion: 'dev',
+        fake: true,
+      );
       late PushNotifications push;
 
       await tester.pumpWidget(
@@ -202,17 +207,28 @@ void main() {
 
     test('asks for openSettings when push is set up, unless it is fake or given a service', () {
       expect(
-        () => NotificationsFeature<_User>(channels: _channels, categories: const [_updates], supported: true),
+        () => NotificationsFeature<_User>(
+          channels: _channels,
+          categories: const [_updates],
+          appVersion: 'dev',
+          supported: true,
+        ),
         throwsAssertionError,
       );
       expect(
-        () => NotificationsFeature<_User>(channels: _channels, categories: const [_updates], fake: true),
+        () => NotificationsFeature<_User>(
+          channels: _channels,
+          categories: const [_updates],
+          appVersion: 'dev',
+          fake: true,
+        ),
         returnsNormally,
       );
       expect(
         () => NotificationsFeature<_User>(
           channels: _channels,
           categories: const [_updates],
+          appVersion: 'dev',
           supported: true,
           openSettings: () async => true,
         ),
@@ -220,28 +236,13 @@ void main() {
       );
     });
 
-    testWidgets('writes the deploy-stamped app version unless it is given another', (tester) async {
-      final service = _CountingService(status: NotificationPermissionStatus.granted);
-      final devices = InMemoryDeviceRegistrationRepository();
+    test('has no pages', () {
       final feature = NotificationsFeature<_User>(
         channels: _channels,
         categories: const [_updates],
-        supported: true,
-        service: service,
-        deviceRegistrations: devices,
-        preferences: InMemoryNotificationPreferencesRepository(),
+        appVersion: 'dev',
+        fake: true,
       );
-
-      await tester.pumpWidget(shell(feature, _AuthCubit(user: _User('u1'))));
-      await settle(tester);
-
-      final installId = (await tester.runAsync(() => InstallIdStore().getOrCreate()))!;
-      final saved = await tester.runAsync(() => devices.get('u1', installId));
-      expect(saved?.appVersion, const AppVersion().version);
-    });
-
-    test('has no pages', () {
-      final feature = NotificationsFeature<_User>(channels: _channels, categories: const [_updates], fake: true);
 
       expect(feature.routes(), isEmpty);
     });
@@ -249,7 +250,12 @@ void main() {
 
   group('NotificationSettings', () {
     testWidgets('is hidden where push is not set up', (tester) async {
-      final feature = NotificationsFeature<_User>(channels: _channels, categories: const [_updates], fake: true);
+      final feature = NotificationsFeature<_User>(
+        channels: _channels,
+        categories: const [_updates],
+        appVersion: 'dev',
+        fake: true,
+      );
 
       await tester.pumpWidget(
         shell(
