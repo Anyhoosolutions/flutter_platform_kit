@@ -39,6 +39,34 @@ final results = await client.saveAll(contents.requests);
   not stop the rest.
 - `SharedMediaFile` and `SharedMediaType` are re-exported, so an app does not need `receive_sharing_intent` itself.
 
+## As a feature
+
+`SharingFeature` wraps the app in the `ShareIntentListener` and provides the `SharedContentClient` in one place, so the
+app does not write them. See the Features section of `anyhoo_app_shell`'s README for the shell side.
+
+```dart
+final features = <AnyhooFeature>[
+  SharingFeature<KaiselRouterConfig<AppRoute>>(
+    onShared: (router, files) => showSharedPost(router, files), // the app shows its page for the share
+    idToken: () async => FirebaseAuth.instance.currentUser?.getIdToken(),
+    emulatorProjectId: 'demo-myapp',
+    emulatorPort: 5001,
+  ),
+];
+```
+
+The page is the app's, because it uses the app's strings. It reads the client with `context.read<SharedContentClient>()`
+and calls `save`. The type argument is the app's router config, so `onShared` gets it without a cast.
+
+| Parameter | What it does |
+|---|---|
+| `onShared` | Called with the router and the shared items, whether the app was closed or running. The same share twice within two seconds is reported once. |
+| `idToken` | The signed-in user's Firebase ID token, which the function checks. The package has no `firebase_auth` dependency. |
+| `emulatorProjectId`, `emulatorPort` | The Functions emulator, used when `useEmulator` is on. |
+| `useEmulator`, `deployedUrl` | Where the function is. They default to the `--dart-define`s `USE_FIREBASE_EMULATOR` and `PARSE_AND_SAVE_SHARED_CONTENT_URL`. A deployed build without the URL still starts: every save answers with a message naming the missing setting (status code 0). |
+| `functionName` | `parse-and-save-shared-content` by default. |
+| `clientOf`, `source` | Use another client, or another source of shares, for tests. |
+
 ## Native setup
 
 `receive_sharing_intent` needs this in each app. See its README for the details.
