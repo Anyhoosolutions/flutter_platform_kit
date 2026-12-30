@@ -77,7 +77,7 @@ generator.
 ## Registration seam: how an app uses a kit
 
 Status: both sides are implemented for the collaboration kit: `AnyhooFeature` on the Flutter side and exported handlers
-on the functions side. No app has adopted `AnyhooFeature` yet. Examples are from `glimpseandnudge`, the one app that
+on the functions side. The address search kit also has an `AnyhooFeature` (`AddressSearchFeature`, repositories only). No app has adopted `AnyhooFeature` yet. Examples are from `glimpseandnudge`, the one app that
 already uses the collaboration kit.
 
 ### Flutter side
