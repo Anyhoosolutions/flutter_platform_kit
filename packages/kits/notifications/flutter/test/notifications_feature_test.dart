@@ -89,7 +89,7 @@ void main() {
   }) => NotificationsFeature<_User>(
     channels: _channels,
     categories: const [_updates],
-    appVersion: () async => '1.2.3',
+    appVersion: '1.2.3',
     onTap: onTap,
     supported: true,
     service: service,
@@ -200,10 +200,14 @@ void main() {
       expect(taps, [payload]);
     });
 
-    test('asks for openSettings and appVersion when push is set up, unless it is fake or given a service', () {
+    test('asks for openSettings when push is set up, unless it is fake or given a service', () {
       expect(
         () => NotificationsFeature<_User>(channels: _channels, categories: const [_updates], supported: true),
         throwsAssertionError,
+      );
+      expect(
+        () => NotificationsFeature<_User>(channels: _channels, categories: const [_updates], fake: true),
+        returnsNormally,
       );
       expect(
         () => NotificationsFeature<_User>(
@@ -212,12 +216,28 @@ void main() {
           supported: true,
           openSettings: () async => true,
         ),
-        throwsAssertionError,
-      );
-      expect(
-        () => NotificationsFeature<_User>(channels: _channels, categories: const [_updates], fake: true),
         returnsNormally,
       );
+    });
+
+    testWidgets('writes the deploy-stamped app version unless it is given another', (tester) async {
+      final service = _CountingService(status: NotificationPermissionStatus.granted);
+      final devices = InMemoryDeviceRegistrationRepository();
+      final feature = NotificationsFeature<_User>(
+        channels: _channels,
+        categories: const [_updates],
+        supported: true,
+        service: service,
+        deviceRegistrations: devices,
+        preferences: InMemoryNotificationPreferencesRepository(),
+      );
+
+      await tester.pumpWidget(shell(feature, _AuthCubit(user: _User('u1'))));
+      await settle(tester);
+
+      final installId = (await tester.runAsync(() => InstallIdStore().getOrCreate()))!;
+      final saved = await tester.runAsync(() => devices.get('u1', installId));
+      expect(saved?.appVersion, const AppVersion().version);
     });
 
     test('has no pages', () {

@@ -48,10 +48,6 @@ class NotificationsFeature<AppUser extends AnyhooUser> extends AnyhooFeature {
          fake || !(supported ?? PushNotifications.supported) || (service != null || openSettings != null),
          'NotificationsFeature needs openSettings (permission_handler\'s openAppSettings), unless it is fake or given a '
          'service.',
-       ),
-       assert(
-         fake || !(supported ?? PushNotifications.supported) || appVersion != null,
-         'NotificationsFeature needs appVersion, unless it is fake. It is written to the device registration.',
        );
 
   /// The Android channels, one for each category that names one. Android cannot change a channel after it is created.
@@ -64,8 +60,9 @@ class NotificationsFeature<AppUser extends AnyhooUser> extends AnyhooFeature {
   /// `openAppSettings`. The package has no `permission_handler` dependency.
   final Future<bool> Function()? openSettings;
 
-  /// The app's version, such as `PackageInfo.fromPlatform()` gives, written to the device registration.
-  final Future<String> Function()? appVersion;
+  /// The version written to the device registration. Defaults to `AppVersion().version`, the same version the About page
+  /// and the min-version gate show, which `anyhoo_deploy` sets with `--dart-define`.
+  final String? appVersion;
 
   /// The user tapped a notification. Includes the one that cold-started the app, which waits here for the first listener.
   final void Function(NotificationPayload payload)? onTap;
@@ -132,12 +129,11 @@ class NotificationsFeature<AppUser extends AnyhooUser> extends AnyhooFeature {
     final onTap = this.onTap;
     if (onTap != null) push.service.onTap.listen(onTap);
 
-    final version = await appVersion?.call() ?? '';
     final registrar = NotificationRegistrar(
       service: push.service,
       repository: push.deviceRegistrations,
       installIds: InstallIdStore(),
-      appVersion: version,
+      appVersion: appVersion ?? const AppVersion().version,
       platform: defaultTargetPlatform == TargetPlatform.iOS ? DevicePlatform.ios : DevicePlatform.android,
       locale: () => PlatformDispatcher.instance.locale.toLanguageTag(),
     );

@@ -79,7 +79,6 @@ final features = <AnyhooFeature>[
     channels: appNotificationChannels,
     categories: appNotificationCategories,
     openSettings: openAppSettings, // permission_handler
-    appVersion: () async => (await PackageInfo.fromPlatform()).version,
     onTap: (payload) => navigator.onTap(payload), // the app's router opens the page in payload.data['path']
     fake: useFake,
   ),
@@ -106,7 +105,7 @@ comes back, and is hidden where push is not set up.
 |---|---|
 | `channels`, `categories` | The Android channels and the events the app can notify about. |
 | `openSettings` | `permission_handler`'s `openAppSettings`, for the button to the system settings. Needed unless `fake`. |
-| `appVersion` | The app version, written to the device registration. Needed unless `fake`. |
+| `appVersion` | The version written to the device registration. Defaults to `AppVersion().version`, the same version the About page and the min-version gate show. |
 | `onTap` | A tapped notification, including the one that cold-started the app. The app maps it to a route. |
 | `fake` | Keeps everything in memory and starts nothing, for the fake environment, widgetbook and tests. |
 | `supported` | Whether this platform has push set up. Android and iOS by default. |
