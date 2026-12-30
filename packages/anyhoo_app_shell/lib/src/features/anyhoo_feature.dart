@@ -58,6 +58,18 @@ abstract class AnyhooFeature {
   List<BlocProvider<dynamic>> blocs(AnyhooAuthCubit<dynamic> authCubit) => const [];
 
   List<FeatureRoute> routes() => const [];
+
+  /// Wraps the whole app, outside the providers, so it is not rebuilt when the signed-in user changes. For things that
+  /// listen for the whole life of the app and need the router, such as the share-intent listener. [router] is what the
+  /// app's `routerBuilder` returned. The first feature in the list is the outermost, and the app's own
+  /// `AppShellSpec.wrapApp` wraps them all.
+  Widget wrapApp(BuildContext context, RouterConfig<Object> router, Widget app) => app;
+
+  /// Wraps what is below the providers, around the `MaterialApp`, so [context] can read the repositories and cubits of
+  /// the app and of every feature. For things that must start when the app has them: return a widget that starts them in
+  /// `initState`. Rebuilt for every signed-in user, like the providers, so a feature that must start only once keeps
+  /// track of that itself. The first feature in the list is the outermost.
+  Widget wrapBelowProviders(BuildContext context, Widget child) => child;
 }
 
 /// The page found for a location.

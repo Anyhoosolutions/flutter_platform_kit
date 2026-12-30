@@ -76,6 +76,50 @@ class _Feature extends AnyhooFeature {
   ];
 }
 
+/// Uses both hooks, and writes to [events] so a test can see what the shell did.
+class _HookFeature extends AnyhooFeature {
+  _HookFeature(this.events, {this.name = 'hook'});
+
+  final List<String> events;
+  final String name;
+
+  @override
+  Widget wrapApp(BuildContext context, RouterConfig<Object> router, Widget app) {
+    events.add('$name wrapApp router=${router.runtimeType}');
+    return KeyedSubtree(key: Key('$name wrapApp'), child: app);
+  }
+
+  @override
+  Widget wrapBelowProviders(BuildContext context, Widget child) {
+    // Everything the providers give is readable here.
+    context.read<_PerUserThing>();
+    context.read<AnyhooAuthCubit<_User>>();
+    return _Starter(events: events, name: name, child: child);
+  }
+}
+
+class _Starter extends StatefulWidget {
+  const _Starter({required this.events, required this.name, required this.child});
+
+  final List<String> events;
+  final String name;
+  final Widget child;
+
+  @override
+  State<_Starter> createState() => _StarterState();
+}
+
+class _StarterState extends State<_Starter> {
+  @override
+  void initState() {
+    super.initState();
+    widget.events.add('${widget.name} started');
+  }
+
+  @override
+  Widget build(BuildContext context) => KeyedSubtree(key: Key('${widget.name} below'), child: widget.child);
+}
+
 /// The smallest router there is: one page, built from [pageBuilder].
 class _TestRouter extends RouterConfig<Object> {
   _TestRouter(WidgetBuilder pageBuilder)
@@ -342,5 +386,66 @@ void main() {
 
     expect(app().theme!.colorScheme.primary, isNot(navy));
     expect(app().themeMode, ThemeMode.dark);
+  });
+
+  group('feature hooks', () {
+    testWidgets(
+      'wrapApp wraps outside the providers, inside the app\'s own wrapper, and is kept across sign-in changes',
+      (tester) async {
+        await tester.pumpWidget(buildShell(features: [_HookFeature(events)]));
+        await tester.pumpAndSettle();
+        final before = tester.element(find.byKey(const Key('hook wrapApp')));
+
+        await signIn(tester);
+        await tester.pumpAndSettle();
+
+        expect(events.where((e) => e.startsWith('hook wrapApp router=_TestRouter')), isNotEmpty);
+        expect(
+          find.descendant(of: find.byKey(const Key('wrapper')), matching: find.byKey(const Key('hook wrapApp'))),
+          findsOneWidget,
+        );
+        expect(tester.element(find.byKey(const Key('hook wrapApp'))), same(before));
+      },
+    );
+
+    testWidgets('the first feature is the outermost', (tester) async {
+      await tester.pumpWidget(
+        buildShell(
+          features: [
+            _HookFeature(events, name: 'first'),
+            _HookFeature(events, name: 'second'),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(of: find.byKey(const Key('first wrapApp')), matching: find.byKey(const Key('second wrapApp'))),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: find.byKey(const Key('first below')), matching: find.byKey(const Key('second below'))),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('wrapBelowProviders can read the providers, and starts again for each signed-in user', (tester) async {
+      await tester.pumpWidget(buildShell(features: [_HookFeature(events)]));
+      await tester.pumpAndSettle();
+      expect(events.where((e) => e == 'hook started'), hasLength(1));
+
+      await signIn(tester);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(events.where((e) => e == 'hook started').length, greaterThan(1));
+    });
+
+    testWidgets('a feature that does not use the hooks changes nothing', (tester) async {
+      await tester.pumpWidget(buildShell(features: [_Feature()]));
+      await tester.pumpAndSettle();
+
+      expect(find.text('user: nobody'), findsOneWidget);
+    });
   });
 }

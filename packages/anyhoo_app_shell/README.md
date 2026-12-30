@@ -117,6 +117,13 @@ FeatureRoutePage(:final uri, :final extra) => features.match(uri)!.build(context
 
 Signed-out redirects and onboarding guards stay as they are: they work on locations.
 
+A feature can also wrap the app, with two hooks. Both have no effect unless a feature overrides them.
+
+| Hook | Where | For |
+|---|---|---|
+| `wrapApp(context, router, app)` | Outside the providers, so it is not rebuilt when the signed-in user changes. The first feature is the outermost, and `AppShellSpec.wrapApp` goes around them all. | Listening for the whole life of the app, with the router, such as the share-intent listener. |
+| `wrapBelowProviders(context, child)` | Below the providers, around the `MaterialApp`, so `context.read` finds the app's and every feature's repositories and cubits. Rebuilt for every signed-in user, like the providers, so a feature that must start only once keeps track of that itself. | Starting something when the app has its providers: return a widget that does it in `initState`. |
+
 ## What is not in here (on purpose)
 
 - **The router, codec and routes.** Pass in the whole router with `routerBuilder`.
