@@ -1,6 +1,6 @@
 name: anyhoo_notifications
 description: "Push notifications with FCM: permission, device registration, message streams and a background handler. Settings UI and routing stay in the app."
-version: 0.2.0
+version: 0.3.0
 publish_to: none
 resolution: workspace
 

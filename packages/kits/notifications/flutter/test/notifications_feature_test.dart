@@ -64,7 +64,7 @@ void main() {
     await tester.pump();
   }
 
-  /// What the shell does with a feature: repositories first, then cubits below them.
+  /// What the shell does with a feature: its repositories, then the app's cubits, then its wrapper below them.
   Widget shell(AnyhooFeature feature, _AuthCubit auth, {Object? key, Widget child = const SizedBox()}) {
     return MultiRepositoryProvider(
       key: ValueKey(key),
@@ -74,9 +74,14 @@ void main() {
           BlocProvider<AnyhooAuthCubit<_User>>.value(value: auth),
           ...feature.blocs(auth),
         ],
-        child: MaterialApp(
-          theme: AnyhooTheme.light(),
-          home: Scaffold(body: child),
+        child: Builder(
+          builder: (context) => feature.wrapBelowProviders(
+            context,
+            MaterialApp(
+              theme: AnyhooTheme.light(),
+              home: Scaffold(body: child),
+            ),
+          ),
         ),
       ),
     );

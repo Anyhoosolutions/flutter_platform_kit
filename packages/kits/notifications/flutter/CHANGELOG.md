@@ -1,3 +1,7 @@
+## 0.3.0
+
+`NotificationsFeature` starts with the shell's new `wrapBelowProviders` hook, not with a `lazy: false` cubit. `NotificationsStarter`, which only existed for that, is removed. Needs `anyhoo_app_shell` 0.0.4.
+
 ## 0.2.0
 
 New `NotificationsFeature`: the notifications kit as one entry in an app's feature list. It sets up the

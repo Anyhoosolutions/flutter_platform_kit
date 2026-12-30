@@ -105,15 +105,8 @@ class NotificationsFeature<AppUser extends AnyhooUser> extends AnyhooFeature {
   List<RepositoryProvider<dynamic>> repositories() => [RepositoryProvider<PushNotifications>(create: _pushFor)];
 
   @override
-  List<BlocProvider<dynamic>> blocs(AnyhooAuthCubit<dynamic> authCubit) => [
-    BlocProvider<NotificationsStarter>(
-      lazy: false,
-      create: (context) {
-        _start(_pushFor(context), authCubit);
-        return NotificationsStarter();
-      },
-    ),
-  ];
+  Widget wrapBelowProviders(BuildContext context, Widget child) =>
+      _NotificationsStarter<AppUser>(feature: this, child: child);
 
   /// Runs once for the app, however often the shell rebuilds its providers.
   void _start(PushNotifications push, AnyhooAuthCubit<dynamic> authCubit) {
@@ -145,8 +138,25 @@ class NotificationsFeature<AppUser extends AnyhooUser> extends AnyhooFeature {
   }
 }
 
-/// Provided by [NotificationsFeature] so that starting notifications happens when the shell builds its cubits. It holds
-/// nothing: the work is done by the feature, which outlives the providers.
-class NotificationsStarter extends Cubit<void> {
-  NotificationsStarter() : super(null);
+/// Starts [NotificationsFeature] when the app has its providers. It sits below them, so it can read what it needs.
+class _NotificationsStarter<AppUser extends AnyhooUser> extends StatefulWidget {
+  const _NotificationsStarter({required this.feature, required this.child});
+
+  final NotificationsFeature<AppUser> feature;
+  final Widget child;
+
+  @override
+  State<_NotificationsStarter<AppUser>> createState() => _NotificationsStarterState<AppUser>();
+}
+
+class _NotificationsStarterState<AppUser extends AnyhooUser> extends State<_NotificationsStarter<AppUser>> {
+  @override
+  void initState() {
+    super.initState();
+    // Rebuilt for every signed-in user, but the feature starts only once.
+    widget.feature._start(context.read<PushNotifications>(), context.read<AnyhooAuthCubit<AppUser>>());
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
