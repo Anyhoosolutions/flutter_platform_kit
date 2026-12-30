@@ -1,7 +1,7 @@
 name: anyhoo_address_search
 resolution: workspace
 description: "Address search for Flutter apps: repository for the searchAddresses function, cubit and a bottom sheet."
-version: 0.1.0
+version: 0.2.0
 publish_to: none
 
 environment:
@@ -11,6 +11,8 @@ environment:
 dependencies:
   anyhoo_address_search_models:
     path: ../models
+  anyhoo_app_shell:
+    path: ../../../anyhoo_app_shell
   anyhoo_cubit_helpers:
     path: ../../../anyhoo_cubit_helpers
   anyhoo_design_system:

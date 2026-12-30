@@ -57,8 +57,7 @@
           "readme-section:*": "README predates the standard sections."
         },
         "anyhoo_address_search": {
-          "readme-section:*": "README predates the standard sections.",
-          "seam": "Not an AnyhooFeature yet."
+          "readme-section:*": "README predates the standard sections."
         }
       }
     },
