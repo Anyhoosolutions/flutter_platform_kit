@@ -15,10 +15,15 @@ class SharedContentClient {
     required this.idToken,
     http.Client? client,
     this.timeout = const Duration(seconds: 55),
+    this.notConfiguredMessage,
   }) : _client = client ?? http.Client();
 
-  /// The function to call. `cloudFunctionUri` in `anyhoo_firebase` builds it.
-  final Uri endpoint;
+  /// The function to call. `cloudFunctionUri` in `anyhoo_firebase` builds it. Null when it is not configured for this
+  /// build: every save then fails with status code 0 and [notConfiguredMessage], and nothing is sent.
+  final Uri? endpoint;
+
+  /// Shown when [endpoint] is null, such as which setting is missing.
+  final String? notConfiguredMessage;
 
   /// The current user's Firebase ID token, or null when nobody is signed in.
   final Future<String?> Function() idToken;
@@ -37,6 +42,13 @@ class SharedContentClient {
   }
 
   Future<SharedSaveResult> save(SharedContentRequest request) async {
+    final endpoint = this.endpoint;
+    if (endpoint == null) {
+      return SharedSaveResult(
+        statusCode: 0,
+        body: notConfiguredMessage ?? 'The function URL for saving shared content is not configured.',
+      );
+    }
     final String token;
     try {
       token = await idToken() ?? '';
