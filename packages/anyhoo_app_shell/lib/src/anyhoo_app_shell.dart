@@ -118,13 +118,27 @@ class _AnyhooAppShellState<
                 for (final feature in spec.features) ...feature.blocs(widget.authCubit),
                 ...?spec.providers.blocs?.call(widget.authCubit),
               ],
-              child: materialApp,
+              // Below the providers, so a feature can read them when it wraps the app.
+              child: Builder(
+                builder: (context) {
+                  Widget child = materialApp;
+                  for (final feature in spec.features.reversed) {
+                    child = feature.wrapBelowProviders(context, child);
+                  }
+                  return child;
+                },
+              ),
             ),
           );
         },
       ),
     );
 
-    return spec.wrapApp?.call(context, _router, app) ?? app;
+    // Outside the providers. The first feature is the outermost, and the app's own wrapper goes around them all.
+    Widget wrapped = app;
+    for (final feature in spec.features.reversed) {
+      wrapped = feature.wrapApp(context, _router, wrapped);
+    }
+    return spec.wrapApp?.call(context, _router, wrapped) ?? wrapped;
   }
 }

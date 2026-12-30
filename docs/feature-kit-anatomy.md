@@ -121,7 +121,7 @@ List<AnyhooFeature> buildFeatures({required bool fake}) => [
 AppSpec(features: features, /* ... */);
 ```
 
-`AnyhooAppShell` registers the repository and bloc providers. Routes are router-neutral (`FeatureRoute`: a path and a
+`AnyhooAppShell` registers the repository and bloc providers. A feature that has to wrap the app (a listener, or something that starts with the app) overrides `wrapApp` or `wrapBelowProviders`. Routes are router-neutral (`FeatureRoute`: a path and a
 page builder), because a kit cannot add to the app's sealed route types. The app has **one** route for all kit pages,
 written once, and `features.match(uri)` picks the page. See the Features section of the `anyhoo_app_shell` README.
 
