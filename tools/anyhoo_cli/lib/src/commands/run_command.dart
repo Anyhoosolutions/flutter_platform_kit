@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
@@ -6,6 +5,7 @@ import 'package:path/path.dart' as p;
 
 import '../context.dart';
 import '../project.dart';
+import 'emulator_command.dart';
 
 const _platforms = {'web': 'chrome', 'macos': 'macos', 'android': null, 'ios': null};
 
@@ -49,11 +49,7 @@ class RunCommand extends Command<int> {
     }
     // A phone can't reach this machine's 127.0.0.1.
     if (config == 'emulator' && (platform == 'android' || platform == 'ios')) {
-      final address = await _context.processes.lanAddress();
-      if (address == null) throw CliException('No network address found. Join the same network as the phone.');
-      File(p.join(project.appPath, 'config', 'emulator.local.json'))
-        ..createSync(recursive: true)
-        ..writeAsStringSync('${jsonEncode({'EMULATOR_HOST': address})}\n');
+      await writeEmulatorHost(_context, project);
       defines.add('config/emulator.local.json');
     }
 

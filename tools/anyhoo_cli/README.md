@@ -16,6 +16,7 @@ dart pub global activate --source git \
 |---|---|
 | `emulator start [--import dir] [--export-on-exit] [-- firebase args]` | Starts the emulators with the project's environment. `--dry-run` prints it. |
 | `emulator stop` / `emulator status` | Stops this project's emulators (through the emulator hub) / shows the ports. |
+| `emulator host` | Writes `config/emulator.local.json` with this machine's address, for phones. |
 | `goldens update` / `goldens check` | Regenerates or compares the golden images. |
 | `open [name...]` / `open --list` | Opens the project's websites. |
 | `doctor` | Checks tools, Java and ports. |

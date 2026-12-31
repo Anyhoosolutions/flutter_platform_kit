@@ -12,6 +12,7 @@ class EmulatorCommand extends Command<int> {
     addSubcommand(_Start(context));
     addSubcommand(_Stop(context));
     addSubcommand(_Status(context));
+    addSubcommand(_Host(context));
   }
 
   @override
@@ -77,6 +78,35 @@ void writeEnvFiles(Project project, Map<String, String> environment) {
     // one would silently override what was just written.
     final local = File(p.join(file.parent.path, '.env.local'));
     if (p.basename(file.path) != '.env.local' && local.existsSync()) local.deleteSync();
+  }
+}
+
+/// Writes this machine's network address to the app's
+/// `config/emulator.local.json`, so a phone can reach the emulators.
+Future<void> writeEmulatorHost(Context context, Project project) async {
+  final address = await context.processes.lanAddress();
+  if (address == null) throw CliException('No network address found. Join the same network as the phone.');
+  File(p.join(project.appPath, 'config', 'emulator.local.json'))
+    ..createSync(recursive: true)
+    ..writeAsStringSync('${jsonEncode({'EMULATOR_HOST': address})}\n');
+  context.out.writeln('EMULATOR_HOST=$address');
+}
+
+class _Host extends Command<int> {
+  _Host(this._context);
+
+  final Context _context;
+
+  @override
+  String get name => 'host';
+
+  @override
+  String get description => 'Write config/emulator.local.json, so a phone can reach the emulators.';
+
+  @override
+  Future<int> run() async {
+    await writeEmulatorHost(_context, Project.load(_context.directory));
+    return 0;
   }
 }
 
