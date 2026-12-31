@@ -1,0 +1,29 @@
+name: anyhoo_cli
+description: >
+  `anyhoo`: one command line for the everyday tasks of Anyhoo projects
+  (emulators, goldens, dev websites, kanban boards), configured per project in
+  .anyhoo/project.yaml.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.8.0
+
+# Not a member of the repo's melos workspace, like anyhoo_deploy: it must
+# resolve with a plain `dart pub get` so `dart pub global activate` works.
+
+executables:
+  anyhoo:
+
+dependencies:
+  # Path dependencies resolve inside a git activation too.
+  anyhoo_deploy:
+    path: ../anyhoo_deploy
+  args: ^2.4.0
+  crypto: ^3.0.6
+  path: ^1.9.0
+  yaml: ^3.1.2
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.3
+
+- `package:anyhoo_deploy/cli.dart` exposes `runAnyhooDeploy`, so `anyhoo deploy` (tools/anyhoo_cli) runs the same
+  code. No behaviour change.
+
 ## 0.10.2
 
 - Deploy worktrees are no longer reused. `build` and `release` remove a
