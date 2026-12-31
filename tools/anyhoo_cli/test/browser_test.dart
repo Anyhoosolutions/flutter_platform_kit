@@ -34,6 +34,17 @@ void main() {
     expect(await open([]), 'open -na Google Chrome --args --profile-directory=Profile 2 https://site.example');
   });
 
+  test('opens Helium with a profile named as it shows it', () async {
+    config('browser: helium\nprofile: Work\n');
+    project.write(
+      'home/Library/Application Support/net.imput.helium/Local State',
+      '{"profile": {"info_cache": {"Profile 1": {"name": "Work"}}}}',
+    );
+    expect(await open([]), 'open -na Helium --args --profile-directory=Profile 1 https://site.example');
+    project.write('home/.config/anyhoo/config.yaml', 'browser: helium\n');
+    expect(await open([], os: 'linux'), 'helium https://site.example');
+  });
+
   test('a project can have its own profile', () async {
     config('browser: brave\nprofile: Home\nprojects:\n  - path: ${project.root}\n    profile: Work\n');
     expect(await open([], os: 'linux'), 'brave-browser --profile-directory=Work https://site.example');

@@ -5,7 +5,7 @@ import 'package:yaml/yaml.dart';
 
 import 'context.dart';
 
-const browsers = ['chrome', 'firefox', 'edge', 'brave', 'safari'];
+const browsers = ['chrome', 'firefox', 'edge', 'brave', 'helium', 'safari'];
 
 class BrowserChoice {
   const BrowserChoice({this.browser, this.profile});

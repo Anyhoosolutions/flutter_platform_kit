@@ -79,7 +79,7 @@ Renaming a card's file gives it a new code. `move` calls `kanbn` (or `npx
 ## Your own config: `~/.config/anyhoo/config.yaml`
 
 ```yaml
-browser: chrome            # chrome, firefox, edge, brave or safari (default: the system's)
+browser: chrome            # chrome, firefox, edge, brave, helium or safari (default: the system's)
 profile: Default           # as the browser shows it
 projects:                  # for `--all`, `project:` and `each`
   - path: ~/dev/glimpseandnudge

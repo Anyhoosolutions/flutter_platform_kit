@@ -10,6 +10,7 @@ const _macApps = {
   'chrome': 'Google Chrome',
   'edge': 'Microsoft Edge',
   'brave': 'Brave Browser',
+  'helium': 'Helium',
   'firefox': 'Firefox',
   'safari': 'Safari',
 };
@@ -17,6 +18,7 @@ const _linuxExecutables = {
   'chrome': 'google-chrome',
   'edge': 'microsoft-edge',
   'brave': 'brave-browser',
+  'helium': 'helium',
   'firefox': 'firefox',
 };
 
@@ -26,11 +28,13 @@ const _profileLists = {
     'chrome': 'Library/Application Support/Google/Chrome/Local State',
     'edge': 'Library/Application Support/Microsoft Edge/Local State',
     'brave': 'Library/Application Support/BraveSoftware/Brave-Browser/Local State',
+    'helium': 'Library/Application Support/net.imput.helium/Local State',
   },
   'linux': {
     'chrome': '.config/google-chrome/Local State',
     'edge': '.config/microsoft-edge/Local State',
     'brave': '.config/BraveSoftware/Brave-Browser/Local State',
+    'helium': '.config/net.imput.helium/Local State',
   },
 };
 
