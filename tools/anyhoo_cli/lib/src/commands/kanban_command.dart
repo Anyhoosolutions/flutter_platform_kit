@@ -30,6 +30,7 @@ class _List extends Command<int> {
     argParser
       ..addFlag('all', abbr: 'a', help: 'Every project in the workspace.', negatable: false)
       ..addFlag('done', help: 'Include finished cards.', negatable: false)
+      ..addMultiOption('exclude', abbr: 'x', help: 'Columns to leave out, such as backlog.')
       ..addFlag('json', help: 'Machine-readable output.', negatable: false);
   }
 
@@ -57,7 +58,14 @@ class _List extends Command<int> {
       boards.add(await _currentBoard(_context));
     }
 
-    bool shown(Card card) => args.flag('done') || card.column.toLowerCase() != 'done';
+    // `in progress`, `in-progress` and `InProgress` are the same column.
+    String key(String column) => column.toLowerCase().replaceAll(RegExp(r'[\s_-]'), '');
+    final excluded = args.multiOption('exclude').map(key).toSet();
+    final unknown = excluded.difference({for (final board in boards) ...board.columns.map(key)});
+    if (unknown.isNotEmpty && boards.isNotEmpty) throw CliException('No column called "${unknown.first}".');
+
+    bool included(String column) => !excluded.contains(key(column));
+    bool shown(Card card) => included(card.column) && (args.flag('done') || card.column.toLowerCase() != 'done');
 
     if (args.flag('json')) {
       _context.out.writeln(
@@ -66,7 +74,7 @@ class _List extends Command<int> {
             {
               'project': board.project,
               'root': board.root,
-              'columns': board.columns,
+              'columns': board.columns.where(included).toList(),
               'cards': [
                 for (final card in board.cards.where(shown))
                   {'code': card.code, 'id': card.id, 'title': card.title, 'column': card.column},
