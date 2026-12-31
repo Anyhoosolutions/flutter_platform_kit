@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.4
+
+- `package:anyhoo_deploy/secrets.dart`: encrypt and decrypt in Dart, used by `anyhoo secrets`. Deploys still run
+  the decrypt script, which now exits 1 when a file fails to decrypt instead of carrying on with an empty one.
+
 ## 0.10.3
 
 - `package:anyhoo_deploy/cli.dart` exposes `runAnyhooDeploy`, so `anyhoo deploy` (tools/anyhoo_cli) runs the same
