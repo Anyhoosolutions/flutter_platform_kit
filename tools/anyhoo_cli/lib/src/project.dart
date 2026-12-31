@@ -54,6 +54,10 @@ class Project {
     required this.firebaseProjects,
     required this.defaultFlavor,
     required this.ports,
+    required this.runTarget,
+    required this.devices,
+    required this.tests,
+    required this.commands,
   });
 
   /// The closest directory at or above [from] that has a project.yaml.
@@ -72,7 +76,16 @@ class Project {
   static Project load(String from) {
     final root = findRoot(from);
     final config = _readYaml(p.join(root, projectConfigPath));
-    _checkKeys(config, 'project.yaml', {'app_directory', 'emulator', 'goldens', 'urls', 'browser_profile'});
+    _checkKeys(config, 'project.yaml', {
+      'app_directory',
+      'emulator',
+      'goldens',
+      'urls',
+      'browser_profile',
+      'run',
+      'tests',
+      'commands',
+    });
 
     final appDirectory = _string(config, 'app_directory') ?? '.';
 
@@ -94,6 +107,9 @@ class Project {
     final goldens = _map(config, 'goldens') ?? const {};
     _checkKeys(goldens, 'goldens', {'directory', 'tags'});
 
+    final run = _map(config, 'run') ?? const {};
+    _checkKeys(run, 'run', {'target', 'devices'});
+
     final deployFile = File(p.join(root, '.anyhoo', 'deploy.yaml'));
     final deploy = deployFile.existsSync() ? _readYaml(deployFile.path) : const <String, Object?>{};
     final firebaseProjects = <String, String>{};
@@ -113,6 +129,10 @@ class Project {
       firebaseProjects: firebaseProjects,
       defaultFlavor: _string(deploy, 'default_flavor'),
       ports: _readPorts(root),
+      runTarget: _string(run, 'target') ?? 'lib/app/main/main.dart',
+      devices: _stringMap(run, 'devices'),
+      tests: _stringMap(config, 'tests'),
+      commands: _stringMap(config, 'commands'),
     );
   }
 
@@ -130,6 +150,17 @@ class Project {
 
   /// Emulator name to port.
   final Map<String, int> ports;
+
+  final String runTarget;
+
+  /// Name to device id, for `run -d`.
+  final Map<String, String> devices;
+
+  /// Suite name to shell command, replacing what would be worked out.
+  final Map<String, String> tests;
+
+  /// The project's own commands, for `script`.
+  final Map<String, String> commands;
 
   String get appPath => p.normalize(p.join(root, appDirectory));
 

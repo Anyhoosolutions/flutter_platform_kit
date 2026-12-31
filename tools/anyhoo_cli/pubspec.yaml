@@ -16,6 +16,9 @@ executables:
   anyhoo:
 
 dependencies:
+  # Path dependencies resolve inside a git activation too.
+  anyhoo_deploy:
+    path: ../anyhoo_deploy
   args: ^2.4.0
   crypto: ^3.0.6
   path: ^1.9.0

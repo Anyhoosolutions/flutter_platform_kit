@@ -32,6 +32,17 @@ class Context {
     tempDirectory: Directory.systemTemp.path,
   );
 
+  /// The same outside world, seen from another directory.
+  Context at(String other) => Context(
+    directory: other,
+    environment: environment,
+    out: out,
+    err: err,
+    processes: processes,
+    operatingSystem: operatingSystem,
+    tempDirectory: tempDirectory,
+  );
+
   /// Where the command was run from.
   final String directory;
   final Map<String, String> environment;
@@ -57,6 +68,9 @@ abstract class Processes {
 
   /// Whether something accepts connections on [port] on this machine.
   Future<bool> isListening(int port);
+
+  /// This machine's address on the local network.
+  Future<String?> lanAddress();
 }
 
 class SystemProcesses implements Processes {
@@ -100,6 +114,20 @@ class SystemProcesses implements Processes {
 
   @override
   bool interrupt(int pid) => Process.killPid(pid, ProcessSignal.sigint);
+
+  @override
+  Future<String?> lanAddress() async {
+    final interfaces = await NetworkInterface.list(type: InternetAddressType.IPv4);
+    // Wi-Fi and Ethernet first, so a VPN does not win.
+    final physical = RegExp(r'^(en|eth|wl)');
+    interfaces.sort((a, b) => (physical.hasMatch(a.name) ? 0 : 1) - (physical.hasMatch(b.name) ? 0 : 1));
+    for (final interface in interfaces) {
+      for (final address in interface.addresses) {
+        if (!address.isLoopback && !address.isLinkLocal) return address.address;
+      }
+    }
+    return null;
+  }
 
   @override
   Future<bool> isListening(int port) async {

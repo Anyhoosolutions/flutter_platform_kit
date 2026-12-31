@@ -43,6 +43,11 @@ class FakeProcesses implements Processes {
 
   @override
   Future<bool> isListening(int port) async => listening.contains(port);
+
+  String? address = '192.168.1.5';
+
+  @override
+  Future<String?> lanAddress() async => address;
 }
 
 /// A throwaway project on disk and a [Context] pointing at it.
