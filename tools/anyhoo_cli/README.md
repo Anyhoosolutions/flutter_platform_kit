@@ -18,6 +18,7 @@ dart pub global activate --source git \
 | `emulator stop` / `emulator status` | Stops this project's emulators (through the emulator hub) / shows the ports. |
 | `emulator host` | Writes `config/emulator.local.json` with this machine's address, for phones. |
 | `goldens update` / `goldens check` | Regenerates or compares the golden images. |
+| `health [dir...] [--all] [--json] [--min N]` | Anyhoo Central's health score, run from your `anyhoocentral` checkout (listed in your config). Leaves out deploy history and open PRs. |
 | `open [name...] [--browser b] [--profile p]` / `open --list` | Opens the project's websites. |
 | `doctor` | Checks tools, Java and ports. |
 | `data export` / `data import [users\|firestore]` / `data save` | Emulator data as JSON, or with the emulators' own export. |
