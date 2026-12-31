@@ -30,7 +30,12 @@ class FakeProcesses implements Processes {
   }
 
   @override
-  Future<ProcessResult> capture(String executable, List<String> args, {String? workingDirectory}) async {
+  Future<ProcessResult> capture(
+    String executable,
+    List<String> args, {
+    String? workingDirectory,
+    Map<String, String>? environment,
+  }) async {
     final output = outputs[[executable, ...args].join(' ')];
     return output == null ? ProcessResult(0, 127, '', '') : ProcessResult(0, 0, output, '');
   }
