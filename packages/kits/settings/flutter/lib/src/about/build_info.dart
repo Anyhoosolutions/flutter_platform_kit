@@ -4,6 +4,14 @@
 class BuildInfo {
   const BuildInfo({required this.version, this.buildDate = '', this.commitHash = '', this.branch = ''});
 
+  /// Reads the JSON the `getAppVersion` function returns; a missing field becomes empty.
+  factory BuildInfo.fromJson(Map<String, dynamic> json) => BuildInfo(
+    version: json['version'] as String? ?? '',
+    buildDate: json['buildDate'] as String? ?? '',
+    commitHash: json['commitHash'] as String? ?? '',
+    branch: json['branch'] as String? ?? '',
+  );
+
   final String version;
 
   /// Usually an ISO date; see [formatBuildDate].

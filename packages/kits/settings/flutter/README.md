@@ -83,8 +83,28 @@ AboutPage(
 DebugPage(
   strings: debugStrings(t),
   build: build,
-  loadBackend: () => fetchBackendBuildInfo(), // null if the build has no backend address
+  loadBackend: backendVersions.loader, // null if the build has no backend address
   extraSections: [TelemetryDebugSection(tester: tester, strings: telemetryStrings(t))],
+);
+```
+
+`BackendVersionRepository(endpoint: uri)` asks the `getAppVersion` function which release the backend runs and
+returns it as a `BuildInfo`; `loader` is null without an endpoint, so the page says "not configured". Build the
+endpoint with `cloudFunctionUri` from `anyhoo_firebase` (the `String.fromEnvironment` lookup must stay in the app,
+where the literal is):
+
+```dart
+const url = String.fromEnvironment('GET_APP_VERSION_URL');
+final backendVersions = BackendVersionRepository(
+  endpoint: useEmulator || url.isNotEmpty
+      ? cloudFunctionUri(
+          functionName: 'get-app-version',
+          useEmulator: useEmulator,
+          emulatorPort: EmulatorPorts.functions,
+          emulatorProjectId: emulatorProjectId,
+          deployedUrl: url,
+        )
+      : null,
 );
 ```
 
