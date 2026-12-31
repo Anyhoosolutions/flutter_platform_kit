@@ -61,6 +61,17 @@ void main() {
     expect(cards.map((c) => c['title']), ['Offline sync', 'slang']);
   });
 
+  test('list can leave columns out', () async {
+    expect(await project.anyhoo(['kanbn', 'list', '--exclude', 'backlog', '--json']), 0);
+    final board = (jsonDecode('${project.out}') as List<Object?>).single as Map<String, Object?>;
+    expect(board['columns'], ['In Progress', 'Done']);
+    final cards = (board['cards']! as List<Object?>).cast<Map<String, Object?>>();
+    expect(cards.map((c) => c['title']), ['slang']);
+
+    expect(await project.anyhoo(['kanbn', 'list', '-x', 'backlgo']), 1);
+    expect('${project.err}', contains('No column called'));
+  });
+
   test('move asks kanbn to move the card, matching the column loosely', () async {
     project.processes.outputs['kanbn version'] = '1';
     final code = shortCodes(['offline-sync', 'slang', 'old'])['offline-sync']!;

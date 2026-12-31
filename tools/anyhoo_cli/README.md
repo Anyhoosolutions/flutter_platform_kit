@@ -29,7 +29,7 @@ dart pub global activate --source git \
 | `deploy …` | Everything `anyhoo_deploy` does. |
 | `new <folder> …` | An app from the starter template. |
 | `each [--shell] <command>` | The same command in every workspace project. |
-| `kanban list [--all] [--done] [--json]` | The cards of this board, or of every workspace project. |
+| `kanban list [--all] [--done] [--exclude column] [--json]` | The cards of this board, or of every workspace project. |
 | `kanban move [project:]<code> <column>` | Moves a card. `kanbn` works as an alias. |
 
 ## Project config: `.anyhoo/project.yaml`
