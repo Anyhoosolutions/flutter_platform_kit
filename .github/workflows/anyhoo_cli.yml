@@ -1,0 +1,25 @@
+name: anyhoo_cli
+
+on:
+  pull_request:
+    paths:
+      - "tools/anyhoo_cli/**"
+      - ".github/workflows/anyhoo_cli.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/anyhoo_cli/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/anyhoo_cli
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: dart analyze --fatal-infos
+      - run: dart test
