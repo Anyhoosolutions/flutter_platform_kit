@@ -11,6 +11,7 @@ import 'commands/test_command.dart';
 import 'commands/doctor_command.dart';
 import 'commands/emulator_command.dart';
 import 'commands/goldens_command.dart';
+import 'commands/health_command.dart';
 import 'commands/kanban_command.dart';
 import 'commands/open_command.dart';
 import 'context.dart';
@@ -19,6 +20,7 @@ import 'context.dart';
 Future<int> runAnyhoo(List<String> args, Context context) async {
   final runner = CommandRunner<int>('anyhoo', 'Everyday tasks for Anyhoo projects.')
     ..addCommand(EmulatorCommand(context))
+    ..addCommand(HealthCommand(context))
     ..addCommand(GoldensCommand(context))
     ..addCommand(OpenCommand(context))
     ..addCommand(DoctorCommand(context))
