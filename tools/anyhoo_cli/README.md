@@ -18,13 +18,13 @@ dart pub global activate --source git \
 | `emulator stop` / `emulator status` | Stops this project's emulators (through the emulator hub) / shows the ports. |
 | `emulator host` | Writes `config/emulator.local.json` with this machine's address, for phones. |
 | `goldens update` / `goldens check` | Regenerates or compares the golden images. |
-| `open [name...]` / `open --list` | Opens the project's websites. |
+| `open [name...] [--browser b] [--profile p]` / `open --list` | Opens the project's websites. |
 | `doctor` | Checks tools, Java and ports. |
 | `data export` / `data import [users\|firestore]` / `data save` | Emulator data as JSON, or with the emulators' own export. |
 | `test [suite...]` | `unit`, `functions`, `rules`, `triggers`; `e2e` or `all` when asked. `--list` shows them. |
 | `run web\|macos\|android\|ios [-d device]` | Runs the app against the emulators. |
 | `script [name]` | The project's own `commands:`. |
-| `secrets encrypt` / `secrets decrypt` | The kit's SOPS scripts. |
+| `secrets init` / `encrypt` / `decrypt [--tags] [--config]` | SOPS files listed in `scripts/secrets-config.txt`. A failure leaves files as they were and exits 1. |
 | `deploy …` | Everything `anyhoo_deploy` does. |
 | `new <folder> …` | An app from the starter template. |
 | `each [--shell] <command>` | The same command in every workspace project. |
@@ -61,7 +61,6 @@ tests:                           # add or replace a suite
 commands:                        # for `anyhoo script`
   golf-courses: dart run scripts/commands/add_golf_courses_json.dart
 
-browser_profile: Flutter coding  # Chrome profile for `open` (macOS)
 urls:                            # besides the ones worked out below
   sentry: https://…
 ```
@@ -77,11 +76,14 @@ not change when other cards are added. Two cards that share them both show four.
 Renaming a card's file gives it a new code. `move` calls `kanbn` (or `npx
 @basementuniverse/kanbn`) in the repository's main checkout.
 
-`--all` and `project:` use `~/.config/anyhoo/workspace.yaml`:
+## Your own config: `~/.config/anyhoo/config.yaml`
 
 ```yaml
-projects:
-  - ~/dev/glimpseandnudge
+browser: chrome            # chrome, firefox, edge, brave, helium or safari (default: the system's)
+profile: Default           # as the browser shows it
+projects:                  # for `--all`, `project:` and `each`
+  - path: ~/dev/glimpseandnudge
+    profile: Flutter coding   # browser and/or profile just for this one
   - ~/dev/hazardplay
 ```
 

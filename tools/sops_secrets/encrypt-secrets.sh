@@ -61,7 +61,7 @@ encrypt_file() {
         # Check if we need to re-encrypt
         local needs_encryption=true
         
-        if [ -f "$encrypted_path" ]; then
+        if [ -s "$encrypted_path" ]; then
             # Check if encrypted file is newer than source file
             # The -nt operator returns true if file1 is newer than file2 (based on mtime)
             if [ "$encrypted_path" -nt "$file_path" ]; then
@@ -92,7 +92,15 @@ encrypt_file() {
             relative_path="$file_path"
         fi
         # Change to project directory so SOPS uses the correct .sops.yaml
-        (cd "$PROJECT_DIR" && sops -e "$relative_path") > "$encrypted_path"
+        # Through a temporary file: an empty encrypted file would look up to date
+        # on the next run.
+        local temporary="${encrypted_path}.tmp.$$"
+        if ! (cd "$PROJECT_DIR" && sops -e "$relative_path") > "$temporary"; then
+            rm -f "$temporary"
+            echo "❌ Failed to encrypt $file_path"
+            exit 1
+        fi
+        mv "$temporary" "$encrypted_path"
         echo "✅ Encrypted $file_path -> $encrypted_path"
     else
         echo "⚠️  File $file_path not found, skipping..."

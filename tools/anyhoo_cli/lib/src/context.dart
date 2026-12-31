@@ -61,7 +61,12 @@ abstract class Processes {
 
   /// Runs a command and captures its output. A missing executable gives exit
   /// code 127 instead of throwing.
-  Future<ProcessResult> capture(String executable, List<String> args, {String? workingDirectory});
+  Future<ProcessResult> capture(
+    String executable,
+    List<String> args, {
+    String? workingDirectory,
+    Map<String, String>? environment,
+  });
 
   /// Sends SIGINT to [pid]; false when there is no such process.
   bool interrupt(int pid);
@@ -104,9 +109,20 @@ class SystemProcesses implements Processes {
   }
 
   @override
-  Future<ProcessResult> capture(String executable, List<String> args, {String? workingDirectory}) async {
+  Future<ProcessResult> capture(
+    String executable,
+    List<String> args, {
+    String? workingDirectory,
+    Map<String, String>? environment,
+  }) async {
     try {
-      return await Process.run(executable, args, workingDirectory: workingDirectory, runInShell: Platform.isWindows);
+      return await Process.run(
+        executable,
+        args,
+        workingDirectory: workingDirectory,
+        environment: environment,
+        runInShell: Platform.isWindows,
+      );
     } on ProcessException catch (e) {
       return ProcessResult(0, 127, '', e.message);
     }

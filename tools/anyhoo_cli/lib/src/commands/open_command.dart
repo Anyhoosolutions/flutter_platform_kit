@@ -1,11 +1,10 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:args/command_runner.dart';
-import 'package:path/path.dart' as p;
 
+import '../browser.dart';
 import '../context.dart';
+import '../kanban/workspace.dart';
 import '../project.dart';
+import '../user_config.dart';
 
 /// Name to URL: what can be worked out from the project, then `urls:` from
 /// project.yaml (which wins on a clash).
@@ -31,7 +30,10 @@ Future<Map<String, String>> projectUrls(Context context, Project project) async 
 
 class OpenCommand extends Command<int> {
   OpenCommand(this._context) {
-    argParser.addFlag('list', abbr: 'l', help: 'List the URLs without opening them.', negatable: false);
+    argParser
+      ..addFlag('list', abbr: 'l', help: 'List the URLs without opening them.', negatable: false)
+      ..addOption('browser', abbr: 'b', allowed: browsers, help: 'Instead of the one in your config.')
+      ..addOption('profile', abbr: 'p', help: 'Browser profile, by name or folder.');
   }
 
   final Context _context;
@@ -69,41 +71,15 @@ class OpenCommand extends Command<int> {
     if (wanted.isEmpty) selected.addAll(urls.values);
     if (selected.isEmpty) throw CliException('This project has no URLs.');
 
-    switch (_context.operatingSystem) {
-      case 'macos':
-        final profile = _chromeProfileDirectory(project.browserProfile);
-        final code = await _context.processes.run('open', [
-          if (profile != null) ...['-na', 'Google Chrome', '--args', '--profile-directory=$profile'],
-          ...selected,
-        ]);
-        return code;
-      case 'windows':
-        for (final url in selected) {
-          await _context.processes.run('rundll32', ['url.dll,FileProtocolHandler', url]);
-        }
-      default:
-        for (final url in selected) {
-          await _context.processes.run('xdg-open', [url]);
-        }
+    if (project.browserProfile != null) {
+      _context.err.writeln('`browser_profile` in project.yaml is no longer used: set `profile` in ~/.config/anyhoo.');
     }
-    return 0;
-  }
-
-  /// Chrome takes a profile's folder ("Profile 2"), not the name it shows.
-  String? _chromeProfileDirectory(String? profile) {
-    final home = _context.environment['HOME'];
-    if (profile == null || home == null) return profile;
-    final state = File(p.join(home, 'Library', 'Application Support', 'Google', 'Chrome', 'Local State'));
-    if (!state.existsSync()) return profile;
-    try {
-      final json = jsonDecode(state.readAsStringSync()) as Map<String, Object?>;
-      final cache = (json['profile'] as Map<String, Object?>)['info_cache'] as Map<String, Object?>;
-      for (final entry in cache.entries) {
-        if ((entry.value as Map<String, Object?>)['name'] == profile) return entry.key;
-      }
-    } on Object catch (e) {
-      _context.err.writeln('Could not read the Chrome profiles: $e');
-    }
-    return profile;
+    // Worktrees count as their main checkout.
+    final config = UserConfig.load(_context);
+    final checkout = await mainCheckout(_context, project.root) ?? project.root;
+    final choice = config
+        .browserFor(checkout)
+        .override(BrowserChoice(browser: argResults!.option('browser'), profile: argResults!.option('profile')));
+    return openUrls(_context, choice, selected);
   }
 }

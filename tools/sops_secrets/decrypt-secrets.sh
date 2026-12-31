@@ -113,9 +113,6 @@ decrypt_file() {
             *.yaml|*.yml)
                 output_type="--output-type=yaml"
                 ;;
-            *.env)
-                output_type="--output-type=dotenv"
-                ;;
             *.plist)
                 output_type="--output-type=binary"
                 ;;
@@ -132,27 +129,26 @@ decrypt_file() {
             relative_encrypted_path="$encrypted_path"
         fi
         
-        # Change to project directory so SOPS uses the correct .sops.yaml
-        # Special handling for .env files that might have formatting issues
-        if [[ "$decrypted_path" == *.env ]]; then
-            if (cd "$PROJECT_DIR" && sops -d --input-type=dotenv --output-type=dotenv "$relative_encrypted_path") > "$decrypted_path" 2>/dev/null; then
-                echo "✅ Decrypted $encrypted_path -> $decrypted_path (dotenv format)"
-            elif (cd "$PROJECT_DIR" && sops -d --input-type=dotenv "$relative_encrypted_path") > "$decrypted_path" 2>/dev/null; then
-                echo "✅ Decrypted $encrypted_path -> $decrypted_path (dotenv input)"
-            elif (cd "$PROJECT_DIR" && sops -d "$relative_encrypted_path") > "$decrypted_path" 2>/dev/null; then
-                echo "✅ Decrypted $encrypted_path -> $decrypted_path (auto-detect)"
-            else
-                echo "❌ Failed to decrypt $encrypted_path with any method"
-                echo "⚠️  The encrypted file may be corrupted or encrypted with a different key"
-                return 1
-            fi
+        # The input type has to be named: ".enc" says nothing, and sops then
+        # assumes JSON, which fails for YAML.
+        local input_type="--input-type=json"
+        case "$decrypted_path" in
+            *.yaml|*.yml) input_type="--input-type=yaml" ;;
+            *.env) input_type="--input-type=dotenv"; output_type="--output-type=dotenv" ;;
+            *.json) ;;
+            *) output_type="--output-type=binary" ;;
+        esac
+
+        # Write through a temporary file, so a failure never leaves an empty or
+        # half written file behind. Run in the project so SOPS finds .sops.yaml.
+        local temporary="${decrypted_path}.tmp.$$"
+        if (cd "$PROJECT_DIR" && sops -d $input_type $output_type "$relative_encrypted_path") > "$temporary"; then
+            mv "$temporary" "$decrypted_path"
+            echo "✅ Decrypted $encrypted_path -> $decrypted_path"
         else
-            if (cd "$PROJECT_DIR" && sops -d $output_type "$relative_encrypted_path") > "$decrypted_path"; then
-                echo "✅ Decrypted $encrypted_path -> $decrypted_path"
-            else
-                echo "❌ Failed to decrypt $encrypted_path"
-                return 1
-            fi
+            rm -f "$temporary"
+            echo "❌ Failed to decrypt $encrypted_path"
+            return 2
         fi
 
         # Show file size to confirm it was written
@@ -237,6 +233,7 @@ while read -r line; do
 done < "$CONFIG_FILE"
 
 # Decrypt files
+declare -a failed=()
 for i in "${!filenames[@]}"; do
     filename="${filenames[$i]}"
     file_path="${file_paths[$i]}"
@@ -248,7 +245,12 @@ for i in "${!filenames[@]}"; do
     if [[ "$directory" != "." ]]; then
         mkdir -p "$PROJECT_DIR/$directory"
     fi
-    decrypt_file "$encrypted_path" "$file_path" || true
+    # 1 means there is no encrypted file, which is fine; 2 means sops failed.
+    status=0
+    decrypt_file "$encrypted_path" "$file_path" || status=$?
+    if [ "$status" -eq 2 ]; then
+        failed+=("$file_path")
+    fi
 done
 
 echo ""
@@ -262,6 +264,13 @@ for i in "${!filenames[@]}"; do
         echo "❌ $filename - Not available at $file_path"
     fi
 done
+
+if [ "${#failed[@]}" -gt 0 ]; then
+    echo ""
+    echo "❌ Decryption failed for:"
+    printf -- '- %s\n' "${failed[@]}"
+    exit 1
+fi
 
 # Check if .env was decrypted and perform replacements
 ENV_FILE="$PROJECT_DIR/.env"

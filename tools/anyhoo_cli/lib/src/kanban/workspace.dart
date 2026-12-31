@@ -1,9 +1,5 @@
-import 'dart:io';
-
-import 'package:path/path.dart' as p;
-import 'package:yaml/yaml.dart';
-
 import '../context.dart';
+import '../user_config.dart';
 
 /// The main checkout of the repository around [directory], so a board is never
 /// read from or written to a git worktree. Null outside a repository.
@@ -18,20 +14,11 @@ Future<String?> mainCheckout(Context context, String directory) async {
   return first.startsWith('worktree ') ? first.substring('worktree '.length).trim() : null;
 }
 
-/// The projects listed in `~/.config/anyhoo/workspace.yaml`.
+/// The checkouts listed in the user's config.
 List<String> workspaceProjects(Context context) {
-  final home = context.environment['HOME'] ?? context.environment['USERPROFILE'] ?? '';
-  final file = File(p.join(home, '.config', 'anyhoo', 'workspace.yaml'));
-  if (!file.existsSync()) {
-    throw CliException('No ${file.path}. List your checkouts in it:\n\nprojects:\n  - ~/dev/glimpseandnudge');
+  final config = UserConfig.load(context);
+  if (config.projects.isEmpty) {
+    throw CliException('List your checkouts in ${config.path}:\n\nprojects:\n  - ~/dev/glimpseandnudge');
   }
-  final Object? yaml;
-  try {
-    yaml = loadYaml(file.readAsStringSync());
-  } on YamlException catch (e) {
-    throw CliException('${file.path}: ${e.message}');
-  }
-  final projects = yaml is Map ? yaml['projects'] : null;
-  if (projects is! List) throw CliException('${file.path}: expected a `projects:` list.');
-  return [for (final entry in projects) p.normalize('$entry'.replaceFirst(RegExp('^~'), home))];
+  return config.projects.keys.toList();
 }
