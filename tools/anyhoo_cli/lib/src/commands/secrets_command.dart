@@ -101,7 +101,9 @@ class _Init extends Command<int> {
     final key = File(p.join(root, 'age-key.txt'));
     final rules = File(p.join(root, '.sops.yaml'));
     // A new key would not open what the old one encrypted.
-    for (final file in [key, rules]) {
+    // The app starter ships a .sops.yaml that only holds a placeholder.
+    final placeholder = rules.existsSync() && rules.readAsStringSync().contains('PUBLIC_AGE_KEY');
+    for (final file in [key, if (!placeholder) rules]) {
       if (file.existsSync()) throw CliException('${file.path} already exists. Nothing was changed.');
     }
 

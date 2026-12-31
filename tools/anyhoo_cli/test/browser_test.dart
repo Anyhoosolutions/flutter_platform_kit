@@ -68,6 +68,15 @@ void main() {
       expect(File(p.join(project.root, '.sops.yaml')).readAsStringSync(), contains('age1public'));
     });
 
+    test('fills in the placeholder .sops.yaml of a new app', () async {
+      final key = p.join(project.root, 'age-key.txt');
+      project.write('.sops.yaml', 'creation_rules:\n    age: PUBLIC_AGE_KEY\n');
+      project.processes.outputs['age-keygen -o $key'] = '';
+      project.processes.outputs['age-keygen -y $key'] = 'age1public\n';
+      expect(await project.anyhoo(['secrets', 'init']), 0, reason: '${project.err}');
+      expect(File(p.join(project.root, '.sops.yaml')).readAsStringSync(), contains('age1public'));
+    });
+
     test('never replaces an existing key', () async {
       project.write('age-key.txt', 'secret');
       expect(await project.anyhoo(['secrets', 'init']), 1);
