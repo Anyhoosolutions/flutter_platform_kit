@@ -19,6 +19,14 @@ dart pub global activate --source git \
 | `goldens update` / `goldens check` | Regenerates or compares the golden images. |
 | `open [name...]` / `open --list` | Opens the project's websites. |
 | `doctor` | Checks tools, Java and ports. |
+| `data export` / `data import [users\|firestore]` / `data save` | Emulator data as JSON, or with the emulators' own export. |
+| `test [suite...]` | `unit`, `functions`, `rules`, `triggers`; `e2e` or `all` when asked. `--list` shows them. |
+| `run web\|macos\|android\|ios [-d device]` | Runs the app against the emulators. |
+| `script [name]` | The project's own `commands:`. |
+| `secrets encrypt` / `secrets decrypt` | The kit's SOPS scripts. |
+| `deploy …` | Everything `anyhoo_deploy` does. |
+| `new <folder> …` | An app from the starter template. |
+| `each [--shell] <command>` | The same command in every workspace project. |
 | `kanban list [--all] [--done] [--json]` | The cards of this board, or of every workspace project. |
 | `kanban move [project:]<code> <column>` | Moves a card. `kanbn` works as an alias. |
 
@@ -35,10 +43,22 @@ emulator:
     NODE_ENV: development
   functions:                     # variable: function name, turned into its local URL
     DART_HTTP_FUNCTION_URL: accept-invite
+  env_files:                     # written before starting (removes a sibling .env.local)
+    functions-triggers/.env.demo-my-app: [DART_HTTP_FUNCTION_URL]
+  firebase_tools: 16.0.1         # run this version with npx (default: the installed one)
 
 goldens:
   directory: test/goldens        # default when it exists
   tags: golden                   # default
+
+run:
+  target: lib/app/main/main.dart # default
+  devices:                       # names for `run android -d <name>`
+    pixel: 47051FDAP00524
+tests:                           # add or replace a suite
+  e2e: scripts/commands/run_patrol_tests.sh
+commands:                        # for `anyhoo script`
+  golf-courses: dart run scripts/commands/add_golf_courses_json.dart
 
 browser_profile: Flutter coding  # Chrome profile for `open` (macOS)
 urls:                            # besides the ones worked out below

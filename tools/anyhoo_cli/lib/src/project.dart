@@ -27,6 +27,8 @@ class EmulatorConfig {
     required this.javaVersion,
     required this.environment,
     required this.functions,
+    required this.envFiles,
+    required this.firebaseTools,
   });
 
   final String projectId;
@@ -38,6 +40,13 @@ class EmulatorConfig {
 
   /// Environment variable name to function name; each becomes its local URL.
   final Map<String, String> functions;
+
+  /// File to the variables written into it before the emulators start, for
+  /// code that reads an env file instead of the environment.
+  final Map<String, List<String>> envFiles;
+
+  /// Run this firebase-tools version through npx instead of the installed one.
+  final String? firebaseTools;
 }
 
 /// A project on disk: `.anyhoo/project.yaml` plus what can be read from
@@ -92,7 +101,15 @@ class Project {
     EmulatorConfig? emulator;
     final emulatorMap = _map(config, 'emulator');
     if (emulatorMap != null) {
-      _checkKeys(emulatorMap, 'emulator', {'project', 'region', 'java_version', 'env', 'functions'});
+      _checkKeys(emulatorMap, 'emulator', {
+        'project',
+        'region',
+        'java_version',
+        'env',
+        'functions',
+        'env_files',
+        'firebase_tools',
+      });
       final projectId = _string(emulatorMap, 'project');
       if (projectId == null) throw CliException('project.yaml: emulator.project is missing.');
       emulator = EmulatorConfig(
@@ -101,6 +118,13 @@ class Project {
         javaVersion: _string(emulatorMap, 'java_version'),
         environment: _stringMap(emulatorMap, 'env'),
         functions: _stringMap(emulatorMap, 'functions'),
+        envFiles: {
+          for (final entry in (_map(emulatorMap, 'env_files') ?? const <String, Object?>{}).entries)
+            entry.key: entry.value is List
+                ? [for (final name in entry.value! as List<Object?>) '$name']
+                : throw CliException('project.yaml: env_files.${entry.key} must be a list of variable names.'),
+        },
+        firebaseTools: _string(emulatorMap, 'firebase_tools'),
       );
     }
 

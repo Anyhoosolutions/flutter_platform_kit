@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import '../context.dart';
 import '../data/emulator_data.dart';
 import '../project.dart';
+import 'emulator_command.dart';
 
 const _jsonDirectory = 'emulatorData/json';
 
@@ -122,12 +123,12 @@ class _Save extends Command<int> {
   Future<int> run() async {
     final project = Project.load(_context.directory);
     final directory = _path(_context, project, argResults!.rest.firstOrNull, 'emulatorData');
-    return _context.processes.run('firebase', [
+    return runFirebase(_context, project, [
       'emulators:export',
       directory,
       '--force',
       '--project',
       project.requireEmulator.projectId,
-    ], workingDirectory: project.root);
+    ]);
   }
 }

@@ -46,6 +46,40 @@ Future<Map<String, String>> emulatorEnvironment(Context context, Project project
   return environment;
 }
 
+/// Runs `firebase <args>` in the project, with the version it pins.
+Future<int> runFirebase(Context context, Project project, List<String> args, {Map<String, String>? environment}) {
+  final version = project.requireEmulator.firebaseTools;
+  return context.processes.run(
+    version == null ? 'firebase' : 'npx',
+    [
+      if (version != null) ...['-y', 'firebase-tools@$version'],
+      ...args,
+    ],
+    workingDirectory: project.root,
+    environment: environment,
+  );
+}
+
+/// Writes the project's `env_files` from [environment].
+void writeEnvFiles(Project project, Map<String, String> environment) {
+  for (final entry in project.requireEmulator.envFiles.entries) {
+    final lines = [
+      for (final name in entry.value)
+        if (environment[name] case final value?)
+          '$name=$value'
+        else
+          throw CliException('env_files.${entry.key}: "$name" is not in emulator.env or emulator.functions.'),
+    ];
+    final file = File(p.join(project.root, entry.key));
+    file.parent.createSync(recursive: true);
+    file.writeAsStringSync('${lines.join('\n')}\n');
+    // Firebase lets .env.local win over the project's env file, so a leftover
+    // one would silently override what was just written.
+    final local = File(p.join(file.parent.path, '.env.local'));
+    if (p.basename(file.path) != '.env.local' && local.existsSync()) local.deleteSync();
+  }
+}
+
 class _Start extends Command<int> {
   _Start(this._context) {
     argParser
@@ -88,7 +122,8 @@ class _Start extends Command<int> {
       _context.out.writeln('firebase ${command.join(' ')}');
       return 0;
     }
-    return _context.processes.run('firebase', command, workingDirectory: project.root, environment: environment);
+    writeEnvFiles(project, environment);
+    return runFirebase(_context, project, command, environment: environment);
   }
 }
 

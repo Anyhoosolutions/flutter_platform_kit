@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
@@ -61,6 +63,27 @@ void main() {
       expect('${project.out}', contains('functions  5101  running'));
       expect('${project.out}', contains('auth       9099  -'));
     });
+  });
+
+  test('start writes env files and runs the pinned firebase-tools', () async {
+    project
+      ..write('.anyhoo/project.yaml', '''
+emulator:
+  project: demo-test
+  firebase_tools: 16.0.1
+  functions:
+    URL: f
+  env_files:
+    triggers/.env.demo-test: [URL]
+''')
+      ..write('triggers/.env.local', 'URL=old');
+    expect(await project.anyhoo(['emulator', 'start']), 0);
+    expect(project.processes.calls.single.command, 'npx -y firebase-tools@16.0.1 emulators:start --project demo-test');
+    expect(
+      File(p.join(project.root, 'triggers/.env.demo-test')).readAsStringSync(),
+      'URL=http://127.0.0.1:5101/demo-test/us-central1/f\n',
+    );
+    expect(File(p.join(project.root, 'triggers/.env.local')).existsSync(), isFalse);
   });
 
   group('goldens', () {

@@ -141,12 +141,14 @@ class TestCommand extends Command<int> {
     if (suite == 'e2e' && step.executable == 'patrol' && project.emulator != null) {
       if (!await _context.processes.isListening(project.port('firestore'))) {
         final inner = 'cd "${step.directory}" && ${step.executable} ${step.args.join(' ')}';
-        return _context.processes.run(
-          'firebase',
-          ['emulators:exec', '--project', project.requireEmulator.projectId, inner],
-          workingDirectory: project.root,
-          environment: await emulatorEnvironment(_context, project),
-        );
+        final environment = await emulatorEnvironment(_context, project);
+        writeEnvFiles(project, environment);
+        return runFirebase(_context, project, [
+          'emulators:exec',
+          '--project',
+          project.requireEmulator.projectId,
+          inner,
+        ], environment: environment);
       }
     }
     return _context.processes.run(step.executable, step.args, workingDirectory: step.directory);
